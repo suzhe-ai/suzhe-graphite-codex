@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Telegram Community
+    url: https://t.me/suzheaichat
+    about: Ask questions, share sanitized screenshots, and discuss ideas with other users.
+  - name: Security Policy
+    url: https://github.com/suzhe-ai/suzhe-graphite-codex/blob/main/SECURITY.md
+    about: Please report security or privacy concerns privately rather than opening a public issue.

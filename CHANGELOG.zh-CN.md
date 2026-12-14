@@ -1,0 +1,110 @@
+# 更新日志
+
+本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
+
+## [6.0.0] - 2026-12-14
+
+### 100% 反重力对齐、极限 Blink 与打字引擎（`0.0–0.4ms` 节点插入 / `0.03ms` 打字重算）、保留 Windows 官方纯白图标与开源发布级全链路加固
+- **极限布局隔离、打字回流短路与 `keydown` 单派发复接器**：
+  - 给 `[data-app-shell-main-pane="true"]` 启用 `contain: strict`（顶部淡出渐变改 `position: absolute` 零漂移）+ `.thread-scroll-container` 启用 `contain: style`，将 6 大区域 `bench.mjs` DOM 插入耗时压到 **`0 / 0 / 0 / 0.3 / 0.4 / 0ms`**（追平并局部反超反重力基线）。
+  - 在输入框无内部滚动溢出时直接短路 ProseMirror `view.scrollToSelection()`（消除每帧 15 层祖先 `getBoundingClientRect`/`scrollTop` 强制同步回流），40 键连续打字热点 JS CPU 从 `21.05ms` 降至 **`3.66ms`（均 `0.09ms/键`）**，打字样式重算峰值压至 **`0.03ms`**。
+  - 将 `window`/`document` 全局 `keydown` 门控升级为 **4 桶单派发复接器**并接入 `Target.setAutoAttach` 预注，预注生效后原生 `keydown` 监听由 `168` 降至 **`13`（`-92.3%`）**，完整支持 `once`、`stopImmediatePropagation` 与卸载无损还原。
+  - `:is()` 规则优化升级为**两阶段原子批量提交**（`472` 条零失败，彻底消灭交互中途样式表重构卡顿），`:has()` 全局失效器收编扩至 **`227` 条**（全收 16 条 `.Marker-yc4AoL`、`[data-virtualized-turn]:has(...)`、`.attached-uA8vni`、`:is(.DefaultSurface-CzJdYN, .HomeDefaultSurface-TqUksh)` 与 `:where(.messaging-root)`）。
+- **100% 保留 Windows 原版纯白 GPT 任务栏图标**：`scripts/launch-codex.mjs` 改用兼容 `AppExecLink` 重解析点的 `lstatSync`/`readdirSync` 探测并优先通过官方 MSIX 别名 `chatgpt-desktop.exe` 启动，保留完整 `AUMID=OpenAI.Codex_...!App` 身份，不再回退成 `ChatGPT.exe` 内嵌金属花图标。
+- **多形态 25 精灵状态引擎、Card A 悬停直填胶囊、两行 `+` 垂直居中与 100% 反重力字体**：升级 `45-status-sprites-engine.js` 的上下文阶段轮转；加固 `extractPlanFromPortal()` 并为 `765px` 齐平的 Card A 步骤卡待执行行新增 5 语种悬停 `+ 填入对话框` 胶囊；修复两行输入框 `+` 号垂直居中（`deltaY: 0px`）；覆盖 Codex 内置 `font-synthesis: none` 为 `font-synthesis: weight style` 并与反重力 1:1 对齐深色字阶与段落/列表节奏。
+- **零卡顿滚动与极速打字引擎**：通过 CDP `Tracing`、V8 CPU 采样与 580 条 `:has()` 二分定位，逐一根治 Codex 桌面端滚动与打字双重卡顿源——精准剥离全局 `:has()` 失效链与懒加载 ChatGPT 线程块里的无主语通用规则 `.opening-fBPUlY :has(> [data-chatgpt-agent-turn-start]) ~ * > *`（消除高达 `59–129ms` 的全树失效风暴），覆盖 79+ 份懒加载样式表的 `.joined-PsQ4vh` 失效规则；新增输入框打字加速引擎（`[data-composer-input]` `position: sticky` 将 ProseMirror `scrollRectIntoView` 64 层祖先遍历削减至 2–4 层、降幅 `-93%`，叠加 `contain: layout style paint` + `overflow-anchor: none` + 取消 `220–300ms` 高度过渡 + `typingQuietUntil` 打字静默期 + W3C 等效去重每键 74 次冗余 Sentry 指针监听包装）。实测长会话滚轮 **`86.0 → 137.0 FPS`（`+59.3%`）**、`>25ms` 卡顿 **`-96.9%`**，连续打字 **`P95 19.4 → 7.5ms`（`-61.3%`）、峰值 `58.0 → 9.89ms`（`-83.0%`）**、中文 IME **`5.39ms`**、DOM 插入稳压 **`0.0–2.0ms`**。
+- **全屏展开输入框、右侧分栏、弹窗冻结与冷重载加固**：修复点击 `⤢` 全屏展开（`data-composer-expanded="true"`）及右侧 `Show tabs` 窄栏（`< 620px`）下未退出 Pill 模式与 `-16px` 溢出问题；将 `⤢` 按钮移出网格第 3 列彻底消除底栏跳动；把模型弹窗 `-50px` 上浮严格收口至 `[data-cd-lift-pill="1"]`（不再误顶 Usage 弹窗与首页弹窗）；修复隐身/失焦窗口下弹窗动画冻结半透明；补齐冷重载 `2600ms` 自愈（`syncShell` + `tagComposers`）。
+- **非英文结构选择器、防丢字长粘贴与浅色模式全界面校准**：用结构属性替代英文 `aria-label`（彻底修复非英文侧栏置顶/归档劫持、点状时间轴与 `Z_SKIP`、多语语音按钮误触）；修复长粘贴先验写入成功再清队列、切会话自动关预览窗，并锁定 `.cd-txt-modal` / `[role="dialog"]` 在失焦窗口下同样保持 `opacity: 1` 实色渲染；清零暖纸浅色 Pill 聚焦外层矩形阴影、底部透明按钮、失焦双层橙框、静态隐藏悬停显现侧栏滚动条、高对比 `--color-text-link-primary` 与正文引用标签、折叠侧栏主页无缝顶栏，补齐 `:lang(ja)` / `:lang(ko)` 字体栈与 `100% 100%` 防高分屏精灵串帧。
+- **滚屏零查询与零回流二次加固**：`rootObserver` 滚屏期启用 O(1) 快路径（滚屏期间 `custom.js` DOM 查询 `0` 次），`onWheel`/`onScroll` 移除同步 `scrollHeight` 强制回流改为 `120ms` 静置防抖，`05-perf-engines.js` 经 `_bus.isInteractionQuiet()` 在滚动与打字期延后 `runOptSlice`/`onLinkLoad`/慢巡检并停用 `.toolbar-R3pcIh:has(button) ~ div .thread-scroll-container`，配合滚动区 `overflow-anchor: none` 与 `[data-virtualized-turn-content] { content-visibility: visible }`。
+- **跨平台安装卸载、守护进程与升级器加固**：彻底清除 `daemon.mjs` 遗留 1Hz SQLite 死代码轮询，加入 `mtimeMs:size` 缓存、严格 `^app://-/index\.html` 目标白名单（永不注入 `127.0.0.1` 本地开发页）、`customCss:false` 防死循环、休眠断连自动重连与 PID 命令行核验；Windows `.vbs` 升级为 UTF-16LE + BOM（兼容中文用户名）；补齐 macOS `launchctl` 与 Linux XDG 自启、升级保留 `initialBackup`、`launch-codex.mjs` `--restart` / `--exe` / 非 Codex 端口冲突拦截、全链路 `--port` 透传与 20 项 `node:test` 单测。
+- **反重力同款紧凑圆点时间轴**：彻底告别原版 640px 长的 592 条横向密齿，重塑为居中 `224×20px` 的 `4×4px` 竖向圆点脊柱（书签项 `4×11px` 竖胶囊、当前项 `5×5px` 暖陶 `#D97757`/`#C6613F` 圆点），并精修 `#303030`/`#FFFFFF` 悬停预览卡片。
+- **反重力同款消息排队卡与 `[TIP]` 提示条**：将首页 Work 透明托盘精准限定到 `[data-composer-rail-placement="below"]`，把 `[data-composer-rail-placement="above"]`（消息排队卡）重塑为深色 `#202020` / 浅色 `#FFFFFF` `12px` 圆角独立浮卡（与输入框保持 `8px` 间距与统一宽度）；同步重构 `[TIP]` 追问提示条（`aside[role="status"]`），去除刺眼蓝色徽章与虚线下划线。
+- **100% 反重力字体、ClearType 与无 Logo 白+灰模型底栏**：锁定 `--codex-chat-font-size: 15px`、Windows 1× 子像素 ClearType 与全套标题/列表/表格/气泡/侧栏间距，放宽多行输入右侧留白至 `104px` 防止长文触碰展开钮；移除模型前的 GPT 花瓣图标，保留开启快速/持续模式时的暖陶色状态提示标（`⚡`/`↻`，深 `#D97757` / 浅 `#C6613F`，关闭时不占位），锁死白色模型名（`#F3F3F3`/`#1A1918`）+ 灰色思考强度（`#8E8E8E`/`#6B6760`）+ 中性灰 `🛡 Full access`（`#8E8E8E`/`#4A4740`，去除琥珀警告覆写，云端禁用态同样清晰可读），右对齐收纳进 `34px` 底栏（组间距 `6px`、右边距 `16px`），停止按钮同步 `#EC5653`/`#DC3C3D` 红色止停方块。
+- **首页视图、全 10 页 Settings 深度验收与守护进程重载自愈**：平衡居中 `Chat | Work` 分段开关，打磨首页悬浮三胶囊与内凹搜索下拉浮层（`data-cd-search-menu="1"`）；用原子深浅双色 CSS 变量重塑全部 10 个 Settings 子页（`9999px` 胶囊开关、分组圆角卡片、`30px` 按钮、干净段落内联链接、单边框快捷键搜索栏、无缝顶栏）；修复 `daemon.mjs` 在 `document_start` 阶段 `no-root` 提前退出问题，确保 `Ctrl+R` 冷重载与新窗口 100% 自动挂皮不掉线。
+
+## [5.0.0] - 2026-12-13
+
+### 零卡顿滚屏引擎、单层时间轴悬停卡、Card A 任务步骤卡、全套答题审批卡、官方 GPT 图标与侧栏完全对齐
+- **丝滑滚屏重构（彻底根治上下滑卡顿）**：重构根 `MutationObserver` 为 `Z_TIMELINE` / `Z_SKIP` 精准分区 + `scrollQuietUntil` 滚动期零开销延后机制，将 `tagComposers` 8 处无条件 `setAttribute` 改为幂等 `setAttrIf`（彻底消灭每次滚动 136 次冗余属性重写与全树重算），关闭 Codex 逐帧 `oklch` 滚屏遮罩 `.vertical-scroll-fade-mask`，给滚动容器与 `[data-virtualized-turn]` 加上 `contain: layout style` 并清除 8 个隐藏思考档位节点的常驻 `filter: blur(4px)`。
+- **侧栏 `paintFirst` 两帧秒切、暖陶完成圆点与 2× 超采样彗星加载环**：侧栏点切升级为第 1 帧先绘制高亮并隐藏旧视图、第 2 帧触发切换并在定格前终止弹跳动画；将 Codex 蓝色 `.bg-unread` 完成提示点重绘为反重力同款暖陶土实心核 + 柔和光晕环（深 `#D97757` / 浅 `#C6613F`）；将 `.LoadingIndicator-w0ICuC` 升级为 2× 超采样抗锯齿彗星加载环并隔离合成层。
+- **单层时间轴悬停预览卡**：剥离 `[data-thread-user-message-navigation-tooltip-preview]` 内层原生卡片边框与阴影，仅保留单层 `#303030` / `#FFFFFF` 0ms 瞬显浮卡，并将左侧时间轴刻度 `.Marker-yc4AoL` 悬停/当前态统一为暖陶色。
+- **任务步骤卡（Card A）与全套交互答题/审批卡片**：自动监听 Codex `update_plan` 进度并将折叠的 `Step X / Y` 胶囊映射为完整的反重力同款无顶栏 Card A 步骤清单卡（完成灰勾删除线、纯白彗星环、虚线待执行圆）；按上市公司标准全量适配 `[data-composer-request-card]` 多选答题、权限审批与工具授权卡片的深浅双色单层浮卡、选项行、数字键帽与陶土主按钮。
+- **模型选择器官方 GPT 花瓣图标与底部免责提示修正**：直接采用 Codex 内置第一方 OpenAI 花瓣矢量图标（`14×14px` 高清自适应遮罩）挂载于模型名称左侧并配暖陶闪电；隐藏对话页输入框上方与渐隐裙边打架的错位免责声明，精修首页底部极简灰色提示。
+
+## [4.0.0] - 2026-12-13
+
+### 取消右侧用量栏、回归官方圆圈额度、左侧滚动条顶格与零转圈发送
+- **取消右侧用量栏并精修官方额度圆圈**：移除 327px 右侧 `.cd-rail` 边栏与顶栏多余开关，主对话区恢复完整宽阔的居中石墨画布；保留并打磨左下角官方双弧额度圆圈（`button[aria-label="Usage"]`）及官方额度弹层（`.compactRows-Ivn7on`）的深浅双色质感。
+- **左侧滚动条顶格对齐**：将 `.Navigation-bibgtK` 设为从 `43px` 顶栏下缘开始的唯一纵向滚动容器并解除内层 `[data-app-action-sidebar-scroll]` 截断，彻底解决左侧进度条半截悬空在 `Space` 旁边的问题。
+- **发送瞬间零转圈输出按钮**：在点击发送或回车瞬间挂上 `data-cd-sending="1"` 并同步接管 `button.size-token-button-composer[aria-busy="true"]`，隐藏 Codex 原生发送后等待转圈图标，0ms 直切反重力同款静态停止方钮（`■`）。
+
+## [3.5.0] - 2026-12-13
+
+### 消除弹窗双层套框与全档位推理动效（Fast / Pro / Ultra / 持续思考）适配
+- **消除思考弹窗双层悬停框**：将外层 `.ViewToggle-pjFOrG`、`.FastModeToggle-qGLhyE`、`.ResetToDefault-niy99b` 悬停底色固定为透明，仅在内层 `.ViewToggleContent-W0th2p`、`.FastModeToggleContent-oM5Eti`、`.ResetToDefaultContent-WfiETy` 上呈现单层 `8px` 圆角柔和底色。
+- **完整保留并重绘全部推理档位原生动效（深浅双色）**：
+  - **Fast Mode 极速模式（`data-fast-mode="true"`）**：恢复 `.FastTrackParticles-a2HMle` 60fps 流动微粒子动画，重绘为暖陶渐变底轨（`#B55434 → #D97757`）配香槟象牙微光粒子。
+  - **Pro / Max / Ultra 高阶档位（`data-maximum` / `data-merged-highlight` / `data-reasoning-effort="ultra"`）**：统一替换刺眼荧光紫为石墨暖玫陶色（深色 `#E28E70` / 浅色 `#B85332`）。
+  - **Persistent 持续思考与轨道流光（`data-orbit="true"` / `.Fill-cLAqBM` / `.TintedMask-okl5cz` / `.TrackParticles-_dFYGl`）**：完整保留原生扫光遮罩与轨道星尘动画，重绘为暖陶—香槟金流光色阶（深色 `#B55434 → #D97757 → #E6A868` / 浅色 `#A94B2B → #C6613F → #C97D2E`）。
+- **校准本地工作区 `Full access` 图标色阶**：调整为克制暖琥珀（深色 `#D4A15E` / 浅色 `#A6681B`）。
+
+## [3.4.0] - 2026-12-13
+
+### 消除发送瞬间白圆钮闪回与附件药丸区精修
+- **锁死全部主发送按钮状态（`button.size-token-button-composer`）**：直接接管 Codex 主按钮组件的统一类名，完整覆盖发送、语音、停止、禁用、`aria-disabled="true"`、上传/提交加载态 `aria-busy="true"` 与排队/追问过渡态，彻底消除传图点击发送后短暂闪回原版白色圆钮的问题。
+- **反重力级 `52×52` 无接缝圆角附件槽（对话页 + 首页、深浅双色）**：区分外层 `div.composer-attachment-surface`（`52×52`、`10px` 圆角）与内层 `span.composer-attachment-surface`（消除双层套边与直角裁切），通过 `-1px` 重叠消除附件区与输入行之间的阴影接缝，柔化上传骨架闪烁，修复原先暗色不可见的 `×` 移除按钮，并在图片粘贴瞬间 `rAF` 补挂药丸态杜绝 `122×122` 大方块闪现。
+
+## [3.3.0] - 2026-12-13
+
+### 1:1 框体尺寸对齐、思考弹窗全面修复与附件药丸模式
+- **对齐反重力阅读栏与输入药丸比例（`733px` 正文 / `765px` 药丸）**：将 `--thread-content-max-width` 从 `733px` 校准至 `765px`（扣除 Codex 自身左右各 `16px` 内边距后，正文与用户气泡精确落为 `733px`），并让 `[data-thread-scroll-footer] [data-composer-placement="thread"]` 左右各对称外扩 `16px`，使输入框精确达到与反重力完全一致的 `765px`。
+- **粘贴图片附件不再退出药丸模式（`data-cd-has-att="1"`）**：移除 `[data-visible-attachments]` 对药丸模式的阻断，附件直接融入 `#303030`（浅色 `#FFFFFF`）顶部无缝圆角槽位并将缩略图收紧为反重力同款 `56×56` `10px` 圆角方块，底部模型与发送按钮完全不跳动。
+- **修复思考强度弹窗截断与蓝条闪烁**：将 `.ResetToDefault-niy99b`、`.FastModeToggle-qGLhyE`、`.ViewToggle-pjFOrG`、`.SliderKeyboardControl-wao2b_` 排除出菜单项横向内边距，彻底消除 `↻` 重置图标裁切与双层悬停框；用精确哈希类名重绘 `.Track-eoFI82`、`.Range-CJS9gM`、`.Fill-cLAqBM`、`.Thumb-hwJ5wX` 为暖陶色（`#C6613F` / `#D97757`）并隐藏 `.FastTrackParticles-a2HMle` 蓝色粒子；去掉展开态 `Select effort` 触发器的大块灰底。
+- **修复右侧用量栏误读与残留噪音**：过滤 `"Select effort"` / `"Select model"` 等菜单提示文案（展开弹窗时实时读取 `.ViewToggleModelLabel-Ns2DVV` + `.ViewToggleEffortLabel-mpNoee` 并缓存 `lastValidModel`），切会话时自动清零 `Speed` 并设 `>= 10` token / `>= 3 tok/s` 降噪阈值，非对话页（`Dot` / `Plugins`）不再泄漏旧本地会话遥测，并在本地多轮会话 `lastUsage` 为 `0` 时自动启用 `~` 估算窗口。
+- **修复云端文件卡片与侧栏底部残边**：直接命中 `.max-w-120 > .overflow-hidden` 将云端产物卡统一为 `#202020` / `#F4F3EE` `12px` 细边卡片；清除 `Invite team members` 按钮 `::before` 伪元素的 `inset` 阴影边框。
+
+## [3.2.0] - 2026-12-13
+
+### 逐像素同框观感校准（1:1 对齐反重力现役源码）
+- **补齐 ChatGPT 云端会话正文排版（`.MarkdownRoot-rZKhxa`）**：将所有正文、标题、列表、项目符号、表格、行内代码与浅色 Markdown 规则从 `[data-turn-transcript]` 扩展至 `.MarkdownRoot-rZKhxa`，云端会话立即从 Codex 默认 `16px / 26px` 收拢为反重力同款 `15px / 24px` `#ECECEC` 书刊节奏。
+- **对齐反重力 `14px / 34px` 舒展侧栏与无缝左上顶栏**：精确还原反重力 `14px / 34px` 行高与 `#E2E2E2` 导航 / `#C8C7C4` 会话色阶；去掉左上菜单栏底部分割线，将主顶栏分割线从 `#353535` 柔和至 `#262626`、主标题改为常规 `400` 字重；把底部 `Invite team members` 线框按钮改为无边框静默行。
+- **底部发送钮改回反重力 `8px` 圆角方形**：将 Send / Start Voice / Stop 按钮从 `50%` 正圆统一改为反重力同款 `28×28`、`border-radius: 8px` 赤陶圆角方钮，并校准底部模型条 `#F3F3F3` / `#8E8E8E` 层次。
+- **右侧用量栏完全对齐反重力 `20-usage-rail.js`**：将折叠箭头移至标题右侧（`Speed ›` / `Cache ›` / `Tokens ›`）使左侧文字严丝合缝对齐，`Model` 去掉加粗改为静默常规字重，折叠态 `Cache` 改为分级彩色纯文字。
+- **静默化表格浮条与云端文件产物卡片**：将表格右上角悬浮操作条与云端 `.max-w-120` 产物卡片统一对齐为反重力 `#202020` / `#F4F3EE` 细边框哑光卡片。
+
+## [3.1.0] - 2026-12-13
+
+### 100% 对齐反重力（Antigravity Graphite）视觉与交互细节
+- **彻底清零全站 Windows 原生 `▲`/`▼` 滚动条箭头**：全局重置继承态 `scrollbar-width: auto` 与 `scrollbar-color: auto`，修复 Chromium 121+ 因继承 `scrollbar-color` 导致左侧栏与 `Select model` 下拉列表回退 Windows 原生箭头的问题。
+- **修复 `Select model` 发灰内盒与底部裁切**：清除内层 `ViewTrack-` / `ViewPanel-` / `Menu-` 半透明发灰叠加，统一为哑光 `#262626`（浅色 `#FFFFFF`），补齐底部滚动留白彻底消除最后一项模型被腰斩。
+- **左侧栏（本地 + ChatGPT 云端会话）1:1 对齐反重力字号与质感**：在侧栏锁定 `--page-font-scale: 1`，将本地与云端 `[data-sidebar-archive-chatgpt-id]` 会话行及顶部导航全部统一为 `13px / 20px` ClearType、`30px` 行高与反重力色阶；禁掉悬停横向跑马灯偏移与重复副本，补齐右缘渐隐与悬停按钮不透明承托。
+- **修复重开与折叠侧栏悬停窥视顶栏碰撞**：将 `padding-top: 43px` 无条件施加于 `[data-sidebar-navigation-root]`，将顶栏菜单层级提升至 `z-index: 60` 并覆盖展开/折叠/窥视三态不透明底色，新增冷启动 `syncShell()` 多点补挂，彻底告别 `ChatGPT` 与 `File Edit View Help` 重叠。
+- **重构右侧用量栏紧凑排版并补齐云端会话实时遥测**：移除 `.cd-sec-quota-bottom` 的 `margin-top: auto` 消除中部大块黑洞，补齐 `Context` 与 `Usage` 头部迷你色条及标签对比度；ChatGPT 云端会话自动计算实时可见上下文/Token 估算（标注 `~`）、流式输出速率与 `ChatGPT 云端` 工作区标识。
+- **修复工具状态行异常留白并对齐任务/审批卡片质感**：状态精灵挂载增加 `grid` 与 `space-between` 防护、精准原位替换原生工具图标（不再出现图标并排和横向空白）；任务/计划/审批/请求卡片统一对齐反重力 `#202020` / `#F4F3EE` `12px` 圆角细边框规范。
+
+## [3.0.0] - 2026-12-13
+
+### 视觉与全场景布局打磨（深色石墨 & 浅色暖纸）
+- **折叠侧栏标题栏**：通过 `inset-inline-start: 248px` 彻底解决侧栏折叠后主标题与左上角菜单栏 `200px` 文字重叠问题。
+- **首页 `Chat | Work` 与大标题**：修复切换指示条高度塌陷为 `2px` 细线的问题，首页欢迎标题升级为 `28px` 衬线字体。
+- **`Changes` 分栏视图**：将右侧栏 `padding-inline-end: 327px` 从聊天单栏上移至整行工作区容器，并在分栏宽度 `< 1600px` 时自动让位，告别聊天区被挤压成窄条。
+- **全屏设置页**：自动识别 `[data-settings-panel-slug]` 挂起 `html[data-cd-settings-page="1"]`，自动隐藏右侧用量栏与顶栏圆环并恢复设置导航高亮态。
+- **搜索弹窗与滚动条**：消除 `Search ChatGPT` 内部双层边框嵌套；全站关闭 `scrollbar-width: thin` 并隐藏 `::-webkit-scrollbar-button`，彻底清除 Windows 11 原生 `▲`/`▼` 箭头。
+- **原生浅色暖纸模式全补齐**：新增 19 组暖纸 `--syntax-*` 语法变量、浅色终端配色、五色语义 Markdown 警示块（保留彩色左竖条）、麦克风与回底按钮深色悬停、深炭色提示气泡，并移除对摘要面板的暴力全局覆写。
+
+### 运行时引擎与遥测升级
+- **性能优化器**：新增保持特异性的 `:is()` 选择器展开优化器（带 `sameMatches` DOM 一致性校验）与增量图片异步解码，并与 `:has(:focus-visible)` 焦点模态休眠协同运行。
+- **全局观察器与多语言总线**：将唯一 `MutationObserver` 提升至 `document.documentElement`，原生响应 `<head>` 样式插入、`html[data-theme]` 与 `html[lang]` 变更，贯通 `_bus.fireLangHandlers()`。
+- **长文本粘贴与消息动效**：新增真实可点击的 `.cd-paste-queue-send-btn` 发送覆层与 `Ctrl/Cmd+Enter` 发送；切会话升级为 `52ms` 高度稳定落位显示并提前折叠长气泡；支持块级换行提取、`execCommand` 复制回退与绿色已复制状态。
+- **状态精灵与 `NEW` 分隔线**：加入 `isStreamingProse` 防护杜绝流式正文下幽灵「思考中」行；补齐 `pruneTracked()`、`data-cd-wm-held="1"`、切入运行中会话跳过 `grow`、`window.__cdDots` 诊断接口，以及真正基于指纹回溯与 `1000ms` 离开阈值的 `NEW` 分隔线。
+- **极速隔离遥测**：动态发现最新 `state_*.sqlite`、尾部读取扩容至 `512KB`、按会话 `Map` 缓存并将轮询提速至 `1000ms`，首页与会话严格隔离不再残留上个会话数据。
+
+### 开源工程与工具链
+- 修复 `scripts/uninstall.mjs` 在 `--home` 沙箱测试中误触宿主 CDP 与开机自启的严重缺陷。
+- 补齐 `LICENSE`（Apache-2.0）、`NOTICE`、`SECURITY.md`、`CONTRIBUTING.md`、`CODE_OF_CONDUCT.md`、`.editorconfig`、`.gitattributes`、`.github/workflows/ci.yml`、双语 `README`/`CHANGELOG`、`scripts/update.mjs`、跨平台 `.sh`/CRLF `.bat` 启动封装、含隐私/五语/零注释检查的 `scripts/lint.mjs`、完整单测套件及 6 区域 + `Tracing.start` 压测脚本。
+
+## [2.1.0] - 2026-12-13
+- 修复胶囊输入框幽灵黑框、状态精灵图原生槽位挂载、侧栏底部实线与透明悬停按钮，以及模型/权限弹层防遮挡。
+
+## [1.0.0] - 2026-12-13
+- 首次发布适配 Codex Desktop 的石墨皮肤、单行标题栏、实时用量侧栏与零依赖本机 CDP 热注入守护进程。

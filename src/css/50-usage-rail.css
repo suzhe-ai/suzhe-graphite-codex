@@ -1,0 +1,62 @@
+.app-shell-left-panel button[aria-label="Usage"],
+[data-cd-sb-footer="1"] button:not([aria-haspopup="menu"]):not([data-variant="outline"]) {
+  --color-usage-meter-track: rgba(255, 255, 255, 0.15);
+  border-radius: 999px !important;
+  color: #ECECEC !important;
+  transition: background-color 50ms var(--cd-ease), color 50ms var(--cd-ease) !important;
+}
+
+.app-shell-left-panel button[aria-label="Usage"]:hover,
+.app-shell-left-panel button[aria-label="Usage"][data-state="open"],
+[data-cd-sb-footer="1"] button:not([aria-haspopup="menu"]):not([data-variant="outline"]):hover,
+[data-cd-sb-footer="1"] button:not([aria-haspopup="menu"]):not([data-variant="outline"])[data-state="open"] {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+
+.app-shell-left-panel button[aria-label="Usage"] .symbol-mijoZZ,
+[data-cd-sb-footer="1"] button:not([aria-haspopup="menu"]):not([data-variant="outline"]) .symbol-mijoZZ {
+  color: #9C9C9C !important;
+}
+
+.app-shell-left-panel button[aria-label="Usage"]:hover .symbol-mijoZZ,
+.app-shell-left-panel button[aria-label="Usage"][data-state="open"] .symbol-mijoZZ,
+[data-cd-sb-footer="1"] button:not([aria-haspopup="menu"]):not([data-variant="outline"]):hover .symbol-mijoZZ,
+[data-cd-sb-footer="1"] button:not([aria-haspopup="menu"]):not([data-variant="outline"])[data-state="open"] .symbol-mijoZZ {
+  color: #ECECEC !important;
+}
+
+.compactRows-Ivn7on {
+  background-color: #262626 !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.10) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--cd-shadow-popover) !important;
+  color: var(--cd-ink-1) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+.compactRows-Ivn7on .structuredTitle-bVT8Ix {
+  border-bottom-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+.compactRows-Ivn7on .titleText-cCLEZv {
+  color: var(--cd-ink-3) !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+}
+
+.compactRows-Ivn7on button[data-variant="outline"],
+.compactRows-Ivn7on button.border {
+  background-color: #2E2E2E !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 8px !important;
+  color: var(--cd-ink-1) !important;
+  box-shadow: none !important;
+}
+
+.compactRows-Ivn7on button[data-variant="outline"]:hover,
+.compactRows-Ivn7on button.border:hover {
+  background-color: #383838 !important;
+  color: #FFFFFF !important;
+}

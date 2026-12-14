@@ -1,0 +1,44 @@
+{
+  "name": "suzhe-graphite-codex",
+  "version": "6.0.0",
+  "description": "Suzhe Graphite — listed-company neutral graphite visual, motion, 100% Antigravity typography, Settings & Home polish, and Blink performance engine for OpenAI Codex Desktop. Zero app.asar edits, loopback CDP hot-injector, RTL/forced-colors/animation-timeline/backdrop-blur & :has() invalidator parking, scroll-quiet observer, paintFirst sidebar switch, 25-sprite WorkingMark GPU engine, Card A step-plan & interactive request cards, Antigravity-aligned right footer, 5-part iMessage FLIP, Smart Paste TXT cards, and One Dark & Warm Paper syntax tokens.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "Suzhe AI (https://suzhe.ai)",
+  "homepage": "https://github.com/suzhe-ai/suzhe-graphite-codex",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suzhe-ai/suzhe-graphite-codex.git"
+  },
+  "bugs": {
+    "url": "https://github.com/suzhe-ai/suzhe-graphite-codex/issues"
+  },
+  "keywords": [
+    "codex",
+    "openai-codex",
+    "graphite",
+    "theme",
+    "ui",
+    "performance",
+    "suzhe-ai"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node scripts/build.mjs --check && node scripts/lint.mjs && node --test tests/*.test.mjs",
+    "bench": "node tools/perf/bench.mjs",
+    "inject": "node scripts/daemon.mjs --once",
+    "cleanup": "node scripts/daemon.mjs --cleanup",
+    "daemon": "node scripts/daemon.mjs",
+    "launch": "node scripts/launch-codex.mjs",
+    "install-skin": "node scripts/install.mjs",
+    "uninstall-skin": "node scripts/uninstall.mjs",
+    "update": "node scripts/update.mjs",
+    "update:check": "node scripts/update.mjs --check"
+  }
+}

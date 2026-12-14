@@ -1,0 +1,32 @@
+name: Platform / HiDPI Verification Report
+description: Share a macOS, Linux, non-English, or HiDPI screenshot check to help expand our verified support matrix
+labels: ["platform-verification"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing `suzhe-graphite-codex` on your setup. Please crop or redact any private conversation text before attaching screenshots.
+  - type: input
+    id: env
+    attributes:
+      label: Hardware, OS & Display
+      placeholder: "e.g. MacBook Pro 14 M3 · macOS 15.x · 2x Retina · Node 22.x"
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Quick Visual Checks
+      options:
+        - label: Top title bar aligns cleanly with no dark strip or clipped menus (Dark & Light)
+        - label: Composer pill, expanded fullscreen view, and right split-pane all lay out cleanly
+        - label: Sidebar Pin/Archive actions and timeline dot rail work in your UI language
+        - label: Settings subpages and Usage circle popover render cleanly in both Dark and Light
+        - label: Scrolling long threads feels smooth and text rendering is crisp at your DPI scale
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes & Screenshots
+      description: Share sanitized screenshots and any spacing/alignment observations.
+    validations:
+      required: true

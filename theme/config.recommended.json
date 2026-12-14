@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "cdpPort": 9335,
+  "modules": {
+    "customCss": true,
+    "customJs": true
+  }
+}

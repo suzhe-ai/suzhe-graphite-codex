@@ -1,0 +1,62 @@
+name: Bug Report
+description: Report a visual glitch, layout misalignment, installer/launcher issue, or localization bug
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please redact emails, API keys, local usernames, and private conversation content before pasting logs or screenshots.
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (X11)
+        - Linux (Wayland)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: "suzhe-graphite-codex 6.0.0 · Codex Desktop · Node 22.x"
+    validations:
+      required: true
+  - type: input
+    id: display
+    attributes:
+      label: Display Resolution & Scale
+      placeholder: "e.g. 1920x1080 @ 100%, 2560x1440 @ 125%, Retina 2x"
+    validations:
+      required: true
+  - type: dropdown
+    id: theme_mode
+    attributes:
+      label: Theme Mode & UI Language
+      options:
+        - Dark · English
+        - Dark · 简体中文
+        - Dark · 繁體中文 / 日本語 / 한국어
+        - Dark · Other / RTL
+        - Light · English
+        - Light · 简体中文
+        - Light · 繁體中文 / 日本語 / 한국어
+        - Light · Other / RTL
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the issue and steps to reproduce. Attach a sanitized screenshot if visual.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to see instead?

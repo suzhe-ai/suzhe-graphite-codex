@@ -1,0 +1,258 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, "..");
+const css = fs.readFileSync(path.join(root, "theme", "custom.css"), "utf8");
+const js = fs.readFileSync(path.join(root, "theme", "custom.js"), "utf8");
+
+test("build:check stays in sync with src/", () => {
+  execFileSync(process.execPath, [path.join(root, "scripts", "build.mjs"), "--check"], { stdio: "pipe" });
+});
+
+test("lint passes all static, privacy, L10n, CRLF and zero-comment gates", () => {
+  execFileSync(process.execPath, [path.join(root, "scripts", "lint.mjs")], { stdio: "pipe" });
+});
+
+test("CSS obeys zero :has(), zero blur(), zero .5px font-size, zero comments, jump-none sprites, dark/light tokens", () => {
+  assert.equal(/:has\(/.test(css), false);
+  assert.equal(/backdrop-filter\s*:\s*blur\(/i.test(css), false);
+  assert.equal(/font-size\s*:\s*\d+\.5px/i.test(css), false);
+  assert.equal(/font-weight\s*:\s*450\b/.test(css), false);
+  assert.equal(/\/\*|\*\//.test(css), false);
+  assert.equal(/\bsteps\(\s*\d+\s*,\s*end\s*\)/i.test(css), false);
+  assert.equal(/--cd-rail-w\b/.test(css), false);
+  assert.equal(/\.cd-rail-enter\b/.test(css), false);
+  assert.equal(/\.cd-dot\.cd-live\b/.test(css), false);
+  assert.equal(/\.ModelPickerDropdownContent-BBm8p1\[data-side="top"\],/.test(css), false);
+  assert.match(css, /steps\(\d+,\s*jump-none\)/);
+  assert.match(css, /background-size:\s*100%\s+100%\s*!important/);
+  assert.match(css, /--cd-ink-strong:\s*#F5F5F5/);
+  assert.match(css, /--cd-ink-strong:\s*#141413/);
+  assert.match(css, /--cd-border-header:\s*#262626/);
+  assert.match(css, /html:lang\(ja\)/);
+  assert.match(css, /html:lang\(ko\)/);
+  assert.match(css, /html\[data-cd-os="win"\]\s+\[data-turn-transcript\]/);
+  assert.match(css, /html\[data-cd-window-hidden="1"\]\s+\[role="dialog"\]/);
+  assert.match(css, /\[data-above-composer-progress-content\]\[data-cd-plan-replaced="1"\]/);
+  assert.match(css, /\[data-app-shell-trailing-sidebar-visible="true"\][\s\S]*?inset-inline-end:\s*var\(--app-shell-page-inline-end-inset/);
+  assert.match(css, /\[data-app-shell-trailing-sidebar-visible="true"\]\s+\[data-thread-scroll-footer\]\s+\[data-composer-placement="thread"\]/);
+  assert.match(css, /\.MarkdownRoot-rZKhxa\s+p,/);
+  assert.match(css, /--height-token-row:\s*34px\s*!important/);
+  assert.match(css, /button\.size-token-button-composer[\s\S]*?border-radius:\s*8px\s*!important/);
+  assert.match(css, /--syntax-keyword:/);
+  assert.match(css, /\.hljs-keyword\s*\{\s*color:\s*var\(--syntax-keyword\)/);
+  assert.match(css, /data-app-shell-sidebar-open="false".*inset-inline-start:\s*296px/s);
+  assert.match(css, /data-app-shell-workspace-row="true"/);
+  assert.match(css, /\.cd-paste-queue-send-btn/);
+  assert.match(css, /::-webkit-scrollbar-button/);
+  assert.match(css, /scrollbar-color:\s*auto\s*!important/);
+  assert.match(css, /\.ViewTrack-MubBQo/);
+  assert.match(css, /\.ModelList-I4a0SH/);
+  assert.match(css, /\.ResetToDefault-niy99b/);
+  assert.match(css, /\.ViewToggleContent-W0th2p/);
+  assert.match(css, /\.Range-CJS9gM/);
+  assert.match(css, /\.Thumb-hwJ5wX/);
+  assert.match(css, /\.FastTrackParticles-a2HMle\s+\.TrackParticle-S3uVaU/);
+  assert.match(css, /\.TrackParticles-_dFYGl\s+\.TrackParticle-S3uVaU/);
+  assert.match(css, /data-orbit="true"/);
+  assert.match(css, /data-reasoning-effort="persistent"/);
+  assert.match(css, /data-reasoning-effort="ultra"/);
+  assert.match(css, /--thread-content-max-width:\s*765px\s*!important/);
+  assert.match(css, /\[data-composer-placement="thread"\]/);
+  assert.match(css, /data-cd-has-att="1"/);
+  assert.match(css, /button\.size-token-button-composer/);
+  assert.match(css, /button\.size-token-button-composer\[aria-busy="true"\]/);
+  assert.match(css, /div\.composer-attachment-surface/);
+  assert.match(css, /\.max-w-120\s*>\s*\.overflow-hidden/);
+  assert.match(css, /button\[data-variant="outline"\]\[data-block\]::before/);
+  assert.equal(/\[class\*="ModelPickerDropdownContent"\]\s+\[class\*="Track-"\]/.test(css), false);
+  assert.match(css, /\[data-sidebar-archive-chatgpt-id\]/);
+  assert.match(css, /--page-font-scale:\s*1\s*!important/);
+  assert.match(css, /\[data-sidebar-navigation-root\]\s*\{\s*padding-top:\s*43px/);
+  assert.match(css, /\.Navigation-bibgtK\s*\{[^}]*overflow-y:\s*auto/);
+  assert.match(css, /button\[aria-label="Usage"\]/);
+  assert.match(css, /\[data-cd-sb-footer="1"\]\s+button:not\(\[aria-haspopup="menu"\]\)/);
+  assert.match(css, /\[data-thread-user-message-navigation-rail-list\]\s+\.Marker-yc4AoL/);
+  assert.match(css, /\[data-app-action-sidebar-thread-row\]\s+button:not\(\[data-thread-title-trigger\]\)/);
+  assert.match(css, /\.compactRows-Ivn7on/);
+  assert.match(css, /data-cd-sending="1"/);
+  assert.match(css, /data-cd-nav-preview-pop="1"/);
+  assert.match(css, /\[data-thread-user-message-navigation-tooltip-preview\]/);
+  assert.match(css, /\.bg-unread/);
+  assert.match(css, /\.LoadingIndicator-w0ICuC/);
+  assert.match(css, /@keyframes cd-ring-spin/);
+  assert.equal(/\.ModelPickerTriggerModelLabel-rz_zsL::before/.test(css), false);
+  assert.match(css, /data-cd-comp-perm="0"/);
+  assert.match(css, /\[data-composer-navigation-target="permissions"\]::before/);
+  assert.match(css, /\[data-composer-navigation-target="reasoning"\]::after/);
+  assert.match(css, /#EC5653/);
+  assert.match(css, /--codex-chat-font-size:\s*15px\s*!important/);
+  assert.match(css, /\[data-settings-panel\]\s+section\s*>\s*div:nth-child\(2\)/);
+  assert.match(css, /\[role="switch"\]\s*\{[^}]*border-radius:\s*9999px/);
+  assert.match(css, /\[data-radix-menu-content\]\[data-cd-search-menu="1"\]/);
+  assert.match(css, /\[data-composer-rail\]/);
+  assert.match(css, /\.horizontal-scroll-fade-mask/);
+  assert.match(css, /\.cd-step-plan-card/);
+  assert.match(css, /\[data-composer-request-card\]/);
+  assert.match(css, /\.vertical-scroll-fade-mask/);
+  assert.match(css, /text-codex-description\[data-markdown-copy="exclude"\]/);
+  assert.equal(/\.cd-rail\s*\{/.test(css), false);
+  assert.match(css, /\.markdown-alert-note/);
+  assert.match(css, /\.markdown-alert-caution/);
+  assert.match(css, /data-cd-wm-held="1"/);
+});
+
+test("Light theme covers all 14 contrast, border, hover, and focus regressions", () => {
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-composer-body\]\[data-cd-comp-mode="pill"\]\s*>\s*\[data-composer-rows\]::before/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-settings-panel\]\s+section\s+button:not\(\[role="switch"\]\)[\s\S]*?:not\(\.underline\):not\(\.inline\):not\(\[data-variant="link"\]\)/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[role="group"\]\[aria-label="Composer mode"\]\s+button:hover/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.app-shell-left-panel\s+button\[aria-label="Usage"\]:hover\s+\.symbol-mijoZZ/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-turn-transcript\]\s+a\[href\^="file:"\]:hover/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-settings-panel\]\s+input\[type="text"\]:focus/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-settings-panel\]\s+section\s+a\[href\]:hover/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.cd-paste-tile-rm:hover/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.ModelPickerTriggerEffortText-A0zjPh\s+span/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-composer-body\]\[data-cd-comp-mode="pill"\]\s+\[data-composer-navigation-target="reasoning"\]:disabled/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.TableContainer-UfIOz_\s+button:hover/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-app-action-sidebar-section-toggle\]/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.cd-txt-modal-backdrop/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-thread-user-message-navigation-rail-list\]\s+\.Marker-yc4AoL/);
+  assert.equal(/html\[data-theme="light"\]\s+\[data-composer-body\]:focus-within\s*,/.test(css), false);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-composer-body\]\[data-cd-comp-mode="pill"\]:focus-within[\s\S]*?box-shadow:\s*none\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-file-reference\]\s+\[data-appearance="inline-mention"\]/);
+  assert.match(css, /--color-text-link-primary:\s*#B85332\s*!important/);
+  assert.match(css, /\.cd-txt-modal\s*\{[\s\S]*?opacity:\s*1\s*!important/);
+  assert.match(css, /html\[data-cd-singlebar="1"\]\[data-cd-home-page="1"\][\s\S]*?border-bottom:\s*0\s*!important/);
+  assert.match(css, /overflow-anchor:\s*none\s*!important/);
+  assert.match(css, /\[data-virtualized-turn-content\][\s\S]*?content-visibility:\s*visible\s*!important/);
+});
+
+test("JS obeys single documentElement MutationObserver, single setInterval, zero comments, safe :has()/:dir(rtl) & clean lifecycle", () => {
+  const cleanJs = js.replace(/"data:image\/webp;base64,[^"]+"/g, '""');
+  assert.equal(/\/\*[\s\S]*?\*\//.test(cleanJs), false);
+  assert.equal(/^\s*\/\//m.test(cleanJs), false);
+  assert.equal((js.match(/\bnew\s+MutationObserver\s*\(/g) || []).length, 1);
+  assert.equal((js.match(/\bsetInterval\s*\(/g) || []).length, 1);
+  assert.equal(/telemetryHandlers|cdx-telemetry/.test(js), false);
+  assert.match(js, /isRtlDocument\(/);
+  assert.match(js, /!isRtlDocument\(\)\s*&&\s*sel\.includes\(":dir\(rtl\)"\)/);
+  assert.match(js, /rootObserver\.observe\(_rootEl,/);
+  assert.match(js, /isRulesOptimized/);
+  assert.match(js, /window\.__cdSelOpt/);
+  assert.match(js, /window\.__cdDots/);
+  assert.match(js, /isStreamingProse/);
+  assert.match(js, /lastAnsNode/);
+  assert.match(js, /blurOrigCss/);
+  assert.match(js, /boundViewports/);
+  assert.match(js, /VOICE_BTN_RE/);
+  assert.match(js, /closePasteModal/);
+  assert.match(js, /keyCode\s*===\s*229|keyCode\s*!==\s*229/);
+  assert.match(js, /data-cd-plan-replaced/);
+  assert.match(js, /removedNodes/);
+  assert.match(js, /cd-paste-queue-send-btn/);
+  assert.match(js, /findFirstNewAssistant/);
+  assert.match(js, /fireLangHandlers/);
+  assert.match(js, /data-cd-settings-page/);
+  assert.match(js, /data-cd-copied/);
+  assert.match(js, /data-cd-has-att/);
+  assert.match(js, /data-cd-sending/);
+  assert.match(js, /scrollQuietUntil/);
+  assert.match(js, /typingQuietUntil/);
+  assert.match(js, /isInteractionQuiet/);
+  assert.match(js, /scheduleBottomCheck/);
+  assert.match(js, /dedupedPointerListeners/);
+  assert.match(js, /cancelSwitchBounceAnims/);
+  assert.match(js, /syncStepPlanCard/);
+  assert.match(js, /data-cd-nav-preview-pop/);
+  assert.match(js, /LoadingIndicator-w0ICuC/);
+  assert.match(js, /animTimelineParked/);
+  assert.match(js, /backdropBlurStripped/);
+  assert.match(js, /data-cd-comp-perm/);
+  assert.match(js, /data-cd-search-menu/);
+  assert.match(js, /queuePopMicro/);
+  assert.match(js, /queueSendMicro/);
+  assert.match(js, /markSendActive/);
+  assert.match(js, /cd-turn-flight-unclip/);
+  assert.match(js, /patchCodexComposer/);
+  assert.match(js, /flushComposerDrafts/);
+  assert.match(js, /invalidateOverlayCache/);
+  assert.match(js, /invalidateCodeBlockCache/);
+  assert.match(js, /isPlainComposerKey/);
+  assert.match(js, /scrollToSelection/);
+  assert.match(js, /txEventsCoalesced/);
+  assert.match(js, /isPlainTxContinuation/);
+  assert.match(js, /transactionEventPlugin\$/);
+  assert.match(js, /unwrapSentryFn/);
+  assert.match(js, /data-cd-scrolling/);
+  assert.match(js, /resolveDotMountFast/);
+  assert.match(js, /syncExpRailBtn/);
+  assert.match(js, /countLinesFast/);
+  assert.match(js, /invalidateLocale/);
+  assert.match(js, /findScrollController/);
+  assert.match(js, /stickViewportToBottom/);
+  assert.match(js, /armSendFollowGuard/);
+  assert.match(js, /cancelSendFollow/);
+  assert.match(js, /heightAnimsSkipped/);
+  assert.match(js, /commitOptPending/);
+  assert.match(js, /removeLegacyRail/);
+  assert.equal(/className\s*=\s*"cd-rail"/.test(js), false);
+});
+
+test("L10n dictionaries maintain 5-locale key and placeholder parity", () => {
+  const locales = ["en", "zh-CN", "zh-TW", "ja", "ko"];
+  const src20 = fs.readFileSync(path.join(root, "src", "js", "20-composer-and-paste.js"), "utf8");
+  const src30 = fs.readFileSync(path.join(root, "src", "js", "30-messages-and-motion.js"), "utf8");
+  const src45 = fs.readFileSync(path.join(root, "src", "js", "45-status-sprites-engine.js"), "utf8");
+  const src50 = fs.readFileSync(path.join(root, "src", "js", "50-new-divider.js"), "utf8");
+  for (const loc of locales) {
+    const token = loc.includes("-") ? `"${loc}"` : loc;
+    assert.ok(src20.includes(token), `20-composer-and-paste.js missing locale ${loc}`);
+    assert.ok(src30.includes(token), `30-messages-and-motion.js missing locale ${loc}`);
+    assert.ok(src45.includes(token), `45-status-sprites-engine.js missing locale ${loc}`);
+    assert.ok(src50.includes(token), `50-new-divider.js missing locale ${loc}`);
+  }
+});
+
+test("all required open-source repository files exist", () => {
+  for (const rel of [
+    "LICENSE",
+    "NOTICE",
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "CHANGELOG.zh-CN.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CODE_OF_CONDUCT.md",
+    ".editorconfig",
+    ".gitattributes",
+    ".gitignore",
+    ".github/workflows/ci.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/ISSUE_TEMPLATE/platform_report.yml",
+    ".github/ISSUE_TEMPLATE/config.yml",
+    "docs/ARCHITECTURE.md",
+    "docs/DESIGN.md",
+    "docs/PERFORMANCE.md",
+    "docs/banner.png",
+    "docs/compare.png",
+    "theme/config.recommended.json",
+    "install.bat",
+    "uninstall.bat",
+    "update.bat",
+    "launch-codex.bat",
+    "install.sh",
+    "uninstall.sh",
+    "update.sh",
+    "launch-codex.sh",
+    "scripts/update.mjs"
+  ]) {
+    assert.equal(fs.existsSync(path.join(root, rel)), true, `Missing required file: ${rel}`);
+  }
+});

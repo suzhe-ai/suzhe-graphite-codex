@@ -1,0 +1,163 @@
+<p align="center">
+  <img src="docs/banner.png" alt="suzhe-graphite-codex — Neutral graphite design layer · ClearType typography · +59% scroll FPS" width="100%">
+</p>
+
+<p align="center">
+  <b>English</b> · <a href="README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
+  <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
+  <img alt="Version 6.0.0" src="https://img.shields.io/badge/version-6.0.0-6e6e73">
+  <img alt="5 Locales" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
+  <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
+  <img alt="Dark & Light" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
+  <img alt="Zero :has(), blur(), and .5px font-size" src="https://img.shields.io/badge/CSS-0%20:has()%20%C2%B7%200%20blur()%20%C2%B7%200%20.5px%20font--size-c6613f">
+</p>
+
+<h1 align="center">suzhe-graphite-codex</h1>
+
+<p align="center">
+  <b>A neutral graphite design layer, zero-jank scroll &amp; Blink rendering engine, and ClearType typography calibration for OpenAI Codex Desktop.</b><br>
+  Sister project to <a href="https://github.com/suzhe-ai/suzhe-graphite">suzhe-graphite</a> (Google Antigravity). Ships with a standalone zero-dependency loopback CDP hot-injector (<code>scripts/daemon.mjs</code>), modular <code>src/</code> build &amp; lint gates, automated installer/CDP/updater tests, 3-OS CI, and one-command lossless rollback — <b>zero modifications to Codex binaries or <code>app.asar</code></b>.
+</p>
+
+<p align="center">
+  <a href="#quick-install">Quick Install</a> ·
+  <a href="#option-1-hand-the-link-to-an-ai-agent-recommended">AI Agent Install</a> ·
+  <a href="#why-suzhe-graphite-codex">Comparison</a> ·
+  <a href="#core-engineering-details">Engineering Details</a> ·
+  <a href="#platform-support">Platform Matrix</a> ·
+  <a href="#architecture--safety">Architecture</a> ·
+  <a href="#updating">Updating</a> ·
+  <a href="#uninstall">Uninstall</a>
+</p>
+
+---
+
+<p align="center">
+  <img src="docs/compare.png" alt="Dark Graphite and Warm Paper Light parity in OpenAI Codex Desktop" width="100%">
+  <br><sub>OpenAI Codex Desktop with <code>suzhe-graphite-codex 6.0.0</code> — Left: Dark Graphite (<code>#191919</code> canvas, single-row 43px titlebar, 765px floating pill composer, compact dot timeline rail, clean white+gray model footer). Right: Warm Paper Light (<code>#FAF9F6</code> canvas, full 14-point contrast &amp; border calibration across Chat, Home Work, Settings, and modals).</sub>
+</p>
+
+> [!NOTE]
+> **Independent Open-Source Project**: Maintained by [Suzhe AI](https://suzhe.ai). Not affiliated with OpenAI or Anthropic. Visual proportions and neutral graphite surfaces match our open-source [`suzhe-graphite`](https://github.com/suzhe-ai/suzhe-graphite) design language. **Zero third-party fonts, brand icons, outbound telemetry, SQLite polling, or private configurations are included.**
+
+## At a Glance: Measured Numbers
+
+Benchmarked on Windows 11 (`1920×1080`, 1× scale, 240Hz display) on a real 592-turn / 2,904-node thread; static gates enforced automatically by `npm run check`:
+
+| Metric | Measured Value | Details |
+|---|---|---|
+| **Continuous wheel scroll FPS** | **`86.0 → 137.0 FPS` (`+59.3%`)** | `p95` frame time `35.5 → 18.0ms` (`-49.3%`), **`>25ms` stutters `32 → 1` (`-96.9%`)** |
+| **DOM insertion & style recalc** | **`0.0 – 0.4 ms` across all 6 zones** | `body 0ms`, `sidebar 0ms`, `mainPane 0ms`, `timeline 0.3ms`, `markdown 0.4ms`, `composer 0ms` via `contain: strict` + `227` `:has()` parked (`npm run bench`) |
+| **Composer typing hot path** | **`0.03 ms` recalc · `0.09 ms/key` JS CPU** | Non-overflow `scrollToSelection()` bypass + 4-bucket single-dispatcher `keydown` multiplexer (`168 → 13` listeners, `-92.3%`) + `Target.setAutoAttach` preboot |
+| **Hard static CSS gates** | **`0` `:has()` · `0` `blur()` · `0` `.5px` font-size** | `7` modules in `src/css/` (`theme/custom.css`), zero `font-weight: 450`, zero comments, balanced braces, `steps(N, jump-none)` sprites |
+| **Runtime scheduling footprint** | **`1` Observer + `1` Timer** | `10` modules in `src/js/` (`theme/custom.js`) on one shared `_bus` dispatcher; pauses when hidden; `0` background SQLite/disk reads |
+| **Dual-theme & multi-locale parity** | **Dark &amp; Light · 5 locales (`en` / `zh-CN` / `zh-TW` / `ja` / `ko`)** | Structural DOM selectors (`data-*`, `role`) protect non-English sidebar actions, timeline rail, voice guard, and RTL (`:dir(rtl)`) |
+| **Automated verification** | **20 `node:test` cases · 3-OS CI** | `build:check`, `lint` (privacy, zero-comment, L10n placeholder parity), theme invariants, sandbox install/uninstall, mock CDP daemon, and end-to-end SHA-256 ZIP updater tests on `ubuntu-latest`, `macos-latest`, and `windows-latest` |
+
+## Why suzhe-graphite-codex?
+
+| Pain Point | Stock Codex Desktop | `suzhe-graphite-codex 6.0.0` |
+|---|---|---|
+| **Scroll stutter on long threads** | Global `:has()` rules, duplicate `.joined-PsQ4vh` invalidators, and scroll-driven `oklch` fade masks drop FPS to ~86 with 30+ hitches | **Blink perf engine + zoned observer**: strips global invalidators (including lazy-loaded Settings/Plugins sheets), adds CSS containment, lifts scroll to **137 FPS (`-96.9%` stutters)** |
+| **Towering 640px timeline comb** | 592 wide horizontal bars span the full thread height and trigger per-marker transitions | **Antigravity compact dot rail (`224×20px`)**: crisp `4×4px` circular dots, `4×11px` bookmarked capsules, warm terracotta active dot, single-layer hover preview |
+| **Double-forehead titlebar & crowded footer** | Stacked menu bar + title bar; misaligned model/permission controls &amp; slow send spinner | **Unified `43px` single-row titlebar** (Win/Linux; macOS traffic-lights preserved), **`0.0px`-aligned** white+gray model &amp; `Full access` footer, `0ms` squircle Stop button |
+| **Blurry 1080p Windows text** | Fractional sizes, translucent backdrops, and Codex `font-synthesis: none` soften bold weights | **100% Antigravity ClearType calibration**: opaque backing, integer sizes, `font-synthesis: weight style`, exact dark ink tokens, plus native `:lang(ja)` / `:lang(ko)` CJK stacks |
+| **Expanded composer & right split-pane bugs** | Fixed pill CSS breaks fullscreen `⤢` expand or overflows `512px` split panes | **Live geometry controller**: cleanly exits Pill mode on `⤢` fullscreen expand or narrow split panes (`< 620px`), keeping text and controls crisp |
+| **Long paste & messy Queued Messages** | Raw multi-thousand-line pastes flood the editor; queued cards look heavy | **Lossless `.txt` paste tray &amp; preview modal** (never drops text, never triggers Voice across locales) + sleek Graphite Queued Messages card &amp; `[TIP]` banner |
+| **Patching `app.asar` breaks updates** | Binary edits break signatures and vanish after every Codex auto-update | **Zero-touch loopback CDP daemon** (`127.0.0.1:9335`): survives updates, auto-heals reloads &amp; sleep/resume, never touches `127.0.0.1` dev pages |
+
+## Quick Install
+
+**Prerequisites**: [Node.js 22+](https://nodejs.org/) (uses built-in `WebSocket` and `fetch`; **zero `npm install` dependencies required**).
+
+### Option 1: Hand the link to an AI Agent (Recommended)
+
+Paste this directly into Codex, Antigravity, Claude Code, or Cursor:
+
+```text
+Install https://github.com/suzhe-ai/suzhe-graphite-codex for my OpenAI Codex Desktop:
+1. Clone or download the repository and run `node scripts/install.mjs` (use `--lang zh` if my environment is Chinese).
+2. If stock Codex Desktop is already running without CDP port 9335, let me know to quit Codex completely (including the system tray), then launch it via `node scripts/launch-codex.mjs --restart` (or the "Codex (Graphite)" shortcut).
+3. Never modify Codex binaries or app.asar.
+```
+
+### Option 2: Terminal / One-Click Scripts
+
+```sh
+git clone https://github.com/suzhe-ai/suzhe-graphite-codex.git
+cd suzhe-graphite-codex
+```
+
+- **Windows**: Double-click `install.bat`, or run `node scripts/install.mjs` (`--lang zh` for Chinese).
+- **macOS / Linux**: Run `./install.sh` or `node scripts/install.mjs`.
+
+> [!IMPORTANT]
+> **First launch when Codex is already open (Windows / macOS / Linux)**:
+> Because Chromium enforces a single-instance lock, if stock Codex Desktop is already running (or minimized to the Windows system tray) **without** `--remote-debugging-port=9335`, opening `Codex (Graphite)` forwards to the existing non-CDP window.
+> **Fix**: Quit Codex completely (right-click tray icon → Quit), then launch using the desktop **`Codex (Graphite)`** shortcut — or run:
+> ```sh
+> node scripts/launch-codex.mjs --restart
+> ```
+> On Windows, you can right-click the **`Codex (Graphite)`** shortcut and pin it to your taskbar so every launch automatically starts with Graphite enabled.
+
+### Useful Installer & Launcher Options
+
+| Command | Description |
+|---|---|
+| `node scripts/install.mjs --dry-run` | Preview target directory and port with **zero disk writes** |
+| `node scripts/install.mjs --port 9444` | Use a custom loopback CDP port (persisted across upgrades) |
+| `node scripts/install.mjs --no-shortcuts --no-autostart` | Install theme &amp; daemon without Desktop shortcuts or OS autostart |
+| `node scripts/install.mjs --lang zh` | Chinese CLI output (supported on all scripts) |
+| `node scripts/launch-codex.mjs --restart` | Cleanly restart a non-CDP Codex process with loopback CDP enabled |
+| `node scripts/launch-codex.mjs --exe "<path>"` | Point to a custom Codex Desktop binary path (or set `CODEX_GRAPHITE_EXE`) |
+
+## Core Engineering Details
+
+- **Architecture &amp; CDP Safety**: See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full daemon lifecycle, `app://-/index.html`-only target filtering, `mtime+size` bundle cache, sleep/resume socket recovery, and modular `src/manifest.json` map.
+- **Design System &amp; ClearType Calibration**: See [docs/DESIGN.md](docs/DESIGN.md) for Dark Graphite (`#191919`) &amp; Warm Paper Light (`#FAF9F6`) token tables, `733px / 765px` box parity, `43px` titlebar geometry, and CJK / ClearType typography rules.
+- **Performance &amp; Benchmarking**: See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) for Blink invalidator root causes, lazy-loaded stylesheet self-healing, and how to run `npm run bench`.
+
+## Platform Support
+
+| Platform | Single-Row `43px` Titlebar | Autostart &amp; Launcher | Verification Status |
+|---|---|---|---|
+| **Windows 11 / 10 (x64 &amp; ARM64)** | Unified `43px` drag row + docked window controls | Official MSIX alias (`chatgpt-desktop.exe`) preserving native white GPT taskbar icon + UTF-16LE BOM `.vbs` silent launcher + Desktop/Start Menu `.lnk` + Startup entry | Verified live (`1920×1080` 1× &amp; HiDPI, Dark &amp; Light) + CI |
+| **macOS (Apple Silicon &amp; Intel)** | Native traffic-light safe area preserved | `launchctl bootstrap/load` LaunchAgent (`ai.suzhe.codex-graphite.plist`) + `Codex.app` launcher | Automated 3-OS CI (`macos-latest`) — community Retina reports welcome |
+| **Linux (X11 &amp; Wayland)** | Unified `43px` row (`>= 980px`) / graceful fallback | XDG `~/.config/autostart/suzhe-graphite-codex.desktop` + `codex` binary search | Automated 3-OS CI (`ubuntu-latest`) — community reports welcome |
+
+## Architecture & Safety
+
+- **100% Local &amp; Offline at Runtime**: Zero outbound network requests, zero telemetry, zero remote fonts or icons, zero local SQLite/chat file reads.
+- **Strict Loopback &amp; Target Isolation**: `scripts/daemon.mjs` binds/connects exclusively to `127.0.0.1` and injects **only** into `app://-/index.html`. Localhost dev servers (`127.0.0.1:*`) and detached windows are ignored.
+- **Zero Binary Patching**: Never modifies `OpenAI.Codex` MSIX, `app.asar`, or `webview.asar`. All files live under `~/.codex/suzhe-graphite/`.
+- **Full Security Policy**: See [SECURITY.md](SECURITY.md).
+
+## Updating
+
+`suzhe-graphite-codex` never checks for updates in the background. Whenever you want to check or upgrade manually:
+
+```sh
+node scripts/update.mjs --check        # Check only (zero writes)
+node scripts/update.mjs --dry-run      # Download & verify SHA-256, zero writes
+node scripts/update.mjs                # Download, verify SHA-256, back up & upgrade
+```
+
+Or double-click `update.bat` (Windows) / run `./update.sh` (macOS &amp; Linux). Pass `--port`, `--no-shortcuts`, or `--no-autostart` to forward custom flags to the upgraded installer.
+
+## Uninstall
+
+To stop the daemon, unregister OS autostart, remove shortcuts, clean live Codex windows, and restore your original pre-Graphite state:
+
+- **Windows**: Double-click `uninstall.bat` or run `node scripts/uninstall.mjs`
+- **macOS / Linux**: Run `./uninstall.sh` or `node scripts/uninstall.mjs`
+
+You can also restore any specific timestamped backup snapshot via `node scripts/uninstall.mjs --backup <dir>`.
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE) and [NOTICE](NOTICE).
