@@ -1,11 +1,14 @@
 #!/usr/bin/env node
-import { execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawn } from "node:child_process";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { promisify } from "node:util";
 import vm from "node:vm";
+
+const execFileAsync = promisify(execFile);
 
 const nodeMajor = Number(process.versions.node.split(".")[0]);
 if (!Number.isFinite(nodeMajor) || nodeMajor < 22) {
@@ -37,6 +40,7 @@ if (flag("--help") || flag("-h")) {
       "  --once             Inject once into running Codex windows and exit",
       "  --cleanup          Unload Graphite CSS/JS from running Codex windows and exit",
       "  --port <num>       Codex CDP loopback port (default: config.json or 9335)",
+      "  --no-auto-adopt    Disable automatic CDP handoff when stock Codex launches",
       "  --home <dir>       Override home directory (sandbox testing)",
       "  --user-dir <dir>   Override theme directory (default: ~/.codex/suzhe-graphite/user)",
       "  --quiet            Suppress informational logs",
@@ -65,6 +69,12 @@ if (portOpt.missing) {
 const quiet = flag("--quiet");
 const onceMode = flag("--once");
 const cleanupMode = flag("--cleanup");
+const allowAutoAdopt =
+  !homeOpt.present &&
+  !onceMode &&
+  !cleanupMode &&
+  !flag("--no-auto-adopt") &&
+  process.env.CODEX_GRAPHITE_NO_AUTO_ADOPT !== "1";
 const home = path.resolve(homeOpt.value || os.homedir());
 const codexDir = path.join(home, ".codex");
 const runtimeDir = path.join(codexDir, "suzhe-graphite");
@@ -717,6 +727,7 @@ process.on("SIGTERM", () => {
 });
 
 let activeRpc = null;
+let connecting = false;
 const sessionsByTarget = new Map();
 let currentBundle = readUserBundle(true);
 let currentExpr = buildInjectExpression(currentBundle);
@@ -776,123 +787,131 @@ const attachPageTarget = async (rpc, targetInfo) => {
 };
 
 const connectBrowserSession = async () => {
-  let versionInfo;
+  if (connecting || (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN)) return;
+  connecting = true;
   try {
-    versionInfo = await fetchLoopbackJson(cdpPort, "/json/version");
-  } catch {
-    return;
-  }
-  const wsUrl = versionInfo && versionInfo.webSocketDebuggerUrl;
-  if (!wsUrl) {
-    await runOneShot("inject");
-    return;
-  }
-  let ws;
-  try {
-    const u = new URL(wsUrl);
-    ws = await openCdpSocket(`ws://127.0.0.1:${cdpPort}${u.pathname}${u.search}`);
-  } catch {
-    return;
-  }
-  const rpc = new CdpRpc(ws);
-  activeRpc = rpc;
-  sessionsByTarget.clear();
-  log(`Connected to Codex CDP (127.0.0.1:${cdpPort}).`);
-
-  ws.addEventListener("close", () => {
-    if (activeRpc === rpc) {
-      activeRpc = null;
-      sessionsByTarget.clear();
-    }
-  });
-
-  const handleAutoAttached = async (sid, ti, waiting) => {
-    let stillWaiting = Boolean(waiting);
+    let versionInfo;
     try {
-      if (ti && ti.type === "page" && isCodexPageUrl(ti.url) && ti.targetId && sid) {
-        let entry = sessionsByTarget.get(ti.targetId);
-        if (!entry) {
-          entry = { sessionId: sid, docScriptId: "", pageEnabled: false, rev: "", attaching: false };
-          sessionsByTarget.set(ti.targetId, entry);
-        } else {
-          entry.sessionId = sid;
-          entry.attaching = false;
+      versionInfo = await fetchLoopbackJson(cdpPort, "/json/version");
+    } catch {
+      return;
+    }
+    const wsUrl = versionInfo && versionInfo.webSocketDebuggerUrl;
+    if (!wsUrl) {
+      await runOneShot("inject");
+      return;
+    }
+    let ws;
+    try {
+      const u = new URL(wsUrl);
+      ws = await openCdpSocket(`ws://127.0.0.1:${cdpPort}${u.pathname}${u.search}`);
+    } catch {
+      return;
+    }
+    const rpc = new CdpRpc(ws);
+    activeRpc = rpc;
+    sessionsByTarget.clear();
+    log(`Connected to Codex CDP (127.0.0.1:${cdpPort}).`);
+
+    ws.addEventListener("close", () => {
+      if (activeRpc === rpc) {
+        activeRpc = null;
+        sessionsByTarget.clear();
+        fastPollUntil = Math.max(fastPollUntil, Date.now() + 12000);
+        scheduleAdoptCheck("disconnect", 1100);
+      }
+    });
+
+    const handleAutoAttached = async (sid, ti, waiting) => {
+      let stillWaiting = Boolean(waiting);
+      try {
+        if (ti && ti.type === "page" && isCodexPageUrl(ti.url) && ti.targetId && sid) {
+          let entry = sessionsByTarget.get(ti.targetId);
+          if (!entry) {
+            entry = { sessionId: sid, docScriptId: "", pageEnabled: false, rev: "", attaching: false };
+            sessionsByTarget.set(ti.targetId, entry);
+          } else {
+            entry.sessionId = sid;
+            entry.attaching = false;
+          }
+          if (!entry.pageEnabled) {
+            await rpc.call("Page.enable", {}, sid).catch(() => {});
+            entry.pageEnabled = true;
+          }
+          if (!entry.docScriptId && currentBundle.enabled) {
+            const added = await rpc
+              .call("Page.addScriptToEvaluateOnNewDocument", { source: currentExpr }, sid)
+              .catch(() => null);
+            if (added && added.identifier) entry.docScriptId = added.identifier;
+          }
+          if (stillWaiting) {
+            await rpc.call("Runtime.runIfWaitingForDebugger", {}, sid).catch(() => {});
+            stillWaiting = false;
+          } else if (entry.rev !== currentBundle.rev) {
+            await rpc.call("Runtime.evaluate", { expression: currentExpr, returnByValue: true }, sid).catch(() => {});
+            entry.rev = currentBundle.rev;
+          }
         }
-        if (!entry.pageEnabled) {
-          await rpc.call("Page.enable", {}, sid).catch(() => {});
-          entry.pageEnabled = true;
-        }
-        if (!entry.docScriptId && currentBundle.enabled) {
-          const added = await rpc
-            .call("Page.addScriptToEvaluateOnNewDocument", { source: currentExpr }, sid)
-            .catch(() => null);
-          if (added && added.identifier) entry.docScriptId = added.identifier;
-        }
-        if (stillWaiting) {
+      } finally {
+        if (stillWaiting && sid) {
           await rpc.call("Runtime.runIfWaitingForDebugger", {}, sid).catch(() => {});
-          stillWaiting = false;
-        } else if (entry.rev !== currentBundle.rev) {
-          await rpc.call("Runtime.evaluate", { expression: currentExpr, returnByValue: true }, sid).catch(() => {});
-          entry.rev = currentBundle.rev;
         }
       }
-    } finally {
-      if (stillWaiting && sid) {
-        await rpc.call("Runtime.runIfWaitingForDebugger", {}, sid).catch(() => {});
-      }
-    }
-  };
+    };
 
-  rpc.onEvent((msg) => {
-    if (msg.method === "Target.attachedToTarget") {
-      const p = msg.params || {};
-      void handleAutoAttached(p.sessionId, p.targetInfo, p.waitingForDebugger);
-    } else if (msg.method === "Target.targetCreated" || msg.method === "Target.targetInfoChanged") {
-      const ti = msg.params && msg.params.targetInfo;
-      if (ti && ti.type === "page" && isCodexPageUrl(ti.url)) {
-        void attachPageTarget(rpc, ti);
-      }
-    } else if (msg.method === "Target.targetDestroyed") {
-      const tid = msg.params && msg.params.targetId;
-      if (tid) sessionsByTarget.delete(tid);
-    } else if (msg.method === "Target.detachedFromTarget") {
-      const sid = msg.params && msg.params.sessionId;
-      if (sid) {
-        for (const [tid, ent] of sessionsByTarget) {
-          if (ent.sessionId === sid) sessionsByTarget.delete(tid);
+    rpc.onEvent((msg) => {
+      if (msg.method === "Target.attachedToTarget") {
+        const p = msg.params || {};
+        void handleAutoAttached(p.sessionId, p.targetInfo, p.waitingForDebugger);
+      } else if (msg.method === "Target.targetCreated" || msg.method === "Target.targetInfoChanged") {
+        const ti = msg.params && msg.params.targetInfo;
+        if (ti && ti.type === "page" && isCodexPageUrl(ti.url)) {
+          void attachPageTarget(rpc, ti);
+        }
+      } else if (msg.method === "Target.targetDestroyed") {
+        const tid = msg.params && msg.params.targetId;
+        if (tid) sessionsByTarget.delete(tid);
+      } else if (msg.method === "Target.detachedFromTarget") {
+        const sid = msg.params && msg.params.sessionId;
+        if (sid) {
+          for (const [tid, ent] of sessionsByTarget) {
+            if (ent.sessionId === sid) sessionsByTarget.delete(tid);
+          }
+        }
+      } else if (
+        (msg.method === "Page.frameNavigated" || msg.method === "Page.domContentEventFired" || msg.method === "Page.loadEventFired") &&
+        msg.sessionId
+      ) {
+        const frame = msg.params && msg.params.frame;
+        if (!frame || (!frame.parentId && isCodexPageUrl(frame.url))) {
+          for (const [tid, ent] of sessionsByTarget) {
+            if (ent.sessionId === msg.sessionId) void syncSession(rpc, tid, ent);
+          }
         }
       }
-    } else if (
-      (msg.method === "Page.frameNavigated" || msg.method === "Page.domContentEventFired" || msg.method === "Page.loadEventFired") &&
-      msg.sessionId
-    ) {
-      const frame = msg.params && msg.params.frame;
-      if (!frame || (!frame.parentId && isCodexPageUrl(frame.url))) {
-        for (const [tid, ent] of sessionsByTarget) {
-          if (ent.sessionId === msg.sessionId) void syncSession(rpc, tid, ent);
-        }
-      }
-    }
-  });
+    });
 
-  try {
-    await rpc
-      .call("Target.setAutoAttach", {
-        autoAttach: true,
-        waitForDebuggerOnStart: true,
-        flatten: true,
-        filter: [{ type: "page", exclude: false }]
-      })
-      .catch(() =>
-        rpc.call("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }).catch(() => {})
-      );
-    await rpc.call("Target.setDiscoverTargets", { discover: true });
-    const { targetInfos = [] } = await rpc.call("Target.getTargets", {});
-    for (const ti of targetInfos) {
-      await attachPageTarget(rpc, ti);
+    try {
+      await rpc
+        .call("Target.setAutoAttach", {
+          autoAttach: true,
+          waitForDebuggerOnStart: true,
+          flatten: true,
+          filter: [{ type: "page", exclude: false }]
+        })
+        .catch(() =>
+          rpc.call("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }).catch(() => {})
+        );
+      await rpc.call("Target.setDiscoverTargets", { discover: true });
+      const { targetInfos = [] } = await rpc.call("Target.getTargets", {});
+      for (const ti of targetInfos) {
+        await attachPageTarget(rpc, ti);
+      }
+    } catch {
+      dropActiveRpc();
     }
-  } catch {
-    dropActiveRpc();
+  } finally {
+    connecting = false;
   }
 };
 
@@ -901,6 +920,7 @@ const reloadUserBundleAndPush = async () => {
   if (next.rev === currentBundle.rev) return;
   currentBundle = next;
   currentExpr = buildInjectExpression(currentBundle);
+  ensureCodexLaunchWatchers();
   log(`Hot-reloading Codex Graphite bundle (rev=${currentBundle.rev}).`);
   if (activeRpc) {
     for (const [tid, ent] of [...sessionsByTarget.entries()]) {
@@ -934,6 +954,378 @@ const ensureUserWatcher = () => {
   } catch {}
 };
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const daemonStartedAt = Date.now();
+let fastPollUntil = daemonStartedAt + 15000;
+
+const isAutoAdoptActive = () =>
+  allowAutoAdopt &&
+  Boolean(currentBundle && currentBundle.enabled !== false) &&
+  !(currentBundle && currentBundle.config && currentBundle.config.autoAdopt === false);
+
+const winAliasExists = (fullPath) => {
+  try {
+    fs.lstatSync(fullPath);
+    return true;
+  } catch {}
+  try {
+    const dir = path.dirname(fullPath);
+    const base = path.basename(fullPath).toLowerCase();
+    return fs.readdirSync(dir).some((name) => name.toLowerCase() === base);
+  } catch {
+    return false;
+  }
+};
+
+const findCodexAliasWin = () => {
+  const localAppData = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
+  const winApps = path.join(localAppData, "Microsoft", "WindowsApps");
+  const candidates = [path.join(winApps, "chatgpt-desktop.exe")];
+  try {
+    const pkgsDir = path.join(localAppData, "Packages");
+    if (fs.existsSync(pkgsDir)) {
+      for (const name of fs.readdirSync(pkgsDir)) {
+        if (/^OpenAI\.Codex_/i.test(name)) {
+          candidates.push(path.join(winApps, name, "chatgpt-desktop.exe"));
+        }
+      }
+    }
+  } catch {}
+  for (const cand of candidates) {
+    if (winAliasExists(cand)) return cand;
+  }
+  return "";
+};
+
+const parsePosixEtimeSec = (raw) => {
+  const s = String(raw || "").trim();
+  if (!s) return 9999;
+  const parts = s.split("-");
+  const days = parts.length === 2 ? Number(parts[0]) : 0;
+  const hms = (parts.length === 2 ? parts[1] : parts[0]).split(":").map(Number);
+  if (hms.some((n) => !Number.isFinite(n))) return 9999;
+  const sec = hms.length === 3 ? hms[0] * 3600 + hms[1] * 60 + hms[2] : hms.length === 2 ? hms[0] * 60 + hms[1] : hms[0];
+  return days * 86400 + sec;
+};
+
+const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
+  const aliasExe = findCodexAliasWin();
+  const launchArgs = `--remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`;
+  const skipList = [...skipPids].filter((n) => Number.isInteger(n) && n > 0).join(",");
+  const psScript = [
+    "$ErrorActionPreference = 'SilentlyContinue'",
+    "$procs = @(Get-CimInstance Win32_Process -Filter \"Name='ChatGPT.exe' OR Name='Codex.exe'\")",
+    "$main = @($procs | Where-Object {",
+    "  $_.ExecutablePath -and",
+    "  ($_.ExecutablePath -match '\\\\OpenAI\\.Codex_|\\\\Codex\\\\|\\\\OpenAI Codex\\\\') -and",
+    "  (-not ($_.ExecutablePath -match '\\\\resources\\\\')) -and",
+    "  (-not ($_.CommandLine -match '--type='))",
+    "})",
+    "if ($main.Count -eq 0) { '{\"action\":\"none\"}'; exit 0 }",
+    "foreach ($p in $main) {",
+    "  if ($p.CommandLine -match '--remote-debugging-port=') { '{\"action\":\"has-cdp\"}'; exit 0 }",
+    "}",
+    "$newest = $main | Sort-Object CreationDate -Descending | Select-Object -First 1",
+    "$pidVal = [int]$newest.ProcessId",
+    "$skip = @($env:CDX_SKIP -split ',' | Where-Object { $_ -match '^\\d+$' } | ForEach-Object { [int]$_ })",
+    "if ($skip -contains $pidVal) { ConvertTo-Json -Compress -InputObject @{ action = 'skipped'; pid = $pidVal }; exit 0 }",
+    "$age = 0",
+    "if ($newest.CreationDate) { $age = [int][Math]::Max(0, ((Get-Date) - $newest.CreationDate).TotalSeconds) }",
+    "if ($age -gt [int]$env:CDX_MAX_AGE) { ConvertTo-Json -Compress -InputObject @{ action = 'too-old'; pid = $pidVal; ageSec = $age }; exit 0 }",
+    "$exe = [string]$newest.ExecutablePath",
+    "$base = [System.IO.Path]::GetFileNameWithoutExtension($exe)",
+    "$wasVisible = $false",
+    "foreach ($gp in @(Get-Process -Name $base)) { if ($gp.MainWindowHandle -ne [IntPtr]::Zero) { $wasVisible = $true } }",
+    "foreach ($p in @($procs | Where-Object { $_.ExecutablePath -eq $exe })) { Stop-Process -Id $p.ProcessId -Force }",
+    "for ($i = 0; $i -lt 30; $i++) {",
+    "  Start-Sleep -Milliseconds 50",
+    "  if (@(Get-Process -Name $base).Count -eq 0) { break }",
+    "}",
+    "if ($env:CDX_ALIAS) {",
+    "  try {",
+    "    Start-Process -FilePath $env:CDX_ALIAS -ArgumentList $env:CDX_ARGS",
+    "    ConvertTo-Json -Compress -InputObject @{ action = 'adopted'; pid = $pidVal; ageSec = $age; wasVisible = $wasVisible }",
+    "    exit 0",
+    "  } catch {}",
+    "}",
+    "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ('\"' + $exe + '\" ' + $env:CDX_ARGS) } | Out-Null",
+    "ConvertTo-Json -Compress -InputObject @{ action = 'adopted'; pid = $pidVal; ageSec = $age; wasVisible = $wasVisible }"
+  ].join("\n");
+  try {
+    const { stdout } = await execFileAsync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psScript], {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        CDX_ALIAS: aliasExe,
+        CDX_ARGS: launchArgs,
+        CDX_MAX_AGE: String(maxAgeSec),
+        CDX_SKIP: skipList
+      },
+      timeout: 9000,
+      windowsHide: true
+    });
+    const parsed = JSON.parse(String(stdout || "").trim() || '{"action":"none"}');
+    return parsed && typeof parsed === "object" ? parsed : { action: "none" };
+  } catch {
+    return { action: "none" };
+  }
+};
+
+const findBareCodexProcess = async () => {
+  try {
+    if (process.platform === "win32") return { status: "none" };
+    const { stdout } = await execFileAsync("ps", ["-axo", "pid=,etime=,command="], {
+      encoding: "utf8",
+      timeout: 4000
+    });
+    const lines = String(stdout || "").split(/\r?\n/);
+    const mainHits = [];
+    for (const line of lines) {
+      const m = line.trim().match(/^(\d+)\s+(\S+)\s+(.+)$/);
+      if (!m) continue;
+      const pid = Number(m[1]);
+      const ageSec = parsePosixEtimeSec(m[2]);
+      const cmd = m[3];
+      if (/--type=/.test(cmd)) continue;
+      const isCodex =
+        process.platform === "darwin"
+          ? /\/Codex\.app\/Contents\/MacOS\//i.test(cmd)
+          : /(?:^|\/)(?:codex|Codex)(?:\s|$)/.test(cmd) && !/daemon\.mjs|launch-codex\.mjs/.test(cmd);
+      if (!isCodex) continue;
+      if (/--remote-debugging-port=/.test(cmd)) return { status: "has-cdp" };
+      const exeMatch =
+        process.platform === "darwin"
+          ? cmd.match(/^(.+?\/Codex\.app)\/Contents\/MacOS\//i)
+          : cmd.match(/^(\S+)/);
+      mainHits.push({ status: "bare", pid, exe: exeMatch ? exeMatch[1] : "", ageSec });
+    }
+    if (!mainHits.length) return { status: "none" };
+    mainHits.sort((a, b) => a.ageSec - b.ageSec);
+    return mainHits[0];
+  } catch {
+    return { status: "none" };
+  }
+};
+
+const stopAndRelaunchWithCdp = async (exePath) => {
+  const launchArgs = [`--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1"];
+  if (process.platform === "darwin") {
+    const appPath = exePath && fs.existsSync(exePath) ? exePath : "/Applications/Codex.app";
+    await execFileAsync("osascript", ["-e", 'tell application "Codex" to quit'], { timeout: 4000 }).catch(() => {});
+    for (let i = 0; i < 20; i++) {
+      await sleep(150);
+      const check = await findBareCodexProcess();
+      if (check.status === "none") break;
+    }
+    const child = spawn("open", ["-a", appPath, "--args", ...launchArgs], { detached: true, stdio: "ignore" });
+    child.on("error", () => {});
+    child.unref();
+    return;
+  }
+
+  if (exePath) {
+    try {
+      await execFileAsync("pkill", ["-f", exePath], { timeout: 3000 }).catch(() => {});
+      await sleep(400);
+      const child = spawn(exePath, launchArgs, { detached: true, stdio: "ignore" });
+      child.on("error", () => {});
+      child.unref();
+    } catch {}
+  }
+};
+
+const AUTO_ADOPT_MAX_AGE_SEC = 90;
+const AUTO_ADOPT_CHECK_GAP_MS = 1000;
+const AUTO_ADOPT_WINDOW_MS = 60000;
+const AUTO_ADOPT_MAX_ATTEMPTS = 3;
+const AUTO_ADOPT_COOLDOWN_MS = 5 * 60 * 1000;
+
+let adopting = false;
+let lastBareCheckAt = 0;
+let adoptTimer = null;
+let circuitBreakerUntil = 0;
+const adoptTimestamps = [];
+const skippedBarePids = new Set();
+const codexWatchers = new Map();
+
+const listCodexWatchDirs = () => {
+  const dirs = [codexDir];
+  if (process.platform === "win32") {
+    const localAppData = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
+    const roaming = process.env.APPDATA || path.join(home, "AppData", "Roaming");
+    const pkgsDir = path.join(localAppData, "Packages");
+    try {
+      if (fs.existsSync(pkgsDir)) {
+        for (const name of fs.readdirSync(pkgsDir)) {
+          if (!/^OpenAI\.Codex_/i.test(name)) continue;
+          const base = path.join(pkgsDir, name, "LocalCache", "Roaming", "Codex", "web", "Codex");
+          dirs.push(base, path.join(base, "Default"), path.join(base, "codex-browser-app"));
+        }
+      }
+    } catch {}
+    const directWeb = path.join(roaming, "Codex", "web", "Codex");
+    dirs.push(directWeb, path.join(directWeb, "Default"));
+  } else if (process.platform === "darwin") {
+    const base = path.join(home, "Library", "Application Support", "Codex");
+    dirs.push(base, path.join(base, "web", "Codex"));
+  } else {
+    const cfg = process.env.XDG_CONFIG_HOME || path.join(home, ".config");
+    dirs.push(path.join(cfg, "Codex"));
+  }
+  return [...new Set(dirs)];
+};
+
+const closeCodexWatchers = () => {
+  for (const [, w] of codexWatchers) {
+    try {
+      w.close();
+    } catch {}
+  }
+  codexWatchers.clear();
+};
+
+let fastAttachLoopActive = false;
+const startFastAttachLoop = async (maxMs = 10000) => {
+  if (fastAttachLoopActive) return;
+  fastAttachLoopActive = true;
+  const deadline = Date.now() + maxMs;
+  try {
+    while (Date.now() < deadline) {
+      if (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN) return true;
+      await connectBrowserSession();
+      if (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN) return true;
+      await sleep(30);
+    }
+    return false;
+  } finally {
+    fastAttachLoopActive = false;
+  }
+};
+
+const scheduleAdoptCheck = (trigger, delayMs = 30) => {
+  if (!isAutoAdoptActive() || adopting || (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN)) return;
+  if (adoptTimer) clearTimeout(adoptTimer);
+  adoptTimer = setTimeout(() => {
+    adoptTimer = null;
+    void maybeAdoptBareCodex(trigger);
+  }, delayMs);
+};
+
+const ensureCodexLaunchWatchers = () => {
+  if (!isAutoAdoptActive()) {
+    if (codexWatchers.size > 0) closeCodexWatchers();
+    return;
+  }
+  for (const dir of listCodexWatchDirs()) {
+    if (codexWatchers.has(dir) || !fs.existsSync(dir)) continue;
+    try {
+      const w = fs.watch(dir, () => {
+        if (activeRpc || adopting || !isAutoAdoptActive()) return;
+        fastPollUntil = Math.max(fastPollUntil, Date.now() + 12000);
+        void startFastAttachLoop(6000);
+        scheduleAdoptCheck("fs-event", 30);
+      });
+      w.on("error", () => {
+        try {
+          w.close();
+        } catch {}
+        codexWatchers.delete(dir);
+      });
+      codexWatchers.set(dir, w);
+    } catch {}
+  }
+};
+
+const maybeAdoptBareCodex = async (trigger) => {
+  if (!isAutoAdoptActive() || adopting || (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN)) return;
+  const now = Date.now();
+  if (now < circuitBreakerUntil) return;
+  const sinceLast = now - lastBareCheckAt;
+  if (sinceLast < AUTO_ADOPT_CHECK_GAP_MS) {
+    scheduleAdoptCheck(trigger, AUTO_ADOPT_CHECK_GAP_MS - sinceLast + 30);
+    return;
+  }
+  lastBareCheckAt = now;
+
+  try {
+    await fetchLoopbackJson(cdpPort, "/json/version", 300);
+    fastPollUntil = Math.max(fastPollUntil, Date.now() + 12000);
+    await connectBrowserSession();
+    return;
+  } catch {}
+
+  while (adoptTimestamps.length && now - adoptTimestamps[0] > AUTO_ADOPT_WINDOW_MS) {
+    adoptTimestamps.shift();
+  }
+  if (adoptTimestamps.length >= AUTO_ADOPT_MAX_ATTEMPTS) {
+    circuitBreakerUntil = now + AUTO_ADOPT_COOLDOWN_MS;
+    log("Auto-adopt paused for 5m after repeated relaunch attempts.");
+    return;
+  }
+
+  if (process.platform === "win32") {
+    adopting = true;
+    try {
+      const res = await adoptBareCodexWinAtomic(AUTO_ADOPT_MAX_AGE_SEC, skippedBarePids);
+      if (res.action === "has-cdp") {
+        fastPollUntil = Math.max(fastPollUntil, Date.now() + 15000);
+        void startFastAttachLoop(12000);
+        return;
+      }
+      if (res.action === "too-old" && res.pid) {
+        skippedBarePids.add(res.pid);
+        return;
+      }
+      if (res.action !== "adopted") return;
+      if (res.pid) skippedBarePids.add(res.pid);
+      adoptTimestamps.push(now);
+      log(
+        `Auto-adopted stock Codex (pid=${res.pid}, age=${res.ageSec}s, visibleBeforeKill=${Boolean(res.wasVisible)}, trigger=${trigger}) -> 127.0.0.1:${cdpPort}.`
+      );
+      fastPollUntil = Date.now() + 15000;
+      const attached = await startFastAttachLoop(12000);
+      if (!attached) {
+        circuitBreakerUntil = Date.now() + AUTO_ADOPT_COOLDOWN_MS;
+        log(`Auto-adopt relaunch did not expose CDP port ${cdpPort}; backing off for 5m.`);
+      }
+    } finally {
+      adopting = false;
+    }
+    return;
+  }
+
+  const found = await findBareCodexProcess();
+  if (found.status === "has-cdp") {
+    fastPollUntil = Math.max(fastPollUntil, Date.now() + 15000);
+    void startFastAttachLoop(12000);
+    return;
+  }
+  if (found.status !== "bare" || !found.exe || !found.pid) return;
+  if (skippedBarePids.has(found.pid)) return;
+  if (Number(found.ageSec) > AUTO_ADOPT_MAX_AGE_SEC) {
+    skippedBarePids.add(found.pid);
+    return;
+  }
+
+  adopting = true;
+  skippedBarePids.add(found.pid);
+  adoptTimestamps.push(now);
+  try {
+    log(`Detected stock Codex launch (pid=${found.pid}, age=${found.ageSec}s, trigger=${trigger}); switching to loopback CDP 127.0.0.1:${cdpPort}.`);
+    await stopAndRelaunchWithCdp(found.exe);
+    fastPollUntil = Date.now() + 15000;
+    const attached = await startFastAttachLoop(12000);
+    if (!attached) {
+      circuitBreakerUntil = Date.now() + AUTO_ADOPT_COOLDOWN_MS;
+      log(`Auto-adopt relaunch did not expose CDP port ${cdpPort}; backing off for 5m.`);
+    } else {
+      log(`Auto-adopted Codex window onto loopback CDP 127.0.0.1:${cdpPort}.`);
+    }
+  } finally {
+    adopting = false;
+  }
+};
+
 let polling = false;
 let rpcFailures = 0;
 let lastHealthCheckAt = 0;
@@ -943,6 +1335,7 @@ const pollTick = async () => {
   polling = true;
   try {
     ensureUserWatcher();
+    ensureCodexLaunchWatchers();
     if (!dirWatcher) await reloadUserBundleAndPush();
     if (!activeRpc || activeRpc.ws.readyState !== WebSocket.OPEN) {
       if (activeRpc) dropActiveRpc();
@@ -994,8 +1387,7 @@ const pollTick = async () => {
   }
 };
 
-const daemonStartedAt = Date.now();
-const nextPollDelayMs = () => (!activeRpc && Date.now() - daemonStartedAt < 15000 ? 120 : 3000);
+const nextPollDelayMs = () => (!activeRpc && Date.now() < fastPollUntil ? 80 : 3000);
 const schedulePoll = () => {
   setTimeout(async () => {
     await pollTick();
@@ -1003,4 +1395,7 @@ const schedulePoll = () => {
   }, nextPollDelayMs());
 };
 await pollTick();
+if (!activeRpc && isAutoAdoptActive()) {
+  scheduleAdoptCheck("startup", 300);
+}
 schedulePoll();

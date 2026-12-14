@@ -137,6 +137,7 @@ if (!fs.existsSync(cssSrc) || !fs.existsSync(jsSrc)) {
 
 const defaultConfig = {
   enabled: true,
+  autoAdopt: true,
   cdpPort,
   modules: {
     customCss: true,
@@ -191,7 +192,7 @@ let liveInjected = false;
 if (process.platform === "win32") {
   const launchVbsBody = [
     'Set sh = CreateObject("WScript.Shell")',
-    `sh.Run """${process.execPath}"" ""${launcherTarget}"" --port ${cdpPort}", 0, False`,
+    `sh.Run """${process.execPath}"" ""${launcherTarget}"" --port ${cdpPort} --restart", 0, False`,
     ""
   ].join("\r\n");
   writeUtf16LeBom(launchVbsTarget, launchVbsBody);
@@ -234,6 +235,18 @@ if (!explicitHome) {
 
     if (!noShortcuts) {
       try {
+        const localAppData = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
+        const directAlias = path.join(localAppData, "Microsoft", "WindowsApps", "chatgpt-desktop.exe");
+        let useDirectAlias = false;
+        try {
+          fs.lstatSync(directAlias);
+          useDirectAlias = true;
+        } catch {
+          try {
+            const dir = path.dirname(directAlias);
+            useDirectAlias = fs.readdirSync(dir).some((n) => n.toLowerCase() === "chatgpt-desktop.exe");
+          } catch {}
+        }
         const psScript = [
           "$sh = New-Object -ComObject WScript.Shell",
           "$targets = @(",
@@ -243,8 +256,13 @@ if (!explicitHome) {
           "$created = @()",
           "foreach ($lnk in $targets) {",
           "  $s = $sh.CreateShortcut($lnk)",
-          "  $s.TargetPath = 'wscript.exe'",
-          "  $s.Arguments = '\"' + $env:CDX_VBS + '\"'",
+          "  if ($env:CDX_DIRECT) {",
+          "    $s.TargetPath = $env:CDX_DIRECT",
+          "    $s.Arguments = $env:CDX_DIRECT_ARGS",
+          "  } else {",
+          "    $s.TargetPath = 'wscript.exe'",
+          "    $s.Arguments = '\"' + $env:CDX_VBS + '\"'",
+          "  }",
           "  $s.WorkingDirectory = $env:CDX_DIR",
           "  $s.Description = 'OpenAI Codex Desktop with Suzhe Graphite Skin'",
           "  if (Test-Path -LiteralPath $env:CDX_ICO) { $s.IconLocation = $env:CDX_ICO + ',0' }",
@@ -255,7 +273,14 @@ if (!explicitHome) {
         ].join("\n");
         const rawOut = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psScript], {
           encoding: "utf8",
-          env: { ...process.env, CDX_VBS: launchVbsTarget, CDX_DIR: runtimeDir, CDX_ICO: iconTarget },
+          env: {
+            ...process.env,
+            CDX_VBS: launchVbsTarget,
+            CDX_DIR: runtimeDir,
+            CDX_ICO: iconTarget,
+            CDX_DIRECT: useDirectAlias ? directAlias : "",
+            CDX_DIRECT_ARGS: `--remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`
+          },
           stdio: ["ignore", "pipe", "ignore"]
         }).trim();
         if (rawOut) {
@@ -432,7 +457,13 @@ console.log(
 if (!explicitHome && !liveInjected) {
   console.log(
     isZh
-      ? `\n[suzhe-graphite-codex] 首次启动指引：当前未检测到已开启 CDP 端口 ${cdpPort} 的 Codex 窗口。\n  1) 若原版 Codex 正在运行或缩在系统托盘，请先彻底退出 Codex；\n  2) 通过桌面「Codex (Graphite)」快捷方式启动，或运行：node scripts/launch-codex.mjs --restart --port ${cdpPort}`
-      : `\n[suzhe-graphite-codex] First-launch note: no Codex window is currently listening on loopback CDP port ${cdpPort}.\n  1) If stock Codex is already running (or in the system tray), quit it completely first;\n  2) Launch via the "Codex (Graphite)" shortcut, or run: node scripts/launch-codex.mjs --restart --port ${cdpPort}`
+      ? `\n[suzhe-graphite-codex] 首次启动指引：当前未检测到已开启 CDP 端口 ${cdpPort} 的 Codex 窗口。\n  1) 若原版 Codex 正在运行或缩在系统托盘，请先彻底退出，或直接运行：node scripts/launch-codex.mjs --restart --port ${cdpPort}\n  2) Windows 强烈推荐：右键桌面「Codex (Graphite)」快捷方式 →「固定到任务栏」（替代旧的官方固定图标）。此后每次点击任务栏即零闪烁首帧直出皮肤、与官方纯白 GPT 图标自动合一且商店更新永不失效；后台 autoAdopt 自动接管亦已默认开启作为兜底。`
+      : `\n[suzhe-graphite-codex] First-launch note: no Codex window is currently listening on loopback CDP port ${cdpPort}.\n  1) If stock Codex is already running (or in the system tray), quit it completely or run: node scripts/launch-codex.mjs --restart --port ${cdpPort}\n  2) Windows tip (zero-flash daily launch): right-click the "Codex (Graphite)" shortcut → "Pin to taskbar" to replace the unflagged taskbar pin. Every launch opens directly into Graphite on the first frame, merges onto the official white GPT taskbar icon, and survives Microsoft Store updates. Background autoAdopt is also enabled by default as a safety net.`
+  );
+} else if (!explicitHome && process.platform === "win32" && createdShortcuts.length > 0) {
+  console.log(
+    isZh
+      ? `[suzhe-graphite-codex] 提示：可将桌面「Codex (Graphite)」直连快捷方式右键「固定到任务栏」以获得每次零闪烁直开体验；后台 autoAdopt 自动接管已默认开启作为偶发原版重启兜底。`
+      : `[suzhe-graphite-codex] Tip: pin the direct "Codex (Graphite)" shortcut to your Windows taskbar for zero-flash first-frame launches; background autoAdopt is also enabled as a fallback safety net.`
   );
 }

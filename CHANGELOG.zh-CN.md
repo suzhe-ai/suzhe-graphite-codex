@@ -2,6 +2,13 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.0] - 2026-12-14
+
+### 彻底解决重启回退原版：直连可固定任务栏快捷方式 + 零 CPU 自动接管双保险
+- **直连 MSIX 别名快捷方式（`scripts/install.mjs`）**：Windows 桌面与开始菜单生成的 `Codex (Graphite).lnk` 不再经由 `wscript.exe` 中转，改为直接指向版本无关的官方别名 `%LOCALAPPDATA%\Microsoft\WindowsApps\chatgpt-desktop.exe` 并附带 `--remote-debugging-port=9335 --remote-debugging-address=127.0.0.1`。可直接右键「固定到任务栏」，启动后与官方纯白 GPT 任务栏图标自动合二为一（不出现双图标），实测 `139ms` 端口就绪、首帧直出石墨皮肤、零二次闪烁，且微软商店每次自动更新 Codex 后永不失效；同步给回退脚本 `launch-codex-silent.vbs` 补上 `--restart`。
+- **零 CPU 内核 `fs.watch` 自动接管兜底（`scripts/daemon.mjs`）**：新增默认开启的 `autoAdopt: true`（可在 `config.json` 设为 `false` 或通过 `--no-auto-adopt` 关闭，`--home` 沙箱测试自动禁用）。平时空闲与已注入状态保持 0% 轮询 CPU，一旦检测到用户误点旧开始菜单项、目录右键打开或 Codex 自身触发「更新并重启」拉起无 CDP 原版进程，立即单次原子交接回官方 MSIX CDP 实例并启用 `30ms` 极速挂载。严格排除 `app\resources\codex.exe` 后端子进程，仅接管 `90s` 内新启进程（绝不误杀运行中会话），并内置 60 秒 3 次 → 5 分钟冷却熔断防死循环。
+- **单测与安装引导升级**：补齐 `autoAdopt` 默认值、Windows `--restart` 静默启动器与 `--no-auto-adopt` CLI 参数单测（总计 21 项 `node:test` 全绿），同步完善安装完成提示与中英 `README` 固定任务栏指引。
+
 ## [6.0.0] - 2026-12-14
 
 ### 100% 反重力对齐、极限 Blink 与打字引擎（`0.0–0.4ms` 节点插入 / `0.03ms` 打字重算）、保留 Windows 官方纯白图标与开源发布级全链路加固

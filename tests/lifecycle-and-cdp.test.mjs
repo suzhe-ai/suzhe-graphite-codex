@@ -744,3 +744,28 @@ test("update.mjs rejects archives with path-traversal entries or missing install
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });
+
+test("install.mjs enables autoAdopt by default and configures --restart on Windows silent launcher", () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "cdx-autoadopt-"));
+  try {
+    execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "install.mjs"), "--home", tmpHome, "--no-shortcuts", "--no-autostart"],
+      { stdio: "pipe" }
+    );
+    const cfg = JSON.parse(fs.readFileSync(path.join(tmpHome, ".codex", "suzhe-graphite", "user", "config.json"), "utf8"));
+    assert.equal(cfg.enabled, true);
+    assert.equal(cfg.autoAdopt, true);
+    if (process.platform === "win32") {
+      const vbsPath = path.join(tmpHome, ".codex", "suzhe-graphite", "launch-codex-silent.vbs");
+      const vbsText = fs.readFileSync(vbsPath).slice(2).toString("utf16le");
+      assert.match(vbsText, /--restart/);
+    }
+    const helpOut = execFileSync(process.execPath, [path.join(root, "scripts", "daemon.mjs"), "--help"], {
+      encoding: "utf8"
+    });
+    assert.match(helpOut, /--no-auto-adopt/);
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});

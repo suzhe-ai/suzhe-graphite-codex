@@ -2,6 +2,13 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.0] - 2026-12-14
+
+### Zero-Flash Pinnable Taskbar Shortcut & Zero-CPU Auto-Adopt Fallback (Restart Persistence)
+- **Direct MSIX AppExecutionAlias Shortcut (`scripts/install.mjs`)**: Upgraded Windows Desktop & Start Menu `Codex (Graphite).lnk` shortcuts to target `%LOCALAPPDATA%\Microsoft\WindowsApps\chatgpt-desktop.exe` directly with `--remote-debugging-port=9335 --remote-debugging-address=127.0.0.1` instead of hopping through `wscript.exe`. Can be pinned directly to the Windows 11 taskbar, merges seamlessly onto the official pure-white GPT taskbar icon (no duplicate icon), binds CDP in `~139ms` (zero relaunch flash), and survives every Microsoft Store update. Updated fallback `launch-codex-silent.vbs` to pass `--restart`.
+- **Zero-CPU Kernel `fs.watch` Auto-Adopt Fallback (`scripts/daemon.mjs`)**: Added automatic CDP handoff (`autoAdopt: true` by default in `config.json`, opt-out via `"autoAdopt": false` or `--no-auto-adopt`, automatically disabled under `--home` sandbox tests). Uses OS-native `fs.watch` on Codex startup directories (`0%` idle polling CPU) so launching stock Codex from an old Start Menu entry, folder context menu, Windows reboot, or Codex's built-in "Restart to Update" is automatically handed off to loopback CDP via a single atomic relaunch + `30ms` rapid attach burst. Strictly excludes `app\resources\codex.exe` backend CLI helpers, guards against interrupting existing sessions (`ageSec <= 90`), and includes a 3-attempts/60s → 5-minute circuit breaker.
+- **Automated Tests & Documentation**: Added unit test coverage for default `autoAdopt: true`, Windows `--restart` silent launcher flag, and `--no-auto-adopt` CLI option (21 `node:test` cases); updated installer guidance and bilingual `README` with the Windows taskbar pinning workflow.
+
 ## [6.0.0] - 2026-12-14
 
 ### 100% Antigravity Parity, Ultimate Blink & Typing Engine (`0.0–0.4ms` DOM Insert / `0.03ms` Typing Recalc), Native MSIX Official White Icon Preservation & Release-Gate Hardening

@@ -1,5 +1,6 @@
 {
   "enabled": true,
+  "autoAdopt": true,
   "cdpPort": 9335,
   "modules": {
     "customCss": true,
