@@ -2,6 +2,18 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.10] - 2026-12-15
+
+### Settings Deep Control Isolation (Dark & Light Parity), Instant Theme Switching & Zero-Warning Node 24 CI
+- **Isolated 7 Specialized Settings Controls From Generic Toolbar Button Rules (`src/css/00-tokens-and-base.css`, `src/css/60-light-theme.css`, `tests/theme-invariants.test.mjs`)**:
+  - **`Appearance` color swatches**: Excluded `button[class*="-inset-px"]` overlay hit-targets from `button[aria-haspopup]` opaque surface overrides, restoring the live `#C6613F` / `#191919` / `#ECECEC` swatch dots across Dark & Warm Paper Light; styled `Advanced >` and `Reset to default` as crisp borderless ghost controls.
+  - **`Personalization` inline links**: Included `button.text-accent.border-0` and `button.rounded-none.border-0` in the inline accent-link rule so `custom instructions` and `saved memories` render as clean underlined links instead of 30px bordered boxes.
+  - **`Mini & Pets` cards & floating mini-bar**: Excluded `button.min-h-56.flex-col` pet selection cards from `white-space: nowrap` and boxed button styles (eliminating subtitle overflow on `Dewey` / `Hoots` / `Rocky` and framing selected cards with a clean `#C6613F` ring), excluded `[data-quick-chat-control]` / `[data-avatar-overlay-foreground]`, and calibrated Light `.Material-oi9n4Q` icons for crisp `#1A1918` contrast.
+  - **`Data controls` full-width rows & danger actions**: Restored `button.flex-1.text-start` (`Marketing privacy >`) as a clean transparent navigation row matching `Archived chats >`, and styled `.bg-danger-soft-alpha` destructive actions (`Reset`, `Delete all`, `Delete`) with subtle danger red tokens across Dark & Light.
+  - **`Keyboard shortcuts` ghost icon buttons & `0ms` theme flips**: Restored `aspect-square.border-transparent` / `button-icon.border-transparent` edit/delete/refresh icons to borderless ghost buttons and removed the `50ms` Settings button background transition to eliminate dark-flash lag when toggling Dark ↔ Light.
+  - **Regression coverage**: Audited `Dot`, `Space`, `Plugins` (incl. `Skills`), and 9 `Settings` subpages across 22 Dark/Light states (`0` active blurs) and expanded `tests/theme-invariants.test.mjs` to **`35/35` `node:test` cases passing**.
+- **Upgraded GitHub Actions CI to Native Node 24 (`.github/workflows/ci.yml`)**: Upgraded `actions/checkout` and `actions/setup-node` from `@v4` to `@v7` (`node24`), eliminating Node 20 deprecation warnings across Ubuntu, macOS, and Windows runners.
+
 ## [6.1.9] - 2026-12-15
 
 ### Full 4-View Split-Pane Dark & Light Parity (`0` Blur), Secondary Surface Calibration & `bench.mjs` Modernization

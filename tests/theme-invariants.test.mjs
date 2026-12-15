@@ -391,3 +391,13 @@ test("split-pane views strip backdrop-blur and calibrate light secondary surface
   assert.match(css, /html\[data-theme="light"\]\s+button\.group\\\/scroll-to-bottom/);
   assert.match(css, /html\[data-theme="light"\]\s+\[data-app-shell-titlebar="true"\]\s+button\[data-app-shell-workspace-layout-toggle\]/);
 });
+
+test("settings panel isolates color swatches, inline accent links, pet cards, quick-chat overlay, danger actions, and full-width rows", () => {
+  assert.match(css, /\[data-settings-panel\]\s+button\[class\*="-inset-px"\]\s*\{[^}]*background-color:\s*transparent\s*!important/);
+  assert.match(css, /\[data-settings-panel\]\s+section\s+button\.text-accent\.border-0/);
+  assert.match(css, /\[data-settings-panel\]\s+section\s+button\.min-h-56\.flex-col\s*\{[^}]*white-space:\s*normal\s*!important/);
+  assert.match(css, /\[data-settings-panel\]\s+section\s+button\.flex-1\.text-start\s*\{[^}]*background-color:\s*transparent\s*!important/);
+  assert.match(css, /\[data-settings-panel\]\s+section\s+button\.bg-danger-soft-alpha/);
+  assert.match(css, /\[data-settings-panel\]\s+section\s+button\.aspect-square\.border-transparent/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-settings-panel\]\s+\.Material-oi9n4Q/);
+});

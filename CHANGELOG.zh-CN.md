@@ -2,6 +2,18 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.10] - 2026-12-15
+
+### Settings 7 类专用控件精准隔离与深浅校准、0ms 无残影切色及 CI 升级至 Node 24 零警告
+- **结构化修复 Settings 面板 7 类被宽泛按钮规则误伤的控件（`src/css/00-tokens-and-base.css`、`src/css/60-light-theme.css`、`tests/theme-invariants.test.mjs`）**：
+  - **`Appearance` 取色圆点恢复**：将颜色选择器透明点击层（`button[class*="-inset-px"]`）从 `button[aria-haspopup]` 实底样式排除，完整恢复 `#C6613F` / `#191919` / `#ECECEC` 取色圆点；将 `Advanced >` 与 `Reset to default` 归位为无边框幽灵钮。
+  - **`Personalization` 内联链接归位**：把 `button.text-accent.border-0` 与 `button.rounded-none.border-0` 纳入内联链接样式，`custom instructions` 与 `saved memories` 还原为赤陶色下划线文字链，不再被套成 `30px` 边框按钮。
+  - **`Mini & Pets` 宠物大卡与悬浮胶囊栏**：排除 `button.min-h-56.flex-col` 卡片的 `white-space: nowrap` 与工具栏边框覆写（根治 `Dewey` / `Hoots` / `Rocky` 说明溢框并统一选中态 `#C6613F` 细描边）；排除 `[data-quick-chat-control]` / `[data-avatar-overlay-foreground]` 并校准浅色 `.Material-oi9n4Q` 图标色，消除悬浮操作栏里的黑方块。
+  - **`Data controls` 整行导航与危险按钮**：将 `Marketing privacy >`（`button.flex-1.text-start`）还原为与 `Archived chats >` 一致的透明整行入口；为 `Reset`、`Delete all`、`Delete`（`.bg-danger-soft-alpha`）补齐深浅双色柔和危险红态。
+  - **`Keyboard shortcuts` 幽灵图标与 `0ms` 深浅切色**：将 `aspect-square.border-transparent` / `button-icon.border-transparent` 图标按钮还原为无边框幽灵钮，并取消设置按钮 `50ms` 背景过渡，根治深浅切换时的暗色残影拖影。
+  - **巡检与单测覆盖**：实机复验 `Dot`、`Space`、`Plugins`（含 `Skills`）及 `Settings` 9 个子页共 22 个深浅状态（全态 **`activeBlurs = 0`**），回归单测扩至 **`35/35` 项全绿**。
+- **升级 GitHub Actions CI 消除 Node 20 弃用警告（`.github/workflows/ci.yml`）**：将 `actions/checkout` 与 `actions/setup-node` 从 `@v4` 升级至原生 Node 24 版 `@v7`，三端 CI 零警告运行。
+
 ## [6.1.9] - 2026-12-15
 
 ### 右侧分栏四大视图深浅全适配（零模糊）、浅色次级表面校准与 `bench.mjs` 升级
