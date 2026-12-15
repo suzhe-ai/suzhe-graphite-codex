@@ -2,6 +2,18 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.9] - 2026-12-15
+
+### Full 4-View Split-Pane Dark & Light Parity (`0` Blur), Secondary Surface Calibration & `bench.mjs` Modernization
+- **Calibrated Warm Paper Light Secondary Surface Tokens Across All 4 Split-Pane Views (`src/css/60-light-theme.css`)**:
+  - Overrode `--color-background-secondary-soft` (`rgba(26, 25, 24, 0.048)`), `--color-background-secondary-soft-hover` (`0.085`), `--color-background-secondary-soft-alpha` (`0.052`), `--color-background-secondary-ghost-hover` (`0.068`), and `--color-background-secondary-ghost-active` (`0.11`) on `html[data-theme="light"]`, fixing near-invisible white-alpha `New tab` `Open` cards (`Side chat`, `Page`, `Slides`), active tab pills, and `Slides` empty thumbnail slots on `#FAF9F6`.
+  - Calibrated Light `Hide tabs` (`[data-app-shell-workspace-layout-toggle]`) active/hover tint and extended `button.group\/scroll-to-bottom` styling in both Dark (`src/css/30-composer-and-home.css`) and Warm Paper Light (`src/css/60-light-theme.css`) so `Side chat` scroll-to-bottom buttons never inherit dark `#303030` surfaces in Light mode.
+- **Eliminated 5 Remaining `backdrop-filter: blur(24px)` Surfaces (`src/css/00-tokens-and-base.css`, `src/css/60-light-theme.css`)**: Added `.capsule-uG_Zor`, `.controlSurface-VUAmap`, `[data-codex-popcorn-editor] button`, and `[data-codex-popcorn-editor] [class*="backdrop-blur"]` to the zero-blur list with crisp opaque search capsule styling (`#262626` Dark / `#F2F0EA` Light) — verified **`0` active blurs** across all 8 `New tab` / `Side chat` / `Page` / `Slides` Dark & Light states.
+- **Modernized `tools/perf/bench.mjs` (`tools/perf/bench.mjs`, `tests/theme-invariants.test.mjs`)**:
+  - Updated the obsolete `spriteSheetsLoaded < 25` assertion to enforce `spriteSheetsLoaded === 0` (native Codex status machine intact).
+  - Scoped `insertionMs` queries to the visible `[data-app-shell-active-page="true"]` pane (with `[data-turn-transcript]` → `[data-rail-chat-transcript]` → `[data-app-action-timeline-scroll]` fallback) so `timeline` never returns `null` when background keep-alive tabs exist.
+  - Added CDP `Performance.getMetrics` `memory` reporting (`jsHeapUsedMB`, `jsHeapTotalMB`, `nodes`, `jsEventListeners`, `documents`); expanded `tests/theme-invariants.test.mjs` to **`34/34` `node:test` cases passing**.
+
 ## [6.1.8] - 2026-12-15
 
 ### Native Codex Status Machine Restoration (-191 KB Runtime), Split-Pane Titlebar Fix & Crisp Tooltip Shortcut Badges

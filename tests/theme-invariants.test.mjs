@@ -372,3 +372,22 @@ test("singlebar titlebar preserves dynamic split-pane inset-inline-end and pads 
   assert.match(css, /\.Tooltip-vqhien\s+\.-me-1\\\.75/);
   assert.match(css, /\.Tooltip-vqhien\s+kbd/);
 });
+
+test("bench.mjs enforces zero custom sprites, active-page container selection, and JS heap memory reporting", () => {
+  const benchSrc = fs.readFileSync(path.join(root, "tools", "perf", "bench.mjs"), "utf8");
+  assert.doesNotMatch(benchSrc, /spriteSheetsLoaded\s*<\s*25/);
+  assert.match(benchSrc, /spriteSheetsLoaded\s*>\s*0/);
+  assert.match(benchSrc, /data-app-shell-active-page="true"/);
+  assert.match(benchSrc, /data-rail-chat-transcript/);
+  assert.match(benchSrc, /Performance\.getMetrics/);
+  assert.match(benchSrc, /jsHeapUsedMB/);
+});
+
+test("split-pane views strip backdrop-blur and calibrate light secondary surfaces & scroll-to-bottom", () => {
+  assert.match(css, /\.capsule-uG_Zor,[\s\S]*?backdrop-filter:\s*none\s*!important/);
+  assert.match(css, /\[data-codex-popcorn-editor\]\s+button,[\s\S]*?backdrop-filter:\s*none\s*!important/);
+  assert.match(css, /--color-background-secondary-soft:\s*rgba\(26,\s*25,\s*24,\s*0\.048\)\s*!important/);
+  assert.match(css, /--color-background-secondary-ghost-hover:\s*rgba\(26,\s*25,\s*24,\s*0\.068\)\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+button\.group\\\/scroll-to-bottom/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-app-shell-titlebar="true"\]\s+button\[data-app-shell-workspace-layout-toggle\]/);
+});

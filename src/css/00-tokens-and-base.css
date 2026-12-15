@@ -506,6 +506,10 @@ body,
 .Modal-W9wYjS,
 .ghostSecondaryPillBackground-mV3Y7o,
 .background-uNUrfY,
+.capsule-uG_Zor,
+.controlSurface-VUAmap,
+[data-codex-popcorn-editor] button,
+[data-codex-popcorn-editor] [class*="backdrop-blur"],
 [data-radix-popper-content-wrapper] > div,
 [data-radix-menu-content],
 [data-radix-popover-content],
@@ -517,6 +521,11 @@ body,
 [role="tooltip"] {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+
+.capsule-uG_Zor.controlSurface-VUAmap {
+  background-color: #262626 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
 .fallbackDragRegion-Sk6O8b {

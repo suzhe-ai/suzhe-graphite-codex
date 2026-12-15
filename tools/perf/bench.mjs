@@ -77,6 +77,19 @@ if (wasHidden) {
 }
 
 const insertionMs = await evaluate(`(() => {
+  const isVis = (el) => {
+    if (!el || !el.isConnected) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 100 && r.height > 40;
+  };
+  const pickVis = (root, sel) => {
+    const list = root.querySelectorAll(sel);
+    for (const el of list) {
+      if (isVis(el)) return el;
+    }
+    return list[0] || null;
+  };
+  const activePage = pickVis(document, '[data-app-shell-active-page="true"]') || pickVis(document, '[data-app-shell-main-pane="true"]') || document;
   const run = (parent) => {
     if (!parent) return null;
     const samples = [];
@@ -93,15 +106,21 @@ const insertionMs = await evaluate(`(() => {
     samples.sort((a, b) => a - b);
     return Number(samples[3].toFixed(2));
   };
-  const q = (s) => document.querySelector(s);
-  const mds = document.querySelectorAll(".MarkdownRoot-rZKhxa");
+  const mds = Array.from(activePage.querySelectorAll(".MarkdownRoot-rZKhxa")).filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 80 && r.height > 0;
+  });
+  const tl =
+    pickVis(activePage, "[data-turn-transcript]") ||
+    pickVis(activePage, "[data-rail-chat-transcript]") ||
+    pickVis(activePage, "[data-app-action-timeline-scroll], .thread-scroll-container");
   return {
     body: run(document.body),
-    sidebar: run(q("[data-sidebar-navigation-root]") || q("aside.app-shell-left-panel")),
-    mainPane: run(q('[data-app-shell-main-pane="true"]')),
-    timeline: run(q("[data-turn-transcript]")),
+    sidebar: run(document.querySelector("[data-sidebar-navigation-root]") || document.querySelector("aside.app-shell-left-panel")),
+    mainPane: run(pickVis(document, '[data-app-shell-main-pane="true"]')),
+    timeline: run(tl),
     markdown: run(mds.length ? mds[mds.length - 1] : null),
-    composer: run(q("[data-composer-body]"))
+    composer: run(pickVis(activePage, "[data-composer-body]"))
   };
 })()`);
 
@@ -140,6 +159,20 @@ const audit = await evaluate(`(() => {
   };
 })()`);
 
+await send("Performance.enable").catch(() => {});
+const perfMetricsRes = await send("Performance.getMetrics").catch(() => null);
+const metricsMap = {};
+for (const m of (perfMetricsRes && perfMetricsRes.result && perfMetricsRes.result.metrics) || []) {
+  metricsMap[m.name] = m.value;
+}
+const memory = {
+  jsHeapUsedMB: Number(((metricsMap.JSHeapUsedSize || 0) / 1048576).toFixed(2)),
+  jsHeapTotalMB: Number(((metricsMap.JSHeapTotalSize || 0) / 1048576).toFixed(2)),
+  nodes: metricsMap.Nodes || 0,
+  jsEventListeners: metricsMap.JSEventListeners || 0,
+  documents: metricsMap.Documents || 0
+};
+
 const traceDurationMs = 2500;
 const finished = new Promise((resolve) => {
   traceDone = resolve;
@@ -160,7 +193,7 @@ const idle = {
   largestRecalcElements: Math.max(0, ...recalcs.map((e) => (e.args && e.args.elementCount) || 0))
 };
 
-const report = { capturedAt: new Date().toISOString(), insertionMs, audit, idle };
+const report = { capturedAt: new Date().toISOString(), insertionMs, audit, memory, idle };
 console.log(JSON.stringify(report, null, 2));
 
 const warnings = [];
@@ -170,7 +203,9 @@ if (audit.cdInlineVarsOnBody > 0 || audit.cdInlineVarsOnRoot > 0) {
   warnings.push(`theme wrote inline --cd-* variables to body/html`);
 }
 if (audit.focusRulesParked < 10) warnings.push(`only ${audit.focusRulesParked} focus-visible :has() rules parked`);
-if (audit.spriteSheetsLoaded < 25) warnings.push(`expected 25 sprite sheets, got ${audit.spriteSheetsLoaded}`);
+if (audit.spriteSheetsLoaded > 0) {
+  warnings.push(`expected 0 custom sprite sheets (native status machine), got ${audit.spriteSheetsLoaded}`);
+}
 for (const [where, ms] of Object.entries(insertionMs || {})) {
   if (ms !== null && ms > 8) warnings.push(`insertion into ${where} took ${ms}ms (budget 8ms)`);
 }

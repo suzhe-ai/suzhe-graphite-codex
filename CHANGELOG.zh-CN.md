@@ -2,6 +2,18 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.9] - 2026-12-15
+
+### 右侧分栏四大视图深浅全适配（零模糊）、浅色次级表面校准与 `bench.mjs` 升级
+- **系统性校准暖纸浅色 `bg-secondary-*` 次级表面令牌（`src/css/60-light-theme.css`）**：
+  - 在 `html[data-theme="light"]` 中统一覆写 `--color-background-secondary-soft`（`rgba(26, 25, 24, 0.048)`）、`soft-hover`（`0.085`）、`soft-alpha`（`0.052`）、`ghost-hover`（`0.068`）与 `ghost-active`（`0.11`），彻底修复浅色模式下 `New tab` 三张 `Open` 卡（`Side chat`、`Page`、`Slides`）、分栏激活标签底色与 `Slides` 新增缩略图空槽在 `#FAF9F6` 画布上几乎隐形的问题。
+  - 补齐浅色模式 `Hide tabs`（`[data-app-shell-workspace-layout-toggle]`）暖灰激活与悬停底色，并在深浅两色同步覆盖 `button.group\/scroll-to-bottom`（`src/css/30-composer-and-home.css`、`src/css/60-light-theme.css`），消除 `Side chat` 浅色回底按钮残留深色 `#303030` 问题。
+- **彻底清零右侧分栏 5 处漏网 `backdrop-filter: blur(24px)`（`src/css/00-tokens-and-base.css`、`src/css/60-light-theme.css`）**：将 `New tab` 搜索胶囊（`.capsule-uG_Zor`、`.controlSurface-VUAmap`）与 `Slides` 悬浮控制钮（`[data-codex-popcorn-editor] button`）纳入零模糊清单并配齐不透明深浅底色与细描边（深 `#262626` / 浅 `#F2F0EA`），实机复测 `New tab` / `Side chat` / `Page` / `Slides` 共 8 态全部 **`activeBlurs = 0`**。
+- **升级压测工具 `tools/perf/bench.mjs` 与回归单测（`tools/perf/bench.mjs`、`tests/theme-invariants.test.mjs`）**：
+  - 将旧版 `spriteSheetsLoaded < 25` 误报断言改为校验 `0` 自定义精灵（确保原生状态机完好）；
+  - 将 6 区 `insertionMs` 容器查询收敛至可见活跃页 `[data-app-shell-active-page="true"]`（`timeline` 支持 `[data-turn-transcript]` → `[data-rail-chat-transcript]` → `[data-app-action-timeline-scroll]` 优雅回退），避免后台保活页导致 `timeline: null`；
+  - 接入 CDP `Performance.getMetrics` 输出 `memory`（`jsHeapUsedMB`、`jsHeapTotalMB`、`nodes`、`jsEventListeners`、`documents`），实机 62 张样式表全绿 `PASS`；单测扩至 **`34/34` 项全绿**。
+
 ## [6.1.8] - 2026-12-15
 
 ### 切回官方原生状态机（脚本瘦身 191 KB）、修复右侧分栏顶栏重叠与 Tooltip 快捷键截断
