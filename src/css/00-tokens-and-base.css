@@ -16,7 +16,7 @@
   --cd-surface-card: #202020;
   --cd-surface-bubble: #252525;
   --cd-surface-code: #1F1F1F;
-  --cd-surface-code-inline: #282828;
+  --cd-surface-code-inline: #252525;
   --cd-surface-hover: #272727;
   --cd-surface-hover-strong: #323232;
   --cd-surface-selected: #2D2D2D;
@@ -339,6 +339,8 @@ body,
 [data-radix-scroll-area-viewport],
 .CodeBlock-zu1QM3 pre,
 .CodeSurface-UAMd1A pre,
+[data-code-block-source="true"],
+.Source-kILllF,
 .TableScroller-ZhMTLB,
 .settings-dialog-content,
 .cd-txt-modal-pre {
@@ -361,6 +363,8 @@ body,
 [data-radix-scroll-area-viewport]::-webkit-scrollbar,
 .CodeBlock-zu1QM3 pre::-webkit-scrollbar,
 .CodeSurface-UAMd1A pre::-webkit-scrollbar,
+[data-code-block-source="true"]::-webkit-scrollbar,
+.Source-kILllF::-webkit-scrollbar,
 .TableScroller-ZhMTLB::-webkit-scrollbar,
 .settings-dialog-content::-webkit-scrollbar,
 .cd-txt-modal-pre::-webkit-scrollbar {
@@ -383,6 +387,8 @@ body,
 [data-radix-scroll-area-viewport]::-webkit-scrollbar-track,
 .CodeBlock-zu1QM3 pre::-webkit-scrollbar-track,
 .CodeSurface-UAMd1A pre::-webkit-scrollbar-track,
+[data-code-block-source="true"]::-webkit-scrollbar-track,
+.Source-kILllF::-webkit-scrollbar-track,
 .TableScroller-ZhMTLB::-webkit-scrollbar-track,
 .settings-dialog-content::-webkit-scrollbar-track,
 .cd-txt-modal-pre::-webkit-scrollbar-track {
@@ -404,6 +410,8 @@ body,
 [data-radix-scroll-area-viewport]::-webkit-scrollbar-button,
 .CodeBlock-zu1QM3 pre::-webkit-scrollbar-button,
 .CodeSurface-UAMd1A pre::-webkit-scrollbar-button,
+[data-code-block-source="true"]::-webkit-scrollbar-button,
+.Source-kILllF::-webkit-scrollbar-button,
 .TableScroller-ZhMTLB::-webkit-scrollbar-button,
 .settings-dialog-content::-webkit-scrollbar-button,
 .cd-txt-modal-pre::-webkit-scrollbar-button {
@@ -438,6 +446,8 @@ body,
 [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb,
 .CodeBlock-zu1QM3 pre::-webkit-scrollbar-thumb,
 .CodeSurface-UAMd1A pre::-webkit-scrollbar-thumb,
+[data-code-block-source="true"]::-webkit-scrollbar-thumb,
+.Source-kILllF::-webkit-scrollbar-thumb,
 .TableScroller-ZhMTLB::-webkit-scrollbar-thumb,
 .settings-dialog-content::-webkit-scrollbar-thumb,
 .cd-txt-modal-pre::-webkit-scrollbar-thumb {
@@ -460,6 +470,8 @@ body,
 [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover,
 .CodeBlock-zu1QM3 pre::-webkit-scrollbar-thumb:hover,
 .CodeSurface-UAMd1A pre::-webkit-scrollbar-thumb:hover,
+[data-code-block-source="true"]::-webkit-scrollbar-thumb:hover,
+.Source-kILllF::-webkit-scrollbar-thumb:hover,
 .TableScroller-ZhMTLB::-webkit-scrollbar-thumb:hover,
 .settings-dialog-content::-webkit-scrollbar-thumb:hover,
 .cd-txt-modal-pre::-webkit-scrollbar-thumb:hover {

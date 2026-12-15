@@ -363,3 +363,11 @@ test("upgraded Codex 26.1212 UI-kit hashes and sidebar data-loading-indicator sp
   assert.match(css, /\.app-shell-left-panel\s+\[data-loading-indicator\]\s*>\s*svg/);
   assert.match(css, /html\[data-theme="light"\]\s+\.app-shell-left-panel\s+\[data-loading-indicator\]/);
 });
+
+test("code blocks stay single-surface and never inherit inline-code pill styles", () => {
+  assert.match(css, /\.CodeBlock-zu1QM3\s*\{[^}]*background:\s*transparent\s*!important;[^}]*border:\s*0\s*!important/);
+  assert.match(css, /:not\(pre\):not\(\[data-code-block-source\]\):not\(\.Source-kILllF\)\s*>\s*code:not\(\.CodeContent-ybJ8Tl\):not\(\[data-language\]\)/);
+  assert.match(css, /\.Root-iW7ipz\s+\.ActionBar-KWWAct[\s\S]*?height:\s*36px\s*!important/);
+  assert.match(css, /\[data-code-block-source="true"\],\s*\.Source-kILllF\s*\{[^}]*padding:\s*12px 16px\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.CodeBlock-zu1QM3\s*\{[^}]*background:\s*transparent\s*!important/);
+});

@@ -2,6 +2,16 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.7] - 2026-12-15
+
+### Single-Surface Code Blocks, Inline-Code Isolation & Crisp List Calibration
+- **Eliminated Triple-Nested Code Block Rendering (`src/css/20-thread-and-typography.css`, `src/css/60-light-theme.css`, `src/css/00-tokens-and-base.css`)**:
+  - Reset the outer `.CodeBlock-zu1QM3` layout wrapper to transparent/borderless (`padding: 0`, `border: 0`, `margin: 14px 0`) so `.Root-iW7ipz` / `[data-code-block="true"]` / `.CodeSurface-UAMd1A` renders as a single crisp `10px`-radius matte surface (Dark `#1F1F1F/#2D2D2D`, Light `#F4F3EE`).
+  - Excluded `[data-code-block-source]` / `.Source-kILllF` and `.CodeContent-ybJ8Tl` / `[data-language]` from all `:not(pre) > code` inline-code selectors across Dark & Warm Paper Light, stopping inline-code pill backgrounds and `line-height: 1` from hijacking block `<code>` lines inside Codex's `<div><code>` code blocks.
+  - Styled `.ActionBar-KWWAct` as a refined `36px` header strip (`12px/16px` `500` label, `14×14` icons, `26×26` `6px`-radius controls; Dark `#242424/#2C2C2C`, Light `#ECE9E1`), restored symmetric `12px 16px` padding and `13px/20px` typography on `[data-code-block-source="true"]` / `.Source-kILllF`, and attached the `6px` custom scrollbar across Dark & Light.
+- **Inline Code & Ordered-List Typography Alignment (`src/css/00-tokens-and-base.css`, `src/css/20-thread-and-typography.css`)**: Matched Dark `--cd-surface-code-inline` to Antigravity's quiet `#252525` micro-tint (`padding: 1px 5px`), normalized Codex's `<ol>` `font-weight: 600` / fractional `24.375px` line-height back to integer `400` / `25px` with `4px` `<li>` indent, and unified `.CodeBlock-zu1QM3` paragraph spacing (`16px`).
+- **Regression Coverage**: Added single-surface code-block & inline-code isolation invariants in `tests/theme-invariants.test.mjs` (**`31/31` `node:test` cases passing**).
+
 ## [6.1.6] - 2026-12-15
 
 ### Frame-1 Optimistic Send Bubble, 0ms Three-State Stop Feedback, Inline Approval Card & Codex 26.1212 Parity

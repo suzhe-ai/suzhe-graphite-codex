@@ -2,6 +2,16 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.7] - 2026-12-15
+
+### 根治代码块三层嵌套与行内代码污染、校准列表 ClearType 字重
+- **彻底修复代码块三层套娃渲染（`src/css/20-thread-and-typography.css`、`src/css/60-light-theme.css`、`src/css/00-tokens-and-base.css`）**：
+  - 将外层 `.CodeBlock-zu1QM3` 归零为纯透明无边框间距壳（`border: 0`、`padding: 0`、`margin: 14px 0`），由 `[data-code-block="true"]` / `.Root-iW7ipz` 承担唯一 `10px` 单层磨砂卡片（深色 `#1F1F1F/#2D2D2D`、暖纸浅色 `#F4F3EE`）。
+  - 在深浅两色所有行内代码选择器中精准排除 `[data-code-block-source]` / `.Source-kILllF` 与 `.CodeContent-ybJ8Tl` / `[data-language]`，彻底消除 `:not(pre) > code` 误把 Codex `<div><code>` 块级代码压成灰底 `4px` 胶囊与 `13px` 扁行高的问题。
+  - 完整适配深浅双色 `.ActionBar-KWWAct` 代码块顶栏为紧凑 `36px` 标题条（`12px/16px` `500` 字样、`14×14` 图标与 `26×26` 按钮，深色 `#242424/#2C2C2C`、浅色 `#ECE9E1`），为 `[data-code-block-source="true"]` / `.Source-kILllF` 补齐 `12px 16px` 对称留白、透明底 `13px/20px` 代码正文与 `6px` 细滚动条。
+- **行内代码底色与有序列表整数排版对齐（`src/css/00-tokens-and-base.css`、`src/css/20-thread-and-typography.css`）**：深色 `--cd-surface-code-inline` 对齐反重力 `#252525` 低噪底色（`padding: 1px 5px`）；将原生 `<ol>` 的 `600` 粗体与小数行高 `24.375px` / `5.625px` 缩进校准为 `400` 常规字重、整数 `25px` 行高与 `4px` 缩进，并统一代码块前后 `16px` 段落间距。
+- **回归测试**：在 `tests/theme-invariants.test.mjs` 新增单层代码块与行内代码隔离断言（总计 **`31/31` 项 `node:test` 全绿**）。
+
 ## [6.1.6] - 2026-12-15
 
 ### 首帧乐观发送气泡、0ms 三态取消反馈、内联工具审批卡与 Codex 26.1212 升级全适配

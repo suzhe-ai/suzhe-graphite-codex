@@ -257,7 +257,9 @@ html[data-cd-odd-w="1"] [data-turn-transcript] {
 .MarkdownRoot-rZKhxa pre + p,
 .MarkdownRoot-rZKhxa blockquote + p,
 .MarkdownRoot-rZKhxa .TableContainer-UfIOz_ + p,
-.MarkdownRoot-rZKhxa p + .TableContainer-UfIOz_ {
+.MarkdownRoot-rZKhxa p + .TableContainer-UfIOz_,
+.MarkdownRoot-rZKhxa .CodeBlock-zu1QM3 + p,
+.MarkdownRoot-rZKhxa p + .CodeBlock-zu1QM3 {
   margin-top: 16px !important;
 }
 
@@ -267,6 +269,14 @@ html[data-cd-odd-w="1"] [data-turn-transcript] {
 .MarkdownRoot-rZKhxa ol {
   padding-left: 24px !important;
   padding-inline-start: 24px !important;
+  font-weight: 400 !important;
+  line-height: 25px !important;
+}
+
+[data-turn-transcript] li,
+.MarkdownRoot-rZKhxa li {
+  padding-left: 4px !important;
+  padding-inline-start: 4px !important;
 }
 
 [data-turn-transcript] ul ul,
@@ -604,32 +614,32 @@ html[data-cd-odd-w="1"] [data-turn-transcript] {
   outline-offset: -1px !important;
 }
 
-[data-turn-transcript] :not(pre) > code,
+[data-turn-transcript] :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 [data-turn-transcript] .InlineCode-Cddi3Y,
-.MarkdownRoot-rZKhxa :not(pre) > code,
+.MarkdownRoot-rZKhxa :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 .MarkdownRoot-rZKhxa .InlineCode-Cddi3Y {
   font-family: var(--cd-mono) !important;
   font-size: 13px !important;
   line-height: 1 !important;
   font-weight: 400 !important;
-  padding: 1px 4px !important;
+  padding: 1px 5px !important;
   margin: 0 !important;
   border-radius: 4px !important;
   background-color: var(--cd-surface-code-inline) !important;
-  color: var(--cd-ink-1) !important;
+  color: #ECECEC !important;
   border: 0 !important;
   box-shadow: none !important;
   -webkit-box-decoration-break: clone !important;
   box-decoration-break: clone !important;
 }
 
-[data-user-message-bubble="true"] :not(pre) > code,
+[data-user-message-bubble="true"] :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 [data-user-message-bubble="true"] .InlineCode-Cddi3Y {
   background-color: #343434 !important;
   color: #F5F5F5 !important;
 }
 
-[data-turn-transcript] blockquote :not(pre) > code,
+[data-turn-transcript] blockquote :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 [data-turn-transcript] blockquote .InlineCode-Cddi3Y {
   background-color: #2A2A2A !important;
   color: #ECECEC !important;
@@ -647,67 +657,133 @@ html[data-cd-odd-w="1"] [data-turn-transcript] {
   font-variant-numeric: tabular-nums !important;
 }
 
+.CodeBlock-zu1QM3 {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 14px 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  contain: layout style !important;
+}
+
 [data-turn-transcript] pre,
 .Root-iW7ipz,
-.CodeBlock-zu1QM3,
+[data-code-block="true"],
 .CodeSurface-UAMd1A {
   font-family: var(--cd-mono) !important;
   font-size: 13px !important;
-  line-height: 19px !important;
+  line-height: 20px !important;
   background-color: var(--cd-surface-code) !important;
   border: 1px solid var(--cd-border-default) !important;
   border-radius: 10px !important;
   box-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
   contain: layout style paint !important;
 }
 
-.CodeBlock-zu1QM3,
-.CodeSurface-UAMd1A {
+[data-turn-transcript] pre {
   margin: 14px 0 !important;
-  overflow: hidden !important;
+  padding: 12px 16px !important;
 }
 
 .CodeBlock-zu1QM3 pre,
+.Root-iW7ipz pre,
+[data-code-block="true"] pre,
 .CodeSurface-UAMd1A pre {
   margin: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
-  padding: 12px 14px !important;
-  background-color: var(--cd-surface-code) !important;
+  padding: 12px 16px !important;
+  background-color: transparent !important;
 }
 
+.Root-iW7ipz .ActionBar-KWWAct,
+[data-code-block="true"] .ActionBar-KWWAct,
 .CodeBlock-zu1QM3 > header,
 .CodeBlock-zu1QM3 > .border-b,
-.CodeSurface-UAMd1A > header {
-  min-height: 30px !important;
-  padding: 0 12px !important;
-  background-color: #1E1E1E !important;
-  border-bottom: 1px solid #2A2A2A !important;
+.CodeSurface-UAMd1A > header,
+.CodeSurface-UAMd1A .ActionBar-KWWAct {
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 10px 0 14px !important;
+  gap: 6px !important;
+  background-color: #242424 !important;
+  border-bottom: 1px solid #2C2C2C !important;
   font-family: var(--cd-sans) !important;
   font-size: 12px !important;
-  color: var(--cd-ink-3) !important;
+  line-height: 16px !important;
+  font-weight: 500 !important;
+  color: #A0A0A0 !important;
 }
 
+.Root-iW7ipz .ActionBar-KWWAct > svg,
+[data-code-block="true"] .ActionBar-KWWAct > svg,
+.CodeSurface-UAMd1A .ActionBar-KWWAct > svg {
+  width: 14px !important;
+  height: 14px !important;
+  color: #8A8A8A !important;
+  flex-shrink: 0 !important;
+}
+
+.Root-iW7ipz .ActionBar-KWWAct button,
+[data-code-block="true"] .ActionBar-KWWAct button,
 .CodeBlock-zu1QM3 button,
 .CodeSurface-UAMd1A button {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
   border-radius: 6px !important;
-  color: var(--cd-ink-3) !important;
+  color: #9C9C9C !important;
   transition: none !important;
 }
 
+.Root-iW7ipz .ActionBar-KWWAct button svg,
+[data-code-block="true"] .ActionBar-KWWAct button svg,
+.CodeSurface-UAMd1A .ActionBar-KWWAct button svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+
+.Root-iW7ipz .ActionBar-KWWAct button:hover,
+[data-code-block="true"] .ActionBar-KWWAct button:hover,
 .CodeBlock-zu1QM3 button:hover,
 .CodeSurface-UAMd1A button:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
   color: var(--cd-ink-1) !important;
 }
 
+[data-code-block-source="true"],
+.Source-kILllF {
+  padding: 12px 16px !important;
+  margin: 0 !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  font-family: var(--cd-mono) !important;
+  font-size: 13px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
+}
+
 [data-turn-transcript] pre code,
+[data-turn-transcript] [data-code-block="true"] code,
+.MarkdownRoot-rZKhxa [data-code-block="true"] code,
+.MarkdownRoot-rZKhxa .CodeContent-ybJ8Tl,
+.Root-iW7ipz .CodeContent-ybJ8Tl,
 .CodeBlock-zu1QM3 code,
 .CodeSurface-UAMd1A code {
   font-family: var(--cd-mono) !important;
   font-size: 13px !important;
-  line-height: 19px !important;
+  line-height: 20px !important;
+  font-weight: 400 !important;
   padding: 0 !important;
+  margin: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
   background-color: transparent !important;

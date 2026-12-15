@@ -171,6 +171,8 @@ html[data-theme="light"] .ModelList-I4a0SH::-webkit-scrollbar-thumb,
 html[data-theme="light"] [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb,
 html[data-theme="light"] .CodeBlock-zu1QM3 pre::-webkit-scrollbar-thumb,
 html[data-theme="light"] .CodeSurface-UAMd1A pre::-webkit-scrollbar-thumb,
+html[data-theme="light"] [data-code-block-source="true"]::-webkit-scrollbar-thumb,
+html[data-theme="light"] .Source-kILllF::-webkit-scrollbar-thumb,
 html[data-theme="light"] .TableScroller-ZhMTLB::-webkit-scrollbar-thumb,
 html[data-theme="light"] .settings-dialog-content::-webkit-scrollbar-thumb,
 html[data-theme="light"] .cd-txt-modal-pre::-webkit-scrollbar-thumb {
@@ -192,6 +194,8 @@ html[data-theme="light"] .ModelList-I4a0SH::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .CodeBlock-zu1QM3 pre::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .CodeSurface-UAMd1A pre::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] [data-code-block-source="true"]::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .Source-kILllF::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .TableScroller-ZhMTLB::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .settings-dialog-content::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .cd-txt-modal-pre::-webkit-scrollbar-thumb:hover {
@@ -572,21 +576,21 @@ html[data-theme="light"] [data-turn-transcript] img {
   outline-color: rgba(26, 25, 24, 0.10) !important;
 }
 
-html[data-theme="light"] [data-turn-transcript] :not(pre) > code,
+html[data-theme="light"] [data-turn-transcript] :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 html[data-theme="light"] [data-turn-transcript] .InlineCode-Cddi3Y,
-html[data-theme="light"] .MarkdownRoot-rZKhxa :not(pre) > code,
+html[data-theme="light"] .MarkdownRoot-rZKhxa :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 html[data-theme="light"] .MarkdownRoot-rZKhxa .InlineCode-Cddi3Y {
   background-color: #EFECE5 !important;
   color: #1A1918 !important;
 }
 
-html[data-theme="light"] [data-user-message-bubble="true"] :not(pre) > code,
+html[data-theme="light"] [data-user-message-bubble="true"] :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 html[data-theme="light"] [data-user-message-bubble="true"] .InlineCode-Cddi3Y {
   background-color: #E3DFD5 !important;
   color: #141413 !important;
 }
 
-html[data-theme="light"] [data-turn-transcript] blockquote :not(pre) > code,
+html[data-theme="light"] [data-turn-transcript] blockquote :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
 html[data-theme="light"] [data-turn-transcript] blockquote .InlineCode-Cddi3Y {
   background-color: #E7E3D9 !important;
   color: #1A1918 !important;
@@ -600,35 +604,50 @@ html[data-theme="light"] [data-turn-transcript] th > .InlineCode-Cddi3Y {
   color: inherit !important;
 }
 
-html[data-theme="light"] .Root-iW7ipz {
+html[data-theme="light"] .CodeBlock-zu1QM3 {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+html[data-theme="light"] .Root-iW7ipz,
+html[data-theme="light"] [data-code-block="true"],
+html[data-theme="light"] .CodeSurface-UAMd1A {
   background-color: #F4F3EE !important;
   border-color: rgba(26, 25, 24, 0.10) !important;
   color: #1A1918 !important;
 }
 
 html[data-theme="light"] .Root-iW7ipz .ActionBar-KWWAct,
+html[data-theme="light"] [data-code-block="true"] .ActionBar-KWWAct,
 html[data-theme="light"] .CodeBlock-zu1QM3 > header,
 html[data-theme="light"] .CodeBlock-zu1QM3 > .border-b,
-html[data-theme="light"] .CodeSurface-UAMd1A > header {
+html[data-theme="light"] .CodeSurface-UAMd1A > header,
+html[data-theme="light"] .CodeSurface-UAMd1A .ActionBar-KWWAct {
   background-color: #ECE9E1 !important;
   border-bottom: 1px solid rgba(26, 25, 24, 0.08) !important;
   color: #5E5D59 !important;
 }
 
 html[data-theme="light"] .Root-iW7ipz .ActionBar-KWWAct svg,
-html[data-theme="light"] .Root-iW7ipz .ActionBar-KWWAct button {
+html[data-theme="light"] .Root-iW7ipz .ActionBar-KWWAct button,
+html[data-theme="light"] [data-code-block="true"] .ActionBar-KWWAct svg,
+html[data-theme="light"] [data-code-block="true"] .ActionBar-KWWAct button {
   color: #5E5D59 !important;
 }
 
 html[data-theme="light"] .Root-iW7ipz .ActionBar-KWWAct button:hover,
+html[data-theme="light"] [data-code-block="true"] .ActionBar-KWWAct button:hover,
 html[data-theme="light"] .CodeBlock-zu1QM3 button:hover,
 html[data-theme="light"] .CodeSurface-UAMd1A button:hover {
   background-color: rgba(26, 25, 24, 0.07) !important;
   color: #1A1918 !important;
 }
 
-html[data-theme="light"] .Root-iW7ipz .CodeContent-ybJ8Tl {
-  background-color: #F4F3EE !important;
+html[data-theme="light"] .Root-iW7ipz .CodeContent-ybJ8Tl,
+html[data-theme="light"] [data-turn-transcript] [data-code-block="true"] code,
+html[data-theme="light"] .MarkdownRoot-rZKhxa [data-code-block="true"] code,
+html[data-theme="light"] .MarkdownRoot-rZKhxa .CodeContent-ybJ8Tl {
+  background-color: transparent !important;
   color: #2E2C29 !important;
 }
 
