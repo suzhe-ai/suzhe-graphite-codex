@@ -10,7 +10,6 @@
     let dComp = false;
     let dCompUrgent = false;
     let dMsg = false;
-    let dStatus = false;
     let dDiv = false;
     let dRail = false;
     let dStyle = false;
@@ -263,10 +262,6 @@
           }
         }
       }
-      if (dStatus) {
-        dStatus = false;
-        if (typeof _bus.statusKick === "function") _bus.statusKick();
-      }
       if (dDiv) {
         dDiv = false;
         if (typeof _bus.dividerKick === "function") _bus.dividerKick();
@@ -420,7 +415,6 @@
             const z = classifyZone(el);
             if (z === Z_TIMELINE || z === Z_PROSE) {
               dMsg = true;
-              dStatus = true;
               dirtyAfterScroll = true;
             } else if (z === Z_SIDEBAR) {
               dShell = true;
@@ -432,19 +426,6 @@
         return;
       }
       let any = false;
-      const hasStatusNode = (n) =>
-        Boolean(
-          n &&
-            n.nodeType === 1 &&
-            ((n.getAttribute &&
-              (n.getAttribute("role") === "status" ||
-                n.hasAttribute("data-shimmer-visibility-root") ||
-                n.hasAttribute("data-response-starting"))) ||
-              (n.classList && n.classList.contains("cd-dot-ind")) ||
-              (n.firstElementChild &&
-                n.querySelector &&
-                n.querySelector('[data-shimmer-visibility-root], [data-response-starting], [role="status"], .cd-dot-ind')))
-        );
       for (let i = 0; i < records.length; i++) {
         const rec = records[i];
         const t = rec.target;
@@ -507,13 +488,6 @@
         const z = classifyZone(el);
         if (z === Z_SKIP) continue;
         if (z === Z_TIMELINE) {
-          if (
-            el.closest &&
-            el.closest('[data-shimmer-visibility-root], [data-activity-icon-slot], [data-activity-text-slot], [data-cd-status-wrap="1"]')
-          ) {
-            dStatus = true;
-            any = true;
-          }
           if (rec.addedNodes && rec.addedNodes.length) {
             for (let k = 0; k < rec.addedNodes.length; k++) {
               const n = rec.addedNodes[k];
@@ -523,20 +497,10 @@
                 any = true;
               }
               if (
-                hasStatusNode(n) ||
                 (n.hasAttribute && n.hasAttribute("data-user-message-bubble")) ||
                 (n.firstElementChild && n.querySelector && n.querySelector('[data-user-message-bubble="true"]'))
               ) {
                 dMsg = true;
-                dStatus = true;
-                any = true;
-              }
-            }
-          }
-          if (rec.removedNodes && rec.removedNodes.length) {
-            for (let k = 0; k < rec.removedNodes.length; k++) {
-              if (hasStatusNode(rec.removedNodes[k])) {
-                dStatus = true;
                 any = true;
               }
             }
@@ -557,18 +521,6 @@
                   pendingImgRoots.add(n);
                   any = true;
                 }
-                if (hasStatusNode(n)) {
-                  dStatus = true;
-                  any = true;
-                }
-              }
-            }
-          }
-          if (rec.removedNodes && rec.removedNodes.length) {
-            for (let k = 0; k < rec.removedNodes.length; k++) {
-              if (hasStatusNode(rec.removedNodes[k])) {
-                dStatus = true;
-                any = true;
               }
             }
           }
@@ -620,7 +572,6 @@
         dShell = true;
         dComp = true;
         dMsg = true;
-        dStatus = true;
         dDiv = true;
         dRail = true;
         dPop = true;
@@ -705,7 +656,7 @@
           if (typeof _bus.popoverKick === "function") _bus.popoverKick();
           return;
         }
-        dShell = dComp = dMsg = dStatus = dDiv = dRail = dPop = true;
+        dShell = dComp = dMsg = dDiv = dRail = dPop = true;
         scheduleFlush();
       };
       navT1 = window.setTimeout(() => {
@@ -719,7 +670,7 @@
     };
     const onVisWake = () => {
       if (document.hidden || _bus.gen !== window.__cdxPatchGen) return;
-      dStyle = dShell = dComp = dMsg = dStatus = dDiv = dRail = dPop = true;
+      dStyle = dShell = dComp = dMsg = dDiv = dRail = dPop = true;
       scheduleFlush();
     };
     const onWinFocusWake = () => {

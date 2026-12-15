@@ -38,6 +38,6 @@ On 96 DPI (`1×`) Windows monitors, Chromium silently degrades DirectWrite LCD s
 ## 4. Motion & Micro-Interactions
 
 - **240Hz FLIP Bubble Launch**: Sent user messages glide from the composer's live bounding box with a spring curve (`430ms`), while up to 4 preceding turns smoothly glide upward to make room.
-- **Dual-Layer Sprite Status Engine**: 25 offline WebP sprite sheets play via `steps(N, jump-none)` + `background-size: 100% 100%` (preventing 1.25×/1.5× DPI subpixel drift) with explicit `z-index` crossfade layering.
+- **Native Codex Status Machine Preservation**: Codex's official status icons (`[data-activity-icon-slot]`, `.icon-cTqExe`, `.pulsing-dot`) and shimmer masks remain intact, with symmetric Dark (`#8C8C8C → #F5F5F5`) and Warm Paper Light (`#7C7870 → #1A1918`) shimmer contrast calibration and automatic background pause when hidden/unfocused.
 - **2× Supersampled Comet Ring**: Sidebar active loaders and Card A in-progress steps render a `28×28px` conic-gradient arc scaled down via `scale(0.5)` to eliminate 1× aliasing.
 - **Window Visibility & Accessibility**: Background/unfocused windows pause infinite animations cleanly without freezing modal entry opacity (`opacity: 1` guaranteed on hidden-window dialogs), and `@media (prefers-reduced-motion: reduce)` disables all decorative motion.

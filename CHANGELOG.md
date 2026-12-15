@@ -2,6 +2,19 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.8] - 2026-12-15
+
+### Native Codex Status Machine Restoration (-191 KB Runtime), Split-Pane Titlebar Fix & Crisp Tooltip Shortcut Badges
+- **Restored Official Native Codex Status Machine (`src/manifest.json`, `src/js/00-bus.js`, `src/js/70-observer-and-cleanup.js`, `src/css/00-tokens-and-base.css`, `src/css/20-thread-and-typography.css`, `src/css/30-composer-and-home.css`, `src/css/40-motion-and-indicators.css`, `src/css/60-light-theme.css`)**:
+  - Removed the custom sprite status engine (`src/js/40-status-sprites-data.js` and `src/js/45-status-sprites-engine.js`) and all `MutationObserver` status-row scanning, slimming `theme/custom.js` by **191 KB (`410 KB → 218 KB`, `-46.7%`)** with automatic startup cleanup for any leftover `.cd-dot-ind` / `[data-cd-native-ic]` nodes from earlier versions.
+  - Unblocked Codex's official `[data-activity-icon-slot]`, `.icon-cTqExe`, `.firstLineIcon-UMGR_J`, `.pulsing-dot`, and `.loading-shimmer-mask` completely while keeping hidden/unfocused background animation pause and `0ms` Stop cancelling feedback (`[data-cd-stopping="1"]` opacity fade on native status rows).
+  - Calibrated Dark Graphite native `.loading-shimmer*` / `.workingTextShimmer-vcVl1g` / `.cadencedShimmer-uMTG1d` contrast (`#8C8C8C → #F5F5F5`) symmetrically with Warm Paper Light (`#7C7870 → #1A1918`).
+- **Fixed Right Split-Pane Titlebar Overlap Across All 3 Layout States (`src/css/10-titlebar-and-sidebar.css`)**:
+  - Removed the forced `inset-inline-end: calc(144px + ...)` override on `[data-app-shell-main-titlebar="true"]` so Codex's dynamic split-pane `inset-inline-end` operates natively, and moved the Windows `- □ ×` safe clearance (`padding-inline-end: 148px`) onto `[data-app-shell-header-slot="end"] > .col-span-full` (`--titlebar-end-controls` anchor). Verified live with **zero overlaps** across Closed, Split Tabs (Dark & Light), and Full-View modes.
+- **Fixed Tooltip Shortcut Pill Overflow (`src/css/00-tokens-and-base.css`, `src/css/60-light-theme.css`)**:
+  - Excluded tooltips (`[role="tooltip"]`, `.Tooltip-gfb6zR`, `.Tooltip-vqhien`, `[data-radix-tooltip-content]`) from the generic `[data-radix-popper-content-wrapper] > div` popover rule (`padding: 4px; border-radius: 12px`), reset `.Shortcut-_ZbUNT` and `.-me-1.75` negative right margins (`-7px → 0px`), and calibrated Dark & Light shortcut badges to crisp `11px` / `5px`-radius keycaps with `10px` clean right clearance (`clipped: false`).
+- **Includes All `v6.1.7` Single-Surface Code Block & List Typography Fixes**: Bundled together as the official GitHub Latest Release (`32/32` `node:test` cases passing).
+
 ## [6.1.7] - 2026-12-15
 
 ### Single-Surface Code Blocks, Inline-Code Isolation & Crisp List Calibration

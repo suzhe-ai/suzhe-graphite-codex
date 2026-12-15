@@ -19,7 +19,7 @@ Stock Codex Desktop can exhibit noticeable frame drops (`~86 FPS` with `30+` fra
 | **Lossless `backdrop-filter` Stripper** | Removes GPU-heavy `backdrop-filter: blur()` declarations on Electron overlays while recording original declarations in `blurOrigCss` before mutation. | Restores 100% of native blur declarations if the theme is uninstalled. |
 | **Single Zoned Observer + Scroll/Typing Quiet Deferral** (`70-observer-and-cleanup.js`) | Uses **1** `MutationObserver` classified into 6 zones (`Z_SKIP`..`Z_SHELL`), deferring non-urgent work for `180ms` after scrolling and `280ms` during active keyboard/IME typing (immediately flushing on `Enter`/`Escape`/`paste` and popovers). | `0ms` active-scroll and active-typing JS churn, instant `/` & `@` popups, and `<= 1` hidden-paused `4000ms` fallback timer. |
 | **Composer Typing Acceleration Engine** (`30-composer-and-home.css` + `05-perf-engines.js`) | Applies `position: sticky`, `contain: layout style paint`, `overflow-anchor: none`, and `transition: none` on `[data-composer-input]` (halting ProseMirror's `scrollRectIntoView` at depth 2 instead of walking 64 ancestors, cutting `getBoundingClientRect`/`getComputedStyle` calls `-93%`), strips `220–300ms` composer height transitions, and deduplicates 74×/key redundant `{once: true}` `pointerdown`/`pointermove` Sentry listener registrations per W3C DOM spec. | Cuts typing P95 from `19.4ms -> 7.5ms` (`-61%`), worst spike `58.0ms -> 9.89ms` (`-83%`), Chinese IME avg `23.5ms -> 5.39ms` (`-77%`), keeps `/` popups and `⤢` expand mode unclipped, and restores native `document.addEventListener` on uninstall. |
-| **CSS Containment & Sprite Decoupling** | Applies `contain: layout style` on virtualized turns, `contain: layout style paint` + `content-visibility: auto` on the dot timeline rail, and `steps(N, jump-none)` compositor sprite strips. | Isolates reflows to individual turns and keeps status animations smooth even during heavy main-thread work. |
+| **CSS Containment & Native Status Pausing** | Applies `contain: layout style` on virtualized turns, `contain: layout style paint` + `content-visibility: auto` on the dot timeline rail, and pauses native status/shimmer animations when hidden or unfocused. | Isolates reflows to individual turns and keeps GPU usage near zero when Codex is in the background. |
 
 ## 3. Reproducible Benchmark (`tools/perf/bench.mjs`)
 
@@ -32,7 +32,7 @@ npm run bench
 The benchmark measures:
 - **DOM insertion + forced style recalc latency** across 6 zones (`body`, `sidebar`, `timeline`, `markdown`, `composer`, `popover`) — target budget `< 8ms` (typically `0.0–1.1ms`).
 - **Active `backdrop-filter: blur()` count** — budget `0`.
-- **Loaded offline sprite sheets** — budget `25`.
+- **Native status machine intact** — zero custom sprite sheets loaded (`spriteSheetsLoaded === 0`).
 - **Idle forced recalc cost & element count** — typically `<= 0.5ms / 0 elements`.
 
 For worst-case validation, run `npm run bench` **after** opening Settings, Plugins, and Space (75–85 loaded stylesheets) as well as immediately after a cold reload.

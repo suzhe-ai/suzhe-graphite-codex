@@ -5,6 +5,13 @@
       window.__cdxSelfClean();
     } catch {}
   }
+  document.querySelectorAll(".cd-dot-ind, [data-cd-instant-loading]").forEach((el) => el.remove());
+  document.querySelectorAll('[data-cd-native-ic="1"]').forEach((el) => el.removeAttribute("data-cd-native-ic"));
+  document.querySelectorAll('[data-cd-dot-host="1"], [data-cd-status-wrap="1"], [data-cd-status-row="1"]').forEach((el) => {
+    el.removeAttribute("data-cd-dot-host");
+    el.removeAttribute("data-cd-status-wrap");
+    el.removeAttribute("data-cd-status-row");
+  });
 
   const _bus = {
     gen: _patchGen,
@@ -16,7 +23,6 @@
     shellKick: null,
     composerKick: null,
     messageKick: null,
-    statusKick: null,
     dividerKick: null,
     railKick: null,
     popoverKick: null,

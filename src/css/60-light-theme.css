@@ -654,7 +654,9 @@ html[data-theme="light"] .MarkdownRoot-rZKhxa .CodeContent-ybJ8Tl {
 html[data-theme="light"] .loading-shimmer-pure-text,
 html[data-theme="light"] .loading-shimmer,
 html[data-theme="light"] .loading-shimmer-subtle,
-html[data-theme="light"] .loading-shimmer-working {
+html[data-theme="light"] .loading-shimmer-working,
+html[data-theme="light"] .workingTextShimmer-vcVl1g,
+html[data-theme="light"] .cadencedShimmer-uMTG1d {
   --loading-shimmer-foreground: #6B6760 !important;
   --loading-shimmer-base: #7C7870 !important;
   --loading-shimmer-highlight: #1A1918 !important;
@@ -1663,11 +1665,27 @@ html[data-theme="light"] [role="tooltip"],
 html[data-theme="light"] .Tooltip-sLfqIo,
 html[data-theme="light"] .Tooltip-gfb6zR,
 html[data-theme="light"] .Tooltip-U4x2DG,
-html[data-theme="light"] [data-radix-tooltip-content] {
+html[data-theme="light"] .Tooltip-vqhien,
+html[data-theme="light"] [data-radix-tooltip-content],
+html[data-theme="light"] [data-radix-popper-content-wrapper] > .Tooltip-gfb6zR,
+html[data-theme="light"] [data-radix-popper-content-wrapper] > .Tooltip-vqhien,
+html[data-theme="light"] [data-radix-popper-content-wrapper] > [role="tooltip"] {
   background-color: #262523 !important;
   color: #FAF9F6 !important;
   border-color: rgba(26, 25, 24, 0.18) !important;
   box-shadow: 0 6px 18px rgba(26, 25, 24, 0.18) !important;
+}
+
+html[data-theme="light"] [role="tooltip"] kbd,
+html[data-theme="light"] .Tooltip-vqhien kbd,
+html[data-theme="light"] .Tooltip-gfb6zR kbd,
+html[data-theme="light"] [data-radix-tooltip-content] kbd,
+html[data-theme="light"] .Shortcut-_ZbUNT,
+html[data-theme="light"] .Tooltip-gfb6zR .Shortcut-_ZbUNT {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #EAE7DF !important;
 }
 
 html[data-theme="light"] [data-summary-panel-variant="summary"],
@@ -1820,22 +1838,6 @@ html[data-theme="light"] .compactRows-Ivn7on button[data-variant="outline"]:hove
 html[data-theme="light"] .compactRows-Ivn7on button.border:hover {
   background-color: #EAE6DE !important;
   color: #141413 !important;
-}
-
-html[data-theme="light"] [data-cd-status-row="1"] .cd-shimmer-text,
-html[data-theme="light"] .cd-instant-row .cd-shimmer-text {
-  background-image: linear-gradient(
-    115deg,
-    #6E6B64 0%,
-    #6E6B64 34%,
-    #58554F 40.5%,
-    #35332E 45.5%,
-    #191918 50%,
-    #35332E 54.5%,
-    #58554F 59.5%,
-    #6E6B64 66%,
-    #6E6B64 100%
-  ) !important;
 }
 
 html[data-theme="light"] .cd-new-divider .cd-new-line {

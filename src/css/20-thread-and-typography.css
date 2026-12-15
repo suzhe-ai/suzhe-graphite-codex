@@ -164,10 +164,8 @@ html[data-cd-singlebar="1"] [data-app-shell-frame][data-app-shell-trailing-sideb
 [data-virtualized-turn]:not(:last-child) .animate-pulse,
 [data-virtualized-turn]:not(:last-child) .animate-ping,
 [data-virtualized-turn]:not(:last-child) .animate-bounce,
-[data-virtualized-turn]:not(:last-child) .cd-shimmer-text,
 [data-virtualized-turn]:not(:last-child) [data-shimmer-visibility-root],
-[data-virtualized-turn]:not(:last-child) .LoadingIndicator-w0ICuC::before,
-[data-virtualized-turn]:not(:last-child) .cd-wm-strip {
+[data-virtualized-turn]:not(:last-child) .LoadingIndicator-w0ICuC::before {
   animation-play-state: paused !important;
   will-change: auto !important;
 }

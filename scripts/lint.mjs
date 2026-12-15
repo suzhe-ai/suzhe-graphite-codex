@@ -235,7 +235,6 @@ const verifyDictParity = (rel, varName) => {
 
 const dictKeysPerLocale = verifyDictParity("src/js/20-composer-and-paste.js", "PASTE_I18N");
 verifyDictParity("src/js/30-messages-and-motion.js", "I18N");
-verifyDictParity("src/js/45-status-sprites-engine.js", "WORKING_LABELS");
 verifyDictParity("src/js/50-new-divider.js", "LABEL");
 
 const binaryExt = /\.(png|jpe?g|webp|gif|ico|woff2?|ttf|otf|zip|gz)$/i;

@@ -29,7 +29,6 @@ Thank you for helping improve `suzhe-graphite-codex`. Bug fixes, macOS / Linux /
   - `0` fractional `.5px` `font-size` values
   - `0` `font-weight: 450` declarations
   - `0` comments (`/* */`)
-  - Sprite animations must use `steps(N, jump-none)` (never `end`)
   - Balanced braces; pure LF line endings (`.bat` files use CRLF)
 - **JS budgets**:
   - `<= 1` `MutationObserver` across the entire patch (attach new handlers to `_bus`)
@@ -38,7 +37,7 @@ Thank you for helping improve `suzhe-graphite-codex`. Bug fixes, macOS / Linux /
   - Register every listener, observer, and custom DOM attribute with `onClean(...)` so hot reloads and uninstall restore the page cleanly
   - Zero outbound network requests, zero telemetry, zero remote assets, zero SQLite/disk reads
 - **Localization parity**:
-  - Any new key added to `PASTE_I18N`, `I18N`, `WORKING_LABELS`, or `LABEL` must be populated across all 5 supported locales (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`) with matching `{n}` / `{name}` / `{size}` placeholders. `npm run lint` verifies parity automatically.
+  - Any new key added to `PASTE_I18N`, `I18N`, or `LABEL` must be populated across all 5 supported locales (`en`, `zh-CN`, `zh-TW`, `ja`, `ko`) with matching `{n}` / `{name}` / `{size}` placeholders. `npm run lint` verifies parity automatically.
   - Prefer structural DOM attributes (`data-*`, `role`, `aria-haspopup`) over English-only `aria-label` matches.
 - **Privacy**: never commit personal paths, usernames, emails, tokens, API keys, or screenshots containing private conversation text.
 
@@ -48,7 +47,7 @@ When changing layout, selectors, or runtime behavior:
 
 1. Test both **Dark Graphite** and **Warm Paper Light** themes (via Codex Settings → Appearance).
 2. Verify Home (`Chat | Work`), Collapsed Sidebar Titlebar, Expanded Fullscreen Composer (`⤢`), Right Split-Pane (`Show tabs`), Settings subpages, Search / Invite Modals, and Model Picker.
-3. Run `npm run bench` both on a fresh thread and after visiting Settings & Plugins (75+ stylesheets) and confirm all DOM insertion zones stay well within budget (`< 8ms`) with `activeBlurs === 0` and `spriteSheetsLoaded === 25`.
+3. Run `npm run bench` both on a fresh thread and after visiting Settings & Plugins (75+ stylesheets) and confirm all DOM insertion zones stay well within budget (`< 8ms`) with `activeBlurs === 0`.
 4. Attach cropped, sanitized screenshots in your pull request.
 
 ## Reference

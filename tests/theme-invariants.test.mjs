@@ -18,7 +18,7 @@ test("lint passes all static, privacy, L10n, CRLF and zero-comment gates", () =>
   execFileSync(process.execPath, [path.join(root, "scripts", "lint.mjs")], { stdio: "pipe" });
 });
 
-test("CSS obeys zero :has(), zero blur(), zero .5px font-size, zero comments, jump-none sprites, dark/light tokens", () => {
+test("CSS obeys zero :has(), zero blur(), zero .5px font-size, zero comments, dark/light tokens", () => {
   assert.equal(/:has\(/.test(css), false);
   assert.equal(/backdrop-filter\s*:\s*blur\(/i.test(css), false);
   assert.equal(/font-size\s*:\s*\d+\.5px/i.test(css), false);
@@ -29,8 +29,6 @@ test("CSS obeys zero :has(), zero blur(), zero .5px font-size, zero comments, ju
   assert.equal(/\.cd-rail-enter\b/.test(css), false);
   assert.equal(/\.cd-dot\.cd-live\b/.test(css), false);
   assert.equal(/\.ModelPickerDropdownContent-BBm8p1\[data-side="top"\],/.test(css), false);
-  assert.match(css, /steps\(\d+,\s*jump-none\)/);
-  assert.match(css, /background-size:\s*100%\s+100%\s*!important/);
   assert.match(css, /--cd-ink-strong:\s*#F5F5F5/);
   assert.match(css, /--cd-ink-strong:\s*#141413/);
   assert.match(css, /--cd-border-header:\s*#262626/);
@@ -39,7 +37,6 @@ test("CSS obeys zero :has(), zero blur(), zero .5px font-size, zero comments, ju
   assert.match(css, /html\[data-cd-os="win"\]\s+\[data-turn-transcript\]/);
   assert.match(css, /html\[data-cd-window-hidden="1"\]\s+\[role="dialog"\]/);
   assert.match(css, /\[data-above-composer-progress-content\]\[data-cd-plan-replaced="1"\]/);
-  assert.match(css, /\[data-app-shell-trailing-sidebar-visible="true"\][\s\S]*?inset-inline-end:\s*var\(--app-shell-page-inline-end-inset/);
   assert.match(css, /\[data-app-shell-trailing-sidebar-visible="true"\]\s+\[data-thread-scroll-footer\]\s+\[data-composer-placement="thread"\]/);
   assert.match(css, /\.MarkdownRoot-rZKhxa\s+p,/);
   assert.match(css, /--height-token-row:\s*34px\s*!important/);
@@ -104,7 +101,6 @@ test("CSS obeys zero :has(), zero blur(), zero .5px font-size, zero comments, ju
   assert.equal(/\.cd-rail\s*\{/.test(css), false);
   assert.match(css, /\.markdown-alert-note/);
   assert.match(css, /\.markdown-alert-caution/);
-  assert.match(css, /data-cd-wm-held="1"/);
   assert.match(css, /\[role="dialog"\]\s+input\.bg-transparent/);
   assert.match(css, /\.codex-dialog\s+\.bg-primary-soft\.border-default\.rounded-xl/);
   assert.match(css, /\.codex-dialog\s+\.section-zmz5Xf\s+button\.rounded-full/);
@@ -152,9 +148,6 @@ test("JS obeys single documentElement MutationObserver, single setInterval, zero
   assert.match(js, /rootObserver\.observe\(_rootEl,/);
   assert.match(js, /isRulesOptimized/);
   assert.match(js, /window\.__cdSelOpt/);
-  assert.match(js, /window\.__cdDots/);
-  assert.match(js, /isStreamingProse/);
-  assert.match(js, /lastAnsNode/);
   assert.match(js, /blurOrigCss/);
   assert.match(js, /boundViewports/);
   assert.match(js, /VOICE_BTN_RE/);
@@ -197,7 +190,6 @@ test("JS obeys single documentElement MutationObserver, single setInterval, zero
   assert.match(js, /transactionEventPlugin\$/);
   assert.match(js, /unwrapSentryFn/);
   assert.match(js, /data-cd-scrolling/);
-  assert.match(js, /resolveDotMountFast/);
   assert.match(js, /syncExpRailBtn/);
   assert.match(js, /countLinesFast/);
   assert.match(js, /invalidateLocale/);
@@ -215,13 +207,11 @@ test("L10n dictionaries maintain 5-locale key and placeholder parity", () => {
   const locales = ["en", "zh-CN", "zh-TW", "ja", "ko"];
   const src20 = fs.readFileSync(path.join(root, "src", "js", "20-composer-and-paste.js"), "utf8");
   const src30 = fs.readFileSync(path.join(root, "src", "js", "30-messages-and-motion.js"), "utf8");
-  const src45 = fs.readFileSync(path.join(root, "src", "js", "45-status-sprites-engine.js"), "utf8");
   const src50 = fs.readFileSync(path.join(root, "src", "js", "50-new-divider.js"), "utf8");
   for (const loc of locales) {
     const token = loc.includes("-") ? `"${loc}"` : loc;
     assert.ok(src20.includes(token), `20-composer-and-paste.js missing locale ${loc}`);
     assert.ok(src30.includes(token), `30-messages-and-motion.js missing locale ${loc}`);
-    assert.ok(src45.includes(token), `45-status-sprites-engine.js missing locale ${loc}`);
     assert.ok(src50.includes(token), `50-new-divider.js missing locale ${loc}`);
   }
 });
@@ -300,13 +290,14 @@ test("sidebar inline icon buttons stay transparent and vertically centered insid
   assert.match(js, /\.HomeComposer-Qhi6gi,/);
 });
 
-test("status sprite never coexists with native activity icon slots or pulsing dots", () => {
-  assert.match(css, /\[data-cd-dot-host="1"\]\s*>\s*:not\(\.cd-dot-ind\)/);
-  assert.match(css, /\[data-cd-status-wrap="1"\]\s*>\s*\[data-activity-icon-slot\]/);
-  assert.match(css, /\[data-cd-status-wrap="1"\]\s*>\s*\.icon-cTqExe/);
-  assert.match(css, /\[data-cd-status-wrap="1"\]\s+\[data-activity-outgoing\]/);
-  assert.match(js, /isNativeIconWrapper/);
-  assert.match(js, /data-activity-icon-slot/);
+test("native Codex status machine stays completely intact with zero custom sprite overrides", () => {
+  assert.equal(fs.existsSync(path.join(root, "src", "js", "40-status-sprites-data.js")), false);
+  assert.equal(fs.existsSync(path.join(root, "src", "js", "45-status-sprites-engine.js")), false);
+  assert.equal(/\.cd-dot-ind\b|\.cd-wm-strip\b|\.cd-wm-layer\b|\.cd-instant-wrap\b/.test(css), false);
+  assert.equal(/data-cd-native-ic|data-cd-dot-host|data-cd-status-wrap|data-cd-status-row/.test(css), false);
+  assert.equal(/\[data-activity-icon-slot\][^{]*\{[^}]*display:\s*none/.test(css), false);
+  assert.equal(/\.loading-shimmer-mask[\s\S]*?mask-image:\s*none/.test(css), false);
+  assert.equal(/__cdDots|_CDX_SHEETS|cd-wm-strip/.test(js), false);
 });
 
 test("enter-send critical path stays zero-reflow and lifts thread draft cleanly until cleared", () => {
@@ -351,7 +342,7 @@ test("optimistic send bubble and three-state stop feedback stay zero-reflow and 
   assert.match(css, /\.cd-opt-bubble/);
   assert.match(css, /html\[data-theme="light"\]\s+\.cd-opt-bubble/);
   assert.match(css, /\[data-composer-body\]\[data-cd-stopping="1"\]\s+button\[aria-label="Stop"\]::before/);
-  assert.match(css, /\[data-cd-stopping="1"\]\s+\[data-cd-status-row="1"\]/);
+  assert.match(css, /\[data-cd-stopping="1"\]\s+\[data-shimmer-visibility-root\]/);
 });
 
 test("upgraded Codex 26.1212 UI-kit hashes and sidebar data-loading-indicator spinner stay covered", () => {
@@ -370,4 +361,14 @@ test("code blocks stay single-surface and never inherit inline-code pill styles"
   assert.match(css, /\.Root-iW7ipz\s+\.ActionBar-KWWAct[\s\S]*?height:\s*36px\s*!important/);
   assert.match(css, /\[data-code-block-source="true"\],\s*\.Source-kILllF\s*\{[^}]*padding:\s*12px 16px\s*!important/);
   assert.match(css, /html\[data-theme="light"\]\s+\.CodeBlock-zu1QM3\s*\{[^}]*background:\s*transparent\s*!important/);
+});
+
+test("singlebar titlebar preserves dynamic split-pane inset-inline-end and pads end controls cleanly", () => {
+  assert.doesNotMatch(css, /\[data-app-shell-main-titlebar="true"\]\s*\{[^}]*inset-inline-end:\s*calc\(144px/);
+  assert.match(css, /\[data-app-shell-header-slot="end"\]\s*>\s*\.col-span-full\s*\{[^}]*padding-inline-end:\s*148px\s*!important/);
+  assert.match(css, /\[data-radix-popper-content-wrapper\]\s*>\s*div:not\(\[role="tooltip"\]\):not\(\.Tooltip-sLfqIo\):not\(\.Tooltip-gfb6zR\)/);
+  assert.match(css, /\.Tooltip-gfb6zR[\s\S]*?border-radius:\s*8px\s*!important/);
+  assert.match(css, /\.Shortcut-_ZbUNT[\s\S]*?margin-inline:\s*0\s*!important/);
+  assert.match(css, /\.Tooltip-vqhien\s+\.-me-1\\\.75/);
+  assert.match(css, /\.Tooltip-vqhien\s+kbd/);
 });

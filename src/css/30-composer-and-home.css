@@ -949,8 +949,10 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   animation: cd-ring-spin 950ms linear infinite !important;
 }
 
-[data-cd-stopping="1"] [data-cd-status-row="1"],
-[data-cd-stopping="1"] [data-shimmer-visibility-root] {
+[data-cd-stopping="1"] [data-shimmer-visibility-root],
+[data-cd-stopping="1"] [data-response-starting],
+[data-cd-stopping="1"] [data-turn-activity-window] [role="status"],
+[data-cd-stopping="1"] [data-activity-icon-slot] {
   opacity: 0.42 !important;
   transition: opacity 120ms ease-out !important;
 }

@@ -140,11 +140,6 @@
   will-change: transform;
 }
 
-.cd-turn-launched [data-cd-status-row="1"],
-.cd-turn-launched .cd-instant-wrap {
-  animation: cd-agent-handoff 230ms var(--cd-ease-out) 70ms both !important;
-}
-
 .cd-assistant-reveal {
   animation: cd-assistant-reveal 160ms var(--cd-ease-out) both;
 }
@@ -296,224 +291,17 @@
   transition: none !important;
 }
 
-@keyframes cd-wm-play-a {
-  from {
-    transform: translate3d(0, var(--cd-wm-start, 0px), 0);
-  }
-  to {
-    transform: translate3d(0, var(--cd-wm-end, 0px), 0);
-  }
-}
-
-@keyframes cd-wm-play-b {
-  from {
-    transform: translate3d(0, var(--cd-wm-start, 0px), 0);
-  }
-  to {
-    transform: translate3d(0, var(--cd-wm-end, 0px), 0);
-  }
-}
-
-@keyframes cd-wm-tail-fade {
-  from {
-    opacity: 0.001;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes cd-wm-depart {
-  0% {
-    opacity: 1;
-    transform: scale(1);
-    width: 20px;
-    margin-right: 7px;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.35);
-    width: 0;
-    margin-right: 0;
-  }
-}
-
-.cd-dot-ind {
-  position: relative !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 20px !important;
-  height: 20px !important;
-  flex-shrink: 0 !important;
-  margin-right: 7px !important;
-  vertical-align: middle !important;
-  overflow: clip !important;
-  contain: strict;
-}
-
-.cd-dot-ind[data-cd-dot-stage="depart"] {
-  animation: cd-wm-depart 380ms var(--cd-ease-out) forwards !important;
-}
-
-.cd-wm-layer {
-  position: absolute !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  opacity: 0.001 !important;
-  pointer-events: none !important;
-}
-
-.cd-wm-layer[data-cd-wm-active="1"] {
-  opacity: 1 !important;
-  z-index: 2 !important;
-}
-
-.cd-wm-layer[data-cd-wm-fade="1"] {
-  z-index: 3 !important;
-  animation: cd-wm-tail-fade 320ms ease both !important;
-}
-
-.cd-wm-box {
-  width: 20px !important;
-  height: 20px !important;
-  overflow: hidden !important;
-  display: block !important;
-  box-shadow: inset 0 0 0 1px transparent;
-}
-
-.cd-wm-strip {
-  display: block !important;
-  width: 20px !important;
-  height: var(--cd-wm-h, 800px) !important;
-  background-repeat: no-repeat !important;
-  background-size: 100% 100% !important;
-  transform: translate3d(0, var(--cd-wm-start, 0px), 0);
-  backface-visibility: hidden !important;
-  will-change: transform;
-}
-
-.cd-wm-layer[data-cd-wm-held="1"] .cd-wm-strip {
-  animation: none !important;
-}
-
-.cd-wm-layer[data-cd-wm-play="a"] .cd-wm-strip {
-  animation-name: cd-wm-play-a !important;
-  animation-duration: var(--cd-wm-dur, 1333ms) !important;
-  animation-timing-function: var(--cd-wm-ease, steps(40, jump-none)) !important;
-  animation-iteration-count: var(--cd-wm-iter, infinite) !important;
-  animation-fill-mode: both !important;
-}
-
-.cd-wm-layer[data-cd-wm-play="b"] .cd-wm-strip {
-  animation-name: cd-wm-play-b !important;
-  animation-duration: var(--cd-wm-dur, 1333ms) !important;
-  animation-timing-function: var(--cd-wm-ease, steps(40, jump-none)) !important;
-  animation-iteration-count: var(--cd-wm-iter, infinite) !important;
-  animation-fill-mode: both !important;
-}
-
-@keyframes cd-soft-shimmer {
-  0%,
-  12% {
-    background-position: 100% 0;
-  }
-  88%,
-  100% {
-    background-position: -100% 0;
-  }
-}
-
-[data-cd-native-ic="1"],
-[data-cd-dot-host="1"] > :not(.cd-dot-ind),
-[data-cd-status-wrap="1"] > [data-activity-icon-slot],
-[data-cd-status-wrap="1"] > .icon-cTqExe,
-[data-cd-status-wrap="1"] > .firstLineIcon-UMGR_J,
-[data-cd-status-row="1"] > [data-activity-icon-slot],
-[data-cd-status-row="1"] > .icon-cTqExe,
-[data-cd-status-row="1"] > .firstLineIcon-UMGR_J,
-[data-cd-status-wrap="1"] .pulsing-dot,
-[data-cd-status-row="1"] .pulsing-dot {
-  display: none !important;
-}
-
-[data-cd-status-wrap="1"] [data-activity-outgoing],
-[data-cd-status-row="1"] [data-activity-outgoing] {
-  margin-inline-start: 0 !important;
-}
-
-[data-cd-dot-host="1"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px !important;
-  min-height: 20px !important;
-  flex-shrink: 0 !important;
-  vertical-align: middle !important;
-}
-
-[data-cd-dot-host="1"] > .cd-dot-ind {
-  margin-right: 0 !important;
-}
-
-[data-cd-status-wrap="1"] {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 6px !important;
-}
-
-[data-cd-status-wrap="1"] > .cd-dot-ind {
-  margin-right: 0 !important;
-}
-
-[data-cd-status-row="1"] {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 4px !important;
-  min-height: 24px !important;
-}
-
-[data-cd-status-row="1"] .cd-shimmer-text,
-.cd-instant-row .cd-shimmer-text {
-  background-image: linear-gradient(
-    115deg,
-    #8C8C8C 0%,
-    #8C8C8C 34%,
-    #AFAFAF 40.5%,
-    #D6D6D6 45.5%,
-    #F5F5F5 50%,
-    #D6D6D6 54.5%,
-    #AFAFAF 59.5%,
-    #8C8C8C 66%,
-    #8C8C8C 100%
-  ) !important;
-  background-size: 260% 100% !important;
-  -webkit-background-clip: text !important;
-  background-clip: text !important;
-  color: transparent !important;
-  -webkit-text-fill-color: transparent !important;
-  animation: cd-soft-shimmer 3.2s cubic-bezier(0.36, 0, 0.64, 1) infinite !important;
-  font-family: var(--cd-sans) !important;
-  font-size: 14px !important;
-  line-height: 20px !important;
-  font-weight: 400 !important;
-  contain: paint;
-}
-
-.cd-instant-wrap {
-  max-width: var(--cd-reading-w, 733px) !important;
-  margin: 10px auto 6px !important;
-  padding: 0 2px !important;
-}
-
-.cd-instant-row {
-  display: inline-flex !important;
-  align-items: center !important;
-  min-height: 24px !important;
+.loading-shimmer-pure-text,
+.loading-shimmer,
+.loading-shimmer-subtle,
+.loading-shimmer-working,
+.workingTextShimmer-vcVl1g,
+.cadencedShimmer-uMTG1d {
+  --loading-shimmer-foreground: #8C8C8C !important;
+  --loading-shimmer-base: #8C8C8C !important;
+  --loading-shimmer-highlight: #F5F5F5 !important;
+  --shimmer-text-secondary: #8C8C8C !important;
+  --shimmer-contrast: rgba(245, 245, 245, 0.92) !important;
 }
 
 .cd-new-divider {
@@ -596,12 +384,16 @@
   color: #9A9A9A !important;
 }
 
-html[data-cd-window-hidden="1"] .cd-wm-strip,
-html[data-cd-win-unfocused="1"] .cd-wm-strip,
-html[data-cd-window-hidden="1"] .cd-shimmer-text,
-html[data-cd-win-unfocused="1"] .cd-shimmer-text,
 html[data-cd-window-hidden="1"] [data-shimmer-visibility-root],
 html[data-cd-win-unfocused="1"] [data-shimmer-visibility-root],
+html[data-cd-window-hidden="1"] .loading-shimmer,
+html[data-cd-win-unfocused="1"] .loading-shimmer,
+html[data-cd-window-hidden="1"] .loading-shimmer-pure-text,
+html[data-cd-win-unfocused="1"] .loading-shimmer-pure-text,
+html[data-cd-window-hidden="1"] .loading-shimmer-mask,
+html[data-cd-win-unfocused="1"] .loading-shimmer-mask,
+html[data-cd-window-hidden="1"] .pulsing-dot,
+html[data-cd-win-unfocused="1"] .pulsing-dot,
 html[data-cd-window-hidden="1"] .LoadingResultsShimmer-IzeCFB,
 html[data-cd-win-unfocused="1"] .LoadingResultsShimmer-IzeCFB,
 html[data-cd-window-hidden="1"] .FastTrackParticles-a2HMle .TrackParticle-S3uVaU,
@@ -610,10 +402,6 @@ html[data-cd-window-hidden="1"] .TrackParticles-_dFYGl .TrackParticle-S3uVaU,
 html[data-cd-win-unfocused="1"] .TrackParticles-_dFYGl .TrackParticle-S3uVaU,
 html[data-cd-window-hidden="1"] .TintedMask-okl5cz::before,
 html[data-cd-win-unfocused="1"] .TintedMask-okl5cz::before,
-html[data-cd-window-hidden="1"] .cd-dot-ind,
-html[data-cd-win-unfocused="1"] .cd-dot-ind,
-html[data-cd-window-hidden="1"] .cd-wm-layer,
-html[data-cd-win-unfocused="1"] .cd-wm-layer,
 html[data-cd-window-hidden="1"] .animate-spin,
 html[data-cd-win-unfocused="1"] .animate-spin,
 html[data-cd-window-hidden="1"] .animate-pulse,
@@ -653,8 +441,6 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-stopping="1"] butto
   [data-composer-body]:not([data-cd-comp-mode="pill"]).cd-composer-fired,
   .cd-assistant-reveal,
   .cd-scroll-flash,
-  .cd-wm-strip,
-  .cd-shimmer-text,
   .LoadingIndicator-w0ICuC::before,
   .LoadingIndicator-KBHURR::before,
   .LoadingIndicator-LKr2My::before,
@@ -680,12 +466,6 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-stopping="1"] butto
   [data-state="open"][data-radix-dialog-overlay] {
     animation: none !important;
     will-change: auto !important;
-  }
-
-  .cd-shimmer-text {
-    background-image: none !important;
-    -webkit-text-fill-color: currentColor !important;
-    color: var(--cd-ink-2) !important;
   }
 
   button:active {

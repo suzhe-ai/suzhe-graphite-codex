@@ -14,8 +14,6 @@
     "js/10-shell-and-sidebar.js",
     "js/20-composer-and-paste.js",
     "js/30-messages-and-motion.js",
-    "js/40-status-sprites-data.js",
-    "js/45-status-sprites-engine.js",
     "js/50-new-divider.js",
     "js/60-usage-rail.js",
     "js/70-observer-and-cleanup.js"

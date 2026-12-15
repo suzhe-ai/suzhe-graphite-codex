@@ -2,6 +2,19 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.8] - 2026-12-15
+
+### 切回官方原生状态机（脚本瘦身 191 KB）、修复右侧分栏顶栏重叠与 Tooltip 快捷键截断
+- **全面还原 Codex 官方原生状态机（`src/manifest.json`、`src/js/00-bus.js`、`src/js/70-observer-and-cleanup.js`、`src/css/00-tokens-and-base.css`、`src/css/20-thread-and-typography.css`、`src/css/30-composer-and-home.css`、`src/css/40-motion-and-indicators.css`、`src/css/60-light-theme.css`）**：
+  - 彻底摘除自定义精灵状态引擎（删除 `src/js/40-status-sprites-data.js`、`src/js/45-status-sprites-engine.js`）及 `MutationObserver` 状态行扫描，产物 `theme/custom.js` 体积直降 **191 KB（`410 KB → 218 KB`，`-46.7%`）**，并在启动入口自动清理旧版可能残留的 `.cd-dot-ind` / `[data-cd-native-ic]` 节点。
+  - 完整放行官方 `[data-activity-icon-slot]`、`.icon-cTqExe`、`.firstLineIcon-UMGR_J`、`.pulsing-dot` 与 `.loading-shimmer-mask` 原生状态动画，同时保留后台/失焦自动暂停省电以及点击 `Stop` 时的 `0ms` 取消态降暗反馈（直接作用于官方原生状态行）。
+  - 补齐深色模式下官方原生 `.loading-shimmer*` / `.workingTextShimmer-vcVl1g` / `.cadencedShimmer-uMTG1d` 扫光对比度（`#8C8C8C → #F5F5F5`），与暖纸浅色模式（`#7C7870 → #1A1918`）对称一致。
+- **彻底修复右侧分栏展开时顶栏按钮重叠（`src/css/10-titlebar-and-sidebar.css`）**：
+  - 移除 `[data-app-shell-main-titlebar="true"]` 上强制写死的 `inset-inline-end: calc(144px + ...)`，恢复 Codex 分栏动态内联宽度计算；将 Windows 右上角 `- □ ×` 安全留白（`padding-inline-end: 148px`）精准移至顶栏右侧锚点槽位 `[data-app-shell-header-slot="end"] > .col-span-full`。实机核验关闭态、分栏态（深浅双色）与全屏标签态全部**零重叠**。
+- **彻底修复 Tooltip 快捷键胶囊撞边截断（`src/css/00-tokens-and-base.css`、`src/css/60-light-theme.css`）**：
+  - 将 Tooltip（`[role="tooltip"]`、`.Tooltip-gfb6zR`、`.Tooltip-vqhien`、`[data-radix-tooltip-content]`）从通用弹窗选择器 `[data-radix-popper-content-wrapper] > div` 排除，避免内边距被压扁为 `4px`；重置 `.Shortcut-_ZbUNT` 与 `.-me-1.75` 的 `-7px` 负右边距为 `0px`，并统一深浅双色 `8px` 圆角提示框与 `11px` / `5px` 圆角快捷键键帽（右侧净留白 `10px`，零裁切）。
+- **整合 `v6.1.7` 单层代码块与有序列表排版修复**：作为正式 GitHub Latest Release 一并发布（总计 **`32/32` 项 `node:test` 全绿**）。
+
 ## [6.1.7] - 2026-12-15
 
 ### 根治代码块三层嵌套与行内代码污染、校准列表 ClearType 字重
