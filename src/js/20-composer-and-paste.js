@@ -427,12 +427,14 @@
         const fk = Object.keys(cur).find((k) => k.startsWith("__reactFiber"));
         if (!fk) continue;
         let f = cur[fk];
+        let cc = null;
         let view = null;
         let hookBox = null;
         for (let i = 0; i < 160 && f; i++, f = f.return) {
           const p = f.memoizedProps;
           if (!view && p && p.composerController && p.composerController.view && p.composerController.view.dom === ed) {
-            view = p.composerController.view;
+            cc = p.composerController;
+            view = cc.view;
           }
           if (!hookBox && p && typeof p.onDocumentChange === "function") {
             let s = f.memoizedState;
@@ -446,7 +448,7 @@
           }
           if (view && hookBox) break;
         }
-        if (view || hookBox) return { view, hookBox };
+        if (view || hookBox) return { cc, view, hookBox };
       }
       return null;
     };
@@ -458,6 +460,18 @@
       if (entry.scrollRaf) {
         cancelAnimationFrame(entry.scrollRaf);
         entry.scrollRaf = 0;
+      }
+      if (entry.cc && entry.origRequestSubmitWhenReady) {
+        try {
+          if (entry.hadOwnReqSubmit) entry.cc.requestSubmitWhenReady = entry.origRequestSubmitWhenReady;
+          else delete entry.cc.requestSubmitWhenReady;
+        } catch {}
+      }
+      if (entry.emitter && entry.origEmitterEmit) {
+        try {
+          if (entry.hadOwnEmitterEmit) entry.emitter.emit = entry.origEmitterEmit;
+          else delete entry.emitter.emit;
+        } catch {}
       }
       if (entry.txTarget) {
         try {
@@ -485,6 +499,12 @@
       }
       if (entry.ed && entry.onFocusIn) {
         entry.ed.removeEventListener("focusin", entry.onFocusIn);
+      }
+      if (entry.ed && entry.onCompositionEnd) {
+        entry.ed.removeEventListener("compositionend", entry.onCompositionEnd);
+      }
+      if (entry.ed && entry.onBeforeInput) {
+        entry.ed.removeEventListener("beforeinput", entry.onBeforeInput);
       }
       activeComposerPatches.delete(entry);
     };
@@ -562,9 +582,10 @@
       if (!ed || !ed.isConnected || patchedComposerEditors.has(ed)) return;
       const handles = findComposerFiberHandles(ed);
       if (!handles) return;
-      const { view, hookBox } = handles;
+      const { cc, view, hookBox } = handles;
       const entry = {
         ed,
+        cc: cc || null,
         view,
         hookBox,
         origScrollToSel: null,
@@ -572,6 +593,11 @@
         txTarget: null,
         origTxDispatch: null,
         hadOwnTxDispatch: false,
+        origRequestSubmitWhenReady: null,
+        hadOwnReqSubmit: false,
+        emitter: null,
+        origEmitterEmit: null,
+        hadOwnEmitterEmit: false,
         scrollRaf: 0,
         timer: 0,
         pending: null,
@@ -584,7 +610,9 @@
         flushTx: () => {},
         flush: () => {},
         onFocusIn: null,
-        onFocusOut: null
+        onFocusOut: null,
+        onCompositionEnd: null,
+        onBeforeInput: null
       };
 
       const hasComposerOverflow = (dom) => {
@@ -641,17 +669,25 @@
             entry.txTimer = 0;
             const pendingEv = entry.pendingTxEv;
             entry.pendingTxEv = null;
-            if (pendingEv && !view.isDestroyed) {
-              try {
-                entry.origTxDispatch.call(txTarget, pendingEv);
-              } catch {}
-            }
+            if (!pendingEv || view.isDestroyed) return;
+            if (entry.cc && entry.cc.pendingSubmit) return;
+            if (pendingEv.transaction && view.state && pendingEv.transaction.doc && pendingEv.transaction.doc !== view.state.doc) return;
+            try {
+              entry.origTxDispatch.call(txTarget, pendingEv);
+            } catch {}
           };
           entry.flushTx = flushTx;
           txTarget.dispatchEvent = function (ev) {
-            if (isPlainTxContinuation(ev, view, ed, sugPlugin, dictPlugin)) {
+            const hasPendingSubmit = Boolean(entry.cc && entry.cc.pendingSubmit);
+            if (!hasPendingSubmit && isPlainTxContinuation(ev, view, ed, sugPlugin, dictPlugin)) {
               if (entry.txTimer) window.clearTimeout(entry.txTimer);
-              entry.pendingTxEv = ev;
+              const keepDocChanged = Boolean(
+                entry.pendingTxEv &&
+                  entry.pendingTxEv.transaction &&
+                  entry.pendingTxEv.transaction.docChanged &&
+                  !(ev && ev.transaction && ev.transaction.docChanged)
+              );
+              if (!keepDocChanged) entry.pendingTxEv = ev;
               entry.txTimer = window.setTimeout(flushTx, 180);
               if (window.__cdxPerfStats) window.__cdxPerfStats.txEventsCoalesced++;
               return true;
@@ -679,16 +715,16 @@
           entry.timer = 0;
           const args = entry.pending;
           entry.pending = null;
-          if (args && typeof entry.latestImpl === "function") {
-            try {
-              entry.latestImpl(args[0], args[1]);
-            } catch {}
-          }
+          if (!args || typeof entry.latestImpl !== "function") return;
+          if (view && !view.isDestroyed && view.state && view.state.doc && args[0] && view.state.doc !== args[0]) return;
+          try {
+            entry.latestImpl(args[0], args[1]);
+          } catch {}
         };
         entry.flushDoc = flushDoc;
         const wrapped = (doc, plain) => {
           const isEmpty = !doc || (doc.content && doc.content.size <= 2 && !(doc.textContent || "").trim());
-          if (isEmpty !== prevEmpty) {
+          if (isEmpty || isEmpty !== prevEmpty) {
             prevEmpty = isEmpty;
             if (entry.timer) {
               window.clearTimeout(entry.timer);
@@ -721,9 +757,34 @@
         entry.flushDoc();
         entry.flushTx();
       };
+      if (cc && typeof cc.requestSubmitWhenReady === "function") {
+        entry.hadOwnReqSubmit = Object.prototype.hasOwnProperty.call(cc, "requestSubmitWhenReady");
+        entry.origRequestSubmitWhenReady = cc.requestSubmitWhenReady;
+        cc.requestSubmitWhenReady = function () {
+          entry.flush();
+          return entry.origRequestSubmitWhenReady.apply(this, arguments);
+        };
+      }
+      if (cc && cc.eventEmitter && typeof cc.eventEmitter.emit === "function") {
+        entry.emitter = cc.eventEmitter;
+        entry.hadOwnEmitterEmit = Object.prototype.hasOwnProperty.call(cc.eventEmitter, "emit");
+        entry.origEmitterEmit = cc.eventEmitter.emit;
+        cc.eventEmitter.emit = function (evName) {
+          if (evName === "submit") entry.flush();
+          return entry.origEmitterEmit.apply(this, arguments);
+        };
+      }
       if (entry.hookBox || entry.txTarget) {
         entry.onFocusOut = () => entry.flush();
+        entry.onCompositionEnd = () => entry.flush();
+        entry.onBeforeInput = (ev) => {
+          if (ev && (ev.inputType === "insertParagraph" || ev.inputType === "insertLineBreak")) {
+            entry.flush();
+          }
+        };
         ed.addEventListener("focusout", entry.onFocusOut, { passive: true });
+        ed.addEventListener("compositionend", entry.onCompositionEnd, { passive: true });
+        ed.addEventListener("beforeinput", entry.onBeforeInput, { passive: true });
       }
 
       patchedComposerEditors.set(ed, entry);
@@ -949,7 +1010,8 @@
         closeModal();
         return;
       }
-      if (ev.key === "Escape" || ev.key === "Tab" || ((ev.ctrlKey || ev.metaKey) && ev.key)) {
+      const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
+      if (isEnterKey || ev.key === "Escape" || ev.key === "Tab" || ((ev.ctrlKey || ev.metaKey) && ev.key)) {
         const t = ev.target;
         if (t && t.closest && t.closest(".ProseMirror[contenteditable='true']")) flushAllPatchedComposers();
       }
@@ -989,6 +1051,8 @@
         window.setTimeout(tagComposers, 260);
         return;
       }
+      const anyCompBtn = ev.target && ev.target.closest && ev.target.closest("[data-composer-body] button:not(:disabled)");
+      if (anyCompBtn) flushAllPatchedComposers();
       const btn = ev.target && ev.target.closest && ev.target.closest(SEND_BTN_SEL);
       if (!btn || isVoiceActionBtn(btn) || isStopActionBtn(btn)) return;
       const body = btn.closest("[data-composer-body]");
@@ -1016,9 +1080,10 @@
     const onPillTriggerDown = (ev) => {
       const t = ev.target;
       if (!t || !t.closest) return;
+      const anyCompBtn = t.closest("[data-composer-body] button:not(:disabled)");
+      if (anyCompBtn) flushAllPatchedComposers();
       const sendBtn = t.closest(SEND_BTN_SEL);
       if (sendBtn && !isVoiceActionBtn(sendBtn) && !isStopActionBtn(sendBtn)) {
-        flushAllPatchedComposers();
         const body = sendBtn.closest("[data-composer-body]");
         if (body && typeof _bus.captureSendOrigin === "function") _bus.captureSendOrigin(body);
       }

@@ -760,6 +760,7 @@
         );
         if (inPm) {
           const k = ev.key || "";
+          const c = ev.code || "";
           if (
             k !== "Escape" &&
             k !== "Tab" &&
@@ -770,6 +771,11 @@
             k !== ">" &&
             k !== ":" &&
             !k.startsWith("Arrow") &&
+            c !== "Enter" &&
+            c !== "NumpadEnter" &&
+            c !== "Escape" &&
+            c !== "Tab" &&
+            !c.startsWith("Arrow") &&
             !isOverlayOpenFast()
           ) {
             res = k.length === 1 || k === "Backspace" || k === "Delete" || k === "Process" || Boolean(ev.isComposing);

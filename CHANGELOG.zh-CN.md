@@ -2,6 +2,14 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.2] - 2026-12-14
+
+### 输入加速防提交取消加固与中文输入法边界修复（`src/js/20-composer-and-paste.js`、`src/js/05-perf-engines.js`、`scripts/daemon.mjs`）
+- **根治延迟事务触发 `cancelPendingSubmit()` 取消提交**：封装 `ComposerController.requestSubmitWhenReady` 与 `composerController.eventEmitter.emit("submit")`，在 Codex 注册 `stopWatchingDocument` 之前同步 `flush()` 尚未落盘的事务与草稿；并在 `pendingSubmit` 激活期间禁止事务合并及过期补发，彻底消除延迟提交被静默取消的竞态。
+- **保留 `docChanged: true` 防止被光标移动覆盖（`keepDocChanged`）**：修复 `180ms` 事务合并窗口内先改字再动光标时，`docChanged: false` 覆盖 `docChanged: true` 导致 Codex 文档监听漏触发的隐患。
+- **补齐中文输入法上屏与 `Process + Enter` 同步保护**：在 `compositionend`、`beforeinput`（换行/段落）、`Enter`/`NumpadEnter` 及输入框任意按钮点击前同步 `flush()`；输入框清空态（`isEmpty === true`）无条件直通，且过期 `flushDoc` 检测到 `view.state.doc` 已更新时直接丢弃防旧草稿回写；同步更新 `isPlainComposerKey` 与 `daemon.mjs` 预注门控按 `ev.code` 放行中文输入法下的 `Enter`/`NumpadEnter`/`Escape`/`Tab`/`Arrow*`。
+- **回归测试**：在 `tests/theme-invariants.test.mjs` 新增提交/IME/竞态防回退断言（总计 22 项单测全绿）。
+
 ## [6.1.1] - 2026-12-14
 
 ### 统一锁定官方 `Codex\web\Codex` 数据目录（彻底根治 MSIX 双实例分裂回退默认皮肤）

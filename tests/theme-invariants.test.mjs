@@ -256,3 +256,19 @@ test("all required open-source repository files exist", () => {
     assert.equal(fs.existsSync(path.join(root, rel)), true, `Missing required file: ${rel}`);
   }
 });
+
+test("composer typing acceleration guards submit/IME/requestSubmitWhenReady races", () => {
+  const daemonSrc = fs.readFileSync(path.join(root, "scripts", "daemon.mjs"), "utf8");
+  assert.match(js, /cc\.requestSubmitWhenReady\s*=\s*function/);
+  assert.match(js, /cc\.eventEmitter\.emit\s*=\s*function/);
+  assert.match(js, /if\s*\(\s*evName\s*===\s*"submit"\s*\)\s*entry\.flush\(\)/);
+  assert.match(js, /addEventListener\("compositionend",\s*entry\.onCompositionEnd/);
+  assert.match(js, /addEventListener\("beforeinput",\s*entry\.onBeforeInput/);
+  assert.match(js, /entry\.cc\s*&&\s*entry\.cc\.pendingSubmit/);
+  assert.match(js, /keepDocChanged/);
+  assert.match(js, /view\.state\.doc\s*!==\s*args\[0\]/);
+  assert.match(js, /if\s*\(\s*isEmpty\s*\|\|\s*isEmpty\s*!==\s*prevEmpty\s*\)/);
+  assert.match(js, /c\s*!==\s*"NumpadEnter"/);
+  assert.match(daemonSrc, /c\s*!==\s*"NumpadEnter"/);
+  assert.match(js, /\[data-composer-body\]\s+button:not\(:disabled\)/);
+});

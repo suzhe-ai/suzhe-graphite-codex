@@ -2,6 +2,14 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.2] - 2026-12-14
+
+### Composer Submit-Race Hardening & Chinese IME Guard (`src/js/20-composer-and-paste.js`, `src/js/05-perf-engines.js`, `scripts/daemon.mjs`)
+- **Prevented Deferred Submit Cancellation (`requestSubmitWhenReady`)**: Wrapped `ComposerController.requestSubmitWhenReady` and `composerController.eventEmitter.emit("submit")` to synchronously flush coalesced ProseMirror transactions and `onDocumentChange` drafts *before* Codex subscribes `stopWatchingDocument`, preventing any late `180ms` transaction event from triggering `cancelPendingSubmit()`; disabled transaction coalescing and stale replay while `pendingSubmit` is active.
+- **Preserved `docChanged: true` Across Selection Moves (`keepDocChanged`)**: Fixed `txTarget.dispatchEvent` coalescing so a follow-up selection-only transaction (`docChanged: false`) within the `180ms` window can no longer overwrite an un-flushed `docChanged: true` edit event.
+- **Chinese IME (`compositionend` / `Process + Enter`) & Stale Draft Safety**: Added synchronous draft/transaction flushes on `compositionend`, `beforeinput` (`insertParagraph`/`insertLineBreak`), `Enter`/`NumpadEnter`, and any enabled composer button `pointerdown`/`click`; forced empty-document clears (`isEmpty === true`) to bypass debounce and skipped stale `flushDoc` timers if `view.state.doc` has already moved on; updated `isPlainComposerKey` and `daemon.mjs` preboot gating to also check `ev.code` so Chinese IME `Process` events with `Enter`/`NumpadEnter`/`Escape`/`Tab`/`Arrow*` are never gated.
+- **Regression Coverage**: Added submit/IME/race safety assertions in `tests/theme-invariants.test.mjs` (`22/22` tests passing).
+
 ## [6.1.1] - 2026-12-14
 
 ### Unified Official `Codex\web\Codex` Profile Directory (Fixes MSIX Split-Instance Vanilla Fallback)

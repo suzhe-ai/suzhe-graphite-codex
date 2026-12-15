@@ -267,7 +267,23 @@ ${bundle.js}
         const t = ev.target;
         if (t && t.closest && t.closest(".ProseMirror[contenteditable='true']")) {
           const k = ev.key || "";
-          if (k !== "Escape" && k !== "Tab" && k !== "Enter" && k !== "/" && k !== "@" && k !== "$" && k !== ">" && k !== ":" && !k.startsWith("Arrow")) {
+          const c = ev.code || "";
+          if (
+            k !== "Escape" &&
+            k !== "Tab" &&
+            k !== "Enter" &&
+            k !== "/" &&
+            k !== "@" &&
+            k !== "$" &&
+            k !== ">" &&
+            k !== ":" &&
+            !k.startsWith("Arrow") &&
+            c !== "Enter" &&
+            c !== "NumpadEnter" &&
+            c !== "Escape" &&
+            c !== "Tab" &&
+            !c.startsWith("Arrow")
+          ) {
             res = k.length === 1 || k === "Backspace" || k === "Delete" || k === "Process" || Boolean(ev.isComposing);
           }
         }
