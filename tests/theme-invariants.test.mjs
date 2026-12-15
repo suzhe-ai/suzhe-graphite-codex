@@ -290,3 +290,12 @@ test("new-message divider floats outside virtualized turns without clipping bott
   assert.match(css, /\.cd-new-divider\[data-cd-new-float="gap"\]\s+\.cd-new-track/);
   assert.match(css, /\[data-thread-scroll-footer\]::before\s*\{[^}]*height:\s*22px\s*!important/);
 });
+
+test("sidebar inline icon buttons stay transparent and vertically centered inside nav lists", () => {
+  assert.doesNotMatch(css, /\.app-shell-left-panel\s+\[data-sidebar-nav-list\]\s+button\s*,/);
+  assert.match(css, /\.app-shell-left-panel\s+\[data-sidebar-nav-list\]\s+button:not\(\[data-uniform\]\):not\(\[data-size="3xs"\]\)/);
+  assert.match(css, /\[data-app-action-sidebar-project-row\]\s+button\[data-uniform\]/);
+  assert.match(css, /\[data-app-action-sidebar-project-row\]\s+button\[data-uniform\][^{]*\{[^}]*height:\s*20px\s*!important/);
+  assert.match(css, /\.HomeComposer-Qhi6gi\s+\[data-composer-body\]\[data-cd-sending="1"\]\s+\[data-composer-input\]\s+\.ProseMirror/);
+  assert.match(js, /\.HomeComposer-Qhi6gi,/);
+});

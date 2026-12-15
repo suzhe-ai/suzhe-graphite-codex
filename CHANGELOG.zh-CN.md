@@ -2,6 +2,16 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.4] - 2026-12-14
+
+### 侧栏项目行图标对齐修复与首页首次发送连贯反馈优化
+- **修复侧栏 `Projects` / `Space` 行内悬停图标撑爆错位（`src/css/10-titlebar-and-sidebar.css`、`src/css/60-light-theme.css`）**：在深浅两套样式中为 `.app-shell-left-panel [data-sidebar-nav-list] button` 补上 `:not([data-uniform]):not([data-size="3xs"])` 排除条件，避免 `Projects` 行的 `...`/`新建对话`、`Space` 行的 `+` 及会话行置顶/归档钮误吃导航行的 `height: 34px`、`padding: 7px 10px` 与不透明底色；将 `Projects` 与 `Space` 行内图标钮锁定为 `20×20px`、`padding: 0`、透明底与 `6px` 圆角悬停态（深浅双色实测垂直居中偏差 `deltaY = 0px`），并同步清空会话行 `24×24px` 按钮多余内边距。
+- **首页首次发送全流程连贯反馈（`src/js/10-shell-and-sidebar.js`、`src/js/20-composer-and-paste.js`、`src/js/30-messages-and-motion.js`、`src/js/70-observer-and-cleanup.js`、`src/css/30-composer-and-home.css`）**：
+  - 在 `.HomeComposer-Qhi6gi` 内将 `data-cd-sending="1"` 持续保持至输入框真正清空或离页（上限 `5000ms`，若发送受阻后重新键入非回车键即刻解除），避免在 Codex 云端项目校验与 Work 路由切换期间提前于 `1600ms` 或 `Stop` 初挂时过早熄灭。
+  - 提交中即刻对首页输入框文本施加 `opacity: 0.48` 与 `caret-color: transparent` 锁定反馈，点击瞬间即与可编辑态清晰区分。
+  - 在 `syncShell()` 与 `_bus.notifySend()` 补入 `.HomeComposer-Qhi6gi` 同步首页判定，跳过隐藏会话时间轴查询；将 `sendActiveUntil`（`2600 → 4000ms`）与 `recentSend`（`3500 → 5000ms`）放宽，确保慢代理下的首条气泡依然走微任务直出。
+- **回归测试**：在 `tests/theme-invariants.test.mjs` 新增侧栏行内图标排除与 `20×20px` 尺寸、`.HomeComposer-Qhi6gi` 首页检测及提交态淡化断言（总计 `24/24` 项单测全绿）。
+
 ## [6.1.3] - 2026-12-14
 
 ### 弹窗与切页零回流提速、全表面深浅 UI 精修与新消息分隔线防底部截断修复

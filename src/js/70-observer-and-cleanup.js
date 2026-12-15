@@ -40,7 +40,7 @@
       if (next > navQuietUntil) navQuietUntil = next;
     };
     _bus.markSendActive = () => {
-      sendActiveUntil = performance.now() + 2600;
+      sendActiveUntil = performance.now() + 4000;
       scrollQuietUntil = 0;
       typingQuietUntil = 0;
       if (scrollDeferTimer) {

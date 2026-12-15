@@ -802,6 +802,11 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   animation: cd-sending-pulse 1050ms ease-in-out infinite !important;
 }
 
+.HomeComposer-Qhi6gi [data-composer-body][data-cd-sending="1"] [data-composer-input] .ProseMirror {
+  opacity: 0.48 !important;
+  caret-color: transparent !important;
+}
+
 [data-composer-body] button.size-token-button-composer[aria-label="Stop"],
 [data-composer-body] button.size-token-button-composer[aria-label="停止"],
 [data-composer-body] button.size-token-button-composer[aria-label*="stop" i],

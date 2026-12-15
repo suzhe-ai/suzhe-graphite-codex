@@ -992,23 +992,34 @@
       if (!body || !body.isConnected) return;
       clearSendingMark();
       body.setAttribute("data-cd-sending", "1");
+      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
       sendTimer = window.setTimeout(() => {
         sendTimer = 0;
         if (body.isConnected) body.removeAttribute("data-cd-sending");
-      }, 1600);
+      }, inHome ? 5000 : 1600);
     };
     const syncSendingState = (body) => {
       if (!body || body.getAttribute("data-cd-sending") !== "1") return;
+      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
+      const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
+      const hasText = Boolean(ed && (ed.textContent || "").trim());
+      if (inHome) {
+        if (!hasText && !body.querySelector("[data-visible-attachments]")) clearSendingMark();
+        return;
+      }
       const hasStop = Boolean(
         body.querySelector('button[aria-label="Stop"], button[aria-label="停止"], button[aria-label*="stop" i], button.bg-neutral-solid')
       );
-      if (hasStop) clearSendingMark();
+      if (hasStop || (!hasText && !body.querySelector("[data-visible-attachments]"))) clearSendingMark();
     };
     const onKeyDownCapture = (ev) => {
       if (ev.key === "Escape" && activeModal) {
         ev.preventDefault();
         closeModal();
         return;
+      }
+      if (ev.key && ev.key !== "Enter" && ev.target && ev.target.closest && ev.target.closest('[data-composer-body][data-cd-sending="1"]')) {
+        clearSendingMark();
       }
       const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
       if (isEnterKey || ev.key === "Escape" || ev.key === "Tab" || ((ev.ctrlKey || ev.metaKey) && ev.key)) {

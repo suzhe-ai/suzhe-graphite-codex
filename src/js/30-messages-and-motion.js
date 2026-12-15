@@ -235,7 +235,9 @@
       navDetached = false;
       navDetachedUntil = 0;
       if (typeof _bus.markSendActive === "function") _bus.markSendActive();
-      const isHome = _rootEl.getAttribute("data-cd-home-page") === "1";
+      const isHome =
+        _rootEl.getAttribute("data-cd-home-page") === "1" ||
+        Boolean(scope && scope.closest && scope.closest(".HomeComposer-Qhi6gi"));
       if (!isHome) {
         const vp = getActiveTimelineViewport(scope);
         if (vp) {
@@ -892,7 +894,7 @@
 
       const bubbles = page.querySelectorAll('[data-user-message-bubble="true"]');
       const now = performance.now();
-      const recentSend = now - lastSendAt < 3500;
+      const recentSend = now - lastSendAt < 5000;
       const scopeW = page.offsetWidth ? Math.round(page.offsetWidth / 16) : -1;
       for (let i = 0; i < bubbles.length; i++) {
         const b = bubbles[i];

@@ -183,8 +183,9 @@
       const activePage = _bus.getActivePage();
       const isHome = !isSettings && Boolean(
         activePage &&
-          (activePage.getAttribute && activePage.getAttribute("data-rail-home-surface") === "home" ||
-            activePage.querySelector && activePage.querySelector('[style*="--vt-splash-screen-headline"], [data-home-feed-viewport], .dream-home'))
+          ((activePage.getAttribute && activePage.getAttribute("data-rail-home-surface") === "home") ||
+            (activePage.querySelector &&
+              activePage.querySelector('.HomeComposer-Qhi6gi, [style*="--vt-splash-screen-headline"], [data-home-feed-viewport], .dream-home')))
       );
       if (isHome) {
         if (_rootEl.getAttribute("data-cd-home-page") !== "1") _rootEl.setAttribute("data-cd-home-page", "1");

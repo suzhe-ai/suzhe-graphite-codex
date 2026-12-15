@@ -2,6 +2,16 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.4] - 2026-12-14
+
+### Sidebar Inline Icon Alignment Fix & Seamless Home First-Send Handshake Feedback
+- **Fixed Sidebar `Projects` & `Space` Hover Icon Distortion (`src/css/10-titlebar-and-sidebar.css`, `src/css/60-light-theme.css`)**: Scoped `.app-shell-left-panel [data-sidebar-nav-list] button` with `:not([data-uniform]):not([data-size="3xs"])` across Dark & Warm Paper Light so inline `Button-LMbtD0` hover icons (`...` / `New chat in project` in `Projects`, `Create in Space` `+` in `Space`, and `Pin`/`Archive` in thread rows) no longer inherit `height: 34px`, `padding: 7px 10px`, or opaque row fills. Locked `Projects` and `Space` inline buttons to crisp `20×20px` transparent slots (`padding: 0`, `deltaY = 0px` centered in Dark & Light) and cleaned `padding: 0` on thread-row `24×24px` buttons.
+- **Seamless Home First-Send Handshake Continuity (`src/js/10-shell-and-sidebar.js`, `src/js/20-composer-and-paste.js`, `src/js/30-messages-and-motion.js`, `src/js/70-observer-and-cleanup.js`, `src/css/30-composer-and-home.css`)**:
+  - Kept `[data-cd-sending="1"]` alive inside `.HomeComposer-Qhi6gi` until the editor actually clears/detaches (up to `5000ms` guard, immediately cleared if the user types again on a failed submit) instead of expiring early at `1600ms` or dropping as soon as `Stop` mounts while Codex finishes cloud project backing and Work route hydration.
+  - Added immediate submitting visual lock on `.HomeComposer-Qhi6gi [data-composer-body][data-cd-sending="1"] .ProseMirror` (`opacity: 0.48`, `caret-color: transparent`) so pending Home text clearly shows in-flight submission from `0ms`.
+  - Fixed `isHome` detection in `syncShell()` and `_bus.notifySend()` to include `.HomeComposer-Qhi6gi`, and extended `sendActiveUntil` (`2600 → 4000ms`) / `recentSend` (`3500 → 5000ms`) so slow-proxy Home Work handshakes always receive the `0ms` microtask user-bubble launch.
+- **Regression Coverage**: Added automated assertions for sidebar inline icon scoping, `20×20px` project button geometry, `.HomeComposer-Qhi6gi` `isHome` detection, and submitting dim styles in `tests/theme-invariants.test.mjs` (`24/24` tests passing).
+
 ## [6.1.3] - 2026-12-14
 
 ### Zero-Reflow Modal & Page-Switch Perf, Full-Surface Dialog/Search UI Parity & Zero-Clip New-Message Divider

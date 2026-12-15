@@ -2086,7 +2086,7 @@ html[data-cd-settings-page="1"] [data-app-shell-titlebar="true"] {
   border-radius: 7px !important;
 }
 
-.app-shell-left-panel [data-sidebar-nav-list] button,
+.app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"]),
 .app-shell-left-panel [data-sidebar-nav-list] a {
   --cd-row-fill: #1F1F1F;
   --row-bg: var(--cd-row-fill);
@@ -2228,6 +2228,9 @@ aside.app-shell-left-panel a {
 [data-sidebar-archive-chatgpt-id] button[aria-label*="Archive" i] {
   position: relative !important;
   z-index: 2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   background-color: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -2235,8 +2238,34 @@ aside.app-shell-left-panel a {
   height: 24px !important;
   min-width: 24px !important;
   min-height: 24px !important;
+  padding: 0 !important;
+  margin: 0 !important;
   border-radius: 6px !important;
   color: var(--cd-ink-3) !important;
+}
+
+[data-app-action-sidebar-project-row] button[data-uniform],
+[data-app-action-sidebar-project-row] button[data-size="3xs"],
+.app-shell-left-panel [data-sidebar-nav-list] .hoverActions-JZ2s9O button[data-uniform],
+.app-shell-left-panel [data-sidebar-nav-list] .hoverActions-JZ2s9O button[data-size="3xs"] {
+  position: relative !important;
+  z-index: 2 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 6px !important;
+  color: var(--cd-ink-3) !important;
+  flex-shrink: 0 !important;
 }
 
 [data-app-action-sidebar-thread-row] button:not([data-thread-title-trigger]):hover,
@@ -2247,7 +2276,11 @@ aside.app-shell-left-panel a {
 [data-app-action-sidebar-thread-row] button[aria-label*="Archive" i]:hover,
 [data-sidebar-archive-chatgpt-id] button[data-size="3xs"]:hover,
 [data-sidebar-archive-chatgpt-id] button[aria-label*="Pin" i]:hover,
-[data-sidebar-archive-chatgpt-id] button[aria-label*="Archive" i]:hover {
+[data-sidebar-archive-chatgpt-id] button[aria-label*="Archive" i]:hover,
+[data-app-action-sidebar-project-row] button[data-uniform]:hover,
+[data-app-action-sidebar-project-row] button[data-size="3xs"]:hover,
+.app-shell-left-panel [data-sidebar-nav-list] .hoverActions-JZ2s9O button[data-uniform]:hover,
+.app-shell-left-panel [data-sidebar-nav-list] button[data-uniform][data-size="3xs"]:not([data-thread-title-trigger]):hover {
   background-color: rgba(255, 255, 255, 0.10) !important;
   color: #F5F5F5 !important;
 }
@@ -2260,7 +2293,7 @@ aside.app-shell-left-panel a {
   isolation: isolate;
 }
 
-.app-shell-left-panel [data-sidebar-nav-list] button:hover,
+.app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"]):hover,
 .app-shell-left-panel [data-sidebar-nav-list] a:hover,
 [data-app-action-sidebar-thread-row]:hover,
 [data-sidebar-archive-chatgpt-id]:hover,
@@ -2271,9 +2304,9 @@ aside.app-shell-left-panel a {
   color: #F5F5F5 !important;
 }
 
-.app-shell-left-panel [data-sidebar-nav-list] button[aria-current="page"],
+.app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"])[aria-current="page"],
 .app-shell-left-panel [data-sidebar-nav-list] a[aria-current="page"],
-.app-shell-left-panel [data-sidebar-nav-list] button[aria-selected="true"],
+.app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"])[aria-selected="true"],
 .app-shell-left-panel [data-sidebar-nav-list] a[aria-selected="true"],
 [data-app-action-sidebar-thread-row][data-app-action-sidebar-thread-active="true"]:not([data-cd-opt-desel="1"]),
 [data-app-action-sidebar-thread-row][data-app-action-sidebar-thread-selected="true"]:not([data-cd-opt-desel="1"]),
@@ -2322,7 +2355,7 @@ aside.app-shell-left-panel a {
 [data-sidebar-archive-chatgpt-id] [data-thread-title],
 [data-sidebar-archive-chatgpt-id] [data-marquee-text],
 [data-sidebar-archive-chatgpt-id] [data-marquee-content],
-.app-shell-left-panel [data-sidebar-nav-list] button span,
+.app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"]) span,
 .app-shell-left-panel [data-sidebar-nav-list] a span {
   font-family: var(--cd-sans) !important;
   font-size: 14px !important;
@@ -4699,6 +4732,11 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   animation: cd-sending-pulse 1050ms ease-in-out infinite !important;
 }
 
+.HomeComposer-Qhi6gi [data-composer-body][data-cd-sending="1"] [data-composer-input] .ProseMirror {
+  opacity: 0.48 !important;
+  caret-color: transparent !important;
+}
+
 [data-composer-body] button.size-token-button-composer[aria-label="Stop"],
 [data-composer-body] button.size-token-button-composer[aria-label="停止"],
 [data-composer-body] button.size-token-button-composer[aria-label*="stop" i],
@@ -6256,7 +6294,7 @@ html[data-theme="light"] .text-codex-description {
   color: #7C7870 !important;
 }
 
-html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button,
+html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"]),
 html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] a,
 html[data-theme="light"] [data-app-action-sidebar-thread-row],
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id],
@@ -6267,7 +6305,7 @@ html[data-theme="light"] [data-app-action-sidebar-project-row] {
   color: #3D3B37 !important;
 }
 
-html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button:hover,
+html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"]):hover,
 html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] a:hover,
 html[data-theme="light"] [data-app-action-sidebar-thread-row]:hover,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id]:hover,
@@ -6278,9 +6316,9 @@ html[data-theme="light"] [data-app-action-sidebar-project-row]:hover {
   color: #181715 !important;
 }
 
-html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button[aria-current="page"],
+html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"])[aria-current="page"],
 html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] a[aria-current="page"],
-html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button[aria-selected="true"],
+html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button:not([data-uniform]):not([data-size="3xs"])[aria-selected="true"],
 html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] a[aria-selected="true"],
 html[data-theme="light"] [data-app-action-sidebar-thread-row][data-app-action-sidebar-thread-active="true"]:not([data-cd-opt-desel="1"]),
 html[data-theme="light"] [data-app-action-sidebar-thread-row][data-app-action-sidebar-thread-selected="true"]:not([data-cd-opt-desel="1"]),
@@ -7343,7 +7381,11 @@ html[data-theme="light"] [data-app-action-sidebar-thread-row] button[aria-label*
 html[data-theme="light"] [data-app-action-sidebar-thread-row] button[aria-label*="Archive" i]:hover,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] button[data-size="3xs"]:hover,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] button[aria-label*="Pin" i]:hover,
-html[data-theme="light"] [data-sidebar-archive-chatgpt-id] button[aria-label*="Archive" i]:hover {
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] button[aria-label*="Archive" i]:hover,
+html[data-theme="light"] [data-app-action-sidebar-project-row] button[data-uniform]:hover,
+html[data-theme="light"] [data-app-action-sidebar-project-row] button[data-size="3xs"]:hover,
+html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] .hoverActions-JZ2s9O button[data-uniform]:hover,
+html[data-theme="light"] .app-shell-left-panel [data-sidebar-nav-list] button[data-uniform][data-size="3xs"]:not([data-thread-title-trigger]):hover {
   background-color: rgba(26, 25, 24, 0.08) !important;
   color: #141413 !important;
 }

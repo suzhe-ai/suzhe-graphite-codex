@@ -1703,8 +1703,9 @@
       const activePage = _bus.getActivePage();
       const isHome = !isSettings && Boolean(
         activePage &&
-          (activePage.getAttribute && activePage.getAttribute("data-rail-home-surface") === "home" ||
-            activePage.querySelector && activePage.querySelector('[style*="--vt-splash-screen-headline"], [data-home-feed-viewport], .dream-home'))
+          ((activePage.getAttribute && activePage.getAttribute("data-rail-home-surface") === "home") ||
+            (activePage.querySelector &&
+              activePage.querySelector('.HomeComposer-Qhi6gi, [style*="--vt-splash-screen-headline"], [data-home-feed-viewport], .dream-home')))
       );
       if (isHome) {
         if (_rootEl.getAttribute("data-cd-home-page") !== "1") _rootEl.setAttribute("data-cd-home-page", "1");
@@ -2943,23 +2944,34 @@
       if (!body || !body.isConnected) return;
       clearSendingMark();
       body.setAttribute("data-cd-sending", "1");
+      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
       sendTimer = window.setTimeout(() => {
         sendTimer = 0;
         if (body.isConnected) body.removeAttribute("data-cd-sending");
-      }, 1600);
+      }, inHome ? 5000 : 1600);
     };
     const syncSendingState = (body) => {
       if (!body || body.getAttribute("data-cd-sending") !== "1") return;
+      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
+      const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
+      const hasText = Boolean(ed && (ed.textContent || "").trim());
+      if (inHome) {
+        if (!hasText && !body.querySelector("[data-visible-attachments]")) clearSendingMark();
+        return;
+      }
       const hasStop = Boolean(
         body.querySelector('button[aria-label="Stop"], button[aria-label="停止"], button[aria-label*="stop" i], button.bg-neutral-solid')
       );
-      if (hasStop) clearSendingMark();
+      if (hasStop || (!hasText && !body.querySelector("[data-visible-attachments]"))) clearSendingMark();
     };
     const onKeyDownCapture = (ev) => {
       if (ev.key === "Escape" && activeModal) {
         ev.preventDefault();
         closeModal();
         return;
+      }
+      if (ev.key && ev.key !== "Enter" && ev.target && ev.target.closest && ev.target.closest('[data-composer-body][data-cd-sending="1"]')) {
+        clearSendingMark();
       }
       const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
       if (isEnterKey || ev.key === "Escape" || ev.key === "Tab" || ((ev.ctrlKey || ev.metaKey) && ev.key)) {
@@ -3332,7 +3344,9 @@
       navDetached = false;
       navDetachedUntil = 0;
       if (typeof _bus.markSendActive === "function") _bus.markSendActive();
-      const isHome = _rootEl.getAttribute("data-cd-home-page") === "1";
+      const isHome =
+        _rootEl.getAttribute("data-cd-home-page") === "1" ||
+        Boolean(scope && scope.closest && scope.closest(".HomeComposer-Qhi6gi"));
       if (!isHome) {
         const vp = getActiveTimelineViewport(scope);
         if (vp) {
@@ -3989,7 +4003,7 @@
 
       const bubbles = page.querySelectorAll('[data-user-message-bubble="true"]');
       const now = performance.now();
-      const recentSend = now - lastSendAt < 3500;
+      const recentSend = now - lastSendAt < 5000;
       const scopeW = page.offsetWidth ? Math.round(page.offsetWidth / 16) : -1;
       for (let i = 0; i < bubbles.length; i++) {
         const b = bubbles[i];
@@ -5246,7 +5260,7 @@
       if (next > navQuietUntil) navQuietUntil = next;
     };
     _bus.markSendActive = () => {
-      sendActiveUntil = performance.now() + 2600;
+      sendActiveUntil = performance.now() + 4000;
       scrollQuietUntil = 0;
       typingQuietUntil = 0;
       if (scrollDeferTimer) {
