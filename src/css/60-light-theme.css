@@ -134,7 +134,7 @@ html[data-theme="light"] .footer-A8ZvKV > [data-thread-scroll-footer] {
 
 html[data-theme="light"] [data-app-action-timeline-scroll] [data-thread-scroll-footer]::before,
 html[data-theme="light"] .footer-A8ZvKV > [data-thread-scroll-footer]::before {
-  background: linear-gradient(to bottom, rgba(250, 249, 246, 0) 0%, #FAF9F6 100%) !important;
+  background: linear-gradient(to bottom, rgba(250, 249, 246, 0) 0%, rgba(250, 249, 246, 0.72) 65%, #FAF9F6 100%) !important;
 }
 
 html[data-theme="light"] [data-thread-composer-backdrop="true"] {
@@ -1166,6 +1166,31 @@ html[data-theme="light"] .unified-search-dialog[role="dialog"] [data-cmdk-root] 
   border-color: transparent !important;
 }
 
+html[data-theme="light"] .unified-search-dialog [cmdk-item][data-selected="true"],
+html[data-theme="light"] .unified-search-dialog [cmdk-item][aria-selected="true"],
+html[data-theme="light"] .command-menu-dialog [cmdk-item][data-selected="true"],
+html[data-theme="light"] .command-menu-dialog [cmdk-item][aria-selected="true"] {
+  background-color: #EFECE5 !important;
+  border-radius: 8px !important;
+  color: #141413 !important;
+}
+
+html[data-theme="light"] .unified-search-dialog [role="tab"][aria-selected="true"],
+html[data-theme="light"] .command-menu-dialog [role="tab"][aria-selected="true"],
+html[data-theme="light"] .unified-search-dialog footer button[aria-selected="true"],
+html[data-theme="light"] .unified-search-dialog button[aria-selected="true"] {
+  background-color: #EAE6DE !important;
+  border-radius: 8px !important;
+  color: #141413 !important;
+  font-weight: 500 !important;
+}
+
+html[data-theme="light"] .unified-search-dialog [role="tab"]:not([aria-selected="true"]):hover,
+html[data-theme="light"] .unified-search-dialog button:not([aria-selected="true"]):hover {
+  background-color: rgba(26, 25, 24, 0.05) !important;
+  color: #1A1918 !important;
+}
+
 html[data-theme="light"] .settings-dialog-nav-list button[aria-selected="true"],
 html[data-theme="light"] .settings-dialog-nav-list button[data-active="true"],
 html[data-theme="light"] .settings-dialog-nav-list button[aria-current="page"] {
@@ -1210,21 +1235,139 @@ html[data-theme="light"] .codex-dialog .SegmentedControlOption-y4aI7a:hover {
   color: #141413 !important;
 }
 
-html[data-theme="light"] [role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]),
+html[data-theme="light"] [role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent),
 html[data-theme="light"] [role="dialog"] textarea,
-html[data-theme="light"] .codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]),
+html[data-theme="light"] .codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent),
 html[data-theme="light"] .codex-dialog textarea {
   background-color: #FAF9F6 !important;
   border-color: rgba(26, 25, 24, 0.14) !important;
   color: #1A1918 !important;
 }
 
-html[data-theme="light"] [role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):focus,
+html[data-theme="light"] [role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent):focus,
 html[data-theme="light"] [role="dialog"] textarea:focus,
-html[data-theme="light"] .codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):focus,
+html[data-theme="light"] .codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent):focus,
 html[data-theme="light"] .codex-dialog textarea:focus {
   background-color: #FFFFFF !important;
   border-color: rgba(26, 25, 24, 0.34) !important;
+}
+
+html[data-theme="light"] [role="dialog"] input.bg-transparent,
+html[data-theme="light"] .codex-dialog input.bg-transparent {
+  background-color: transparent !important;
+  border: 0 !important;
+  color: #1A1918 !important;
+}
+
+html[data-theme="light"] [role="dialog"] input::placeholder,
+html[data-theme="light"] [role="dialog"] textarea::placeholder,
+html[data-theme="light"] .codex-dialog input::placeholder,
+html[data-theme="light"] .codex-dialog textarea::placeholder {
+  color: #948F86 !important;
+}
+
+html[data-theme="light"] .codex-dialog form > header h2,
+html[data-theme="light"] [role="dialog"] > div > form > header h2 {
+  color: #141413 !important;
+}
+
+html[data-theme="light"] .codex-dialog form label,
+html[data-theme="light"] .codex-dialog form .section-zmz5Xf span.font-medium {
+  color: #33312E !important;
+}
+
+html[data-theme="light"] .codex-dialog .bg-primary-soft.border-default.rounded-xl,
+html[data-theme="light"] [role="dialog"] .bg-primary-soft.border-default.rounded-xl {
+  background-color: #FAF9F6 !important;
+  border-color: rgba(26, 25, 24, 0.14) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .codex-dialog .bg-primary-soft.border-default.rounded-xl:focus-within,
+html[data-theme="light"] [role="dialog"] .bg-primary-soft.border-default.rounded-xl:focus-within {
+  background-color: #FFFFFF !important;
+  border-color: rgba(26, 25, 24, 0.34) !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="light"] .codex-dialog .bg-primary-soft.border-default.rounded-xl > button.border-e-border,
+html[data-theme="light"] [role="dialog"] .bg-primary-soft.border-default.rounded-xl > button.border-e-border {
+  border-right-color: rgba(26, 25, 24, 0.09) !important;
+  color: #5E5A53 !important;
+}
+
+html[data-theme="light"] .codex-dialog .bg-primary-soft.border-default.rounded-xl > button.border-e-border:hover,
+html[data-theme="light"] [role="dialog"] .bg-primary-soft.border-default.rounded-xl > button.border-e-border:hover {
+  background-color: rgba(26, 25, 24, 0.05) !important;
+  color: #141413 !important;
+}
+
+html[data-theme="light"] .codex-dialog .text-codex-icon,
+html[data-theme="light"] [role="dialog"] .text-codex-icon {
+  color: #5E5A53 !important;
+}
+
+html[data-theme="light"] .codex-dialog .bg-primary-soft.border-default.rounded-lg,
+html[data-theme="light"] [role="dialog"] .bg-primary-soft.border-default.rounded-lg {
+  background-color: #F6F4EF !important;
+  border-color: rgba(26, 25, 24, 0.10) !important;
+}
+
+html[data-theme="light"] .codex-dialog .section-zmz5Xf button[aria-label="Project device"] {
+  color: #635F57 !important;
+}
+
+html[data-theme="light"] .codex-dialog .section-zmz5Xf button[aria-label="Project device"]:hover {
+  color: #1A1918 !important;
+}
+
+html[data-theme="light"] .codex-dialog .section-zmz5Xf button[aria-label="Project device"] svg {
+  color: #78736A !important;
+}
+
+html[data-theme="light"] .codex-dialog .section-zmz5Xf button.rounded-full,
+html[data-theme="light"] [role="dialog"] button.rounded-full.bg-text\/5 {
+  background-color: #FFFFFF !important;
+  border-color: rgba(26, 25, 24, 0.14) !important;
+  color: #1A1918 !important;
+  box-shadow: 0 1px 2px rgba(26, 25, 24, 0.04) !important;
+}
+
+html[data-theme="light"] .codex-dialog .section-zmz5Xf button.rounded-full:hover,
+html[data-theme="light"] [role="dialog"] button.rounded-full.bg-text\/5:hover {
+  background-color: #EFECE5 !important;
+  border-color: rgba(26, 25, 24, 0.22) !important;
+  color: #141413 !important;
+}
+
+html[data-theme="light"] .codex-dialog aside.bg-background-secondary-soft-alpha,
+html[data-theme="light"] [role="dialog"] aside.bg-background-secondary-soft-alpha {
+  background-color: #F6F4EF !important;
+  border-color: rgba(26, 25, 24, 0.08) !important;
+}
+
+html[data-theme="light"] .codex-dialog aside.bg-background-secondary-soft-alpha svg,
+html[data-theme="light"] [role="dialog"] aside.bg-background-secondary-soft-alpha svg {
+  color: #78736A !important;
+}
+
+html[data-theme="light"] .codex-dialog aside.bg-background-secondary-soft-alpha p,
+html[data-theme="light"] [role="dialog"] aside.bg-background-secondary-soft-alpha p {
+  color: #635F57 !important;
+}
+
+html[data-theme="light"] .codex-dialog form > footer {
+  border-top-color: rgba(26, 25, 24, 0.08) !important;
+}
+
+html[data-theme="light"] .codex-dialog form > footer button.rounded-button-action {
+  color: #57534C !important;
+}
+
+html[data-theme="light"] .codex-dialog form > footer button.rounded-button-action:hover,
+html[data-theme="light"] .codex-dialog form > footer button.rounded-button-action[data-state="open"] {
+  background-color: rgba(26, 25, 24, 0.05) !important;
+  color: #141413 !important;
 }
 
 html[data-theme="light"] [role="dialog"] th,
@@ -1265,19 +1408,23 @@ html[data-theme="light"] [role="dialog"] button.bg-primary-solid:disabled,
 html[data-theme="light"] [role="dialog"] button.bg-primary-solid[aria-disabled="true"],
 html[data-theme="light"] .codex-dialog button.bg-primary-solid:disabled,
 html[data-theme="light"] .codex-dialog button.bg-primary-solid[aria-disabled="true"] {
-  background-color: #EAE6DE !important;
+  background-color: #ECE8E0 !important;
   border-color: rgba(26, 25, 24, 0.08) !important;
   color: #9A948A !important;
   opacity: 1 !important;
 }
 
 html[data-theme="light"] [role="dialog"] button[aria-label*="Close" i],
-html[data-theme="light"] .codex-dialog button[aria-label*="Close" i] {
+html[data-theme="light"] .codex-dialog button[aria-label*="Close" i],
+html[data-theme="light"] .codex-dialog > button.absolute.top-4.right-4,
+html[data-theme="light"] [role="dialog"] > button.absolute.top-4.right-4 {
   color: #6B6760 !important;
 }
 
 html[data-theme="light"] [role="dialog"] button[aria-label*="Close" i]:hover,
-html[data-theme="light"] .codex-dialog button[aria-label*="Close" i]:hover {
+html[data-theme="light"] .codex-dialog button[aria-label*="Close" i]:hover,
+html[data-theme="light"] .codex-dialog > button.absolute.top-4.right-4:hover,
+html[data-theme="light"] [role="dialog"] > button.absolute.top-4.right-4:hover {
   background-color: rgba(26, 25, 24, 0.06) !important;
   color: #141413 !important;
 }

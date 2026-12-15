@@ -22,12 +22,22 @@
     let scrollQuietUntil = 0;
     let typingQuietUntil = 0;
     let sendActiveUntil = 0;
+    let navQuietUntil = 0;
+    let styleFlushTimer = 0;
     let sendMicroQueued = false;
     _bus.isTypingQuiet = () => performance.now() < typingQuietUntil;
     _bus.isScrollQuiet = () => performance.now() < scrollQuietUntil;
     _bus.isInteractionQuiet = () => {
       const until = scrollQuietUntil > typingQuietUntil ? scrollQuietUntil : typingQuietUntil;
       return performance.now() < until;
+    };
+    _bus.isStyleQuiet = () => {
+      const now = performance.now();
+      return now < navQuietUntil || now < sendActiveUntil || now < scrollQuietUntil || now < typingQuietUntil;
+    };
+    _bus.markNavQuiet = (ms) => {
+      const next = performance.now() + (ms || 420);
+      if (next > navQuietUntil) navQuietUntil = next;
     };
     _bus.markSendActive = () => {
       sendActiveUntil = performance.now() + 2600;
@@ -37,6 +47,24 @@
         window.clearTimeout(scrollDeferTimer);
         scrollDeferTimer = 0;
       }
+    };
+
+    const scheduleStyleFlush = (delayMs) => {
+      if (styleFlushTimer) return;
+      styleFlushTimer = window.setTimeout(() => {
+        styleFlushTimer = 0;
+        if (_bus.gen !== window.__cdxPatchGen) return;
+        if (_bus.isStyleQuiet()) {
+          scheduleStyleFlush(260);
+          return;
+        }
+        dStyle = false;
+        for (let i = 0; i < _bus.styleHandlers.length; i++) {
+          try {
+            _bus.styleHandlers[i]();
+          } catch {}
+        }
+      }, delayMs || 220);
     };
 
     const queueSendMicro = () => {
@@ -209,14 +237,6 @@
         }
         return;
       }
-      if (dStyle) {
-        dStyle = false;
-        for (let i = 0; i < _bus.styleHandlers.length; i++) {
-          try {
-            _bus.styleHandlers[i]();
-          } catch {}
-        }
-      }
       if (dLang) {
         dLang = false;
         if (typeof _bus.invalidateLocale === "function") _bus.invalidateLocale();
@@ -255,6 +275,9 @@
         dRail = false;
         if (typeof _bus.railKick === "function") _bus.railKick();
       }
+      if (dStyle) {
+        scheduleStyleFlush(220);
+      }
     };
 
     const scheduleFlush = () => {
@@ -280,14 +303,10 @@
       hiddenStyleTimer = window.setTimeout(() => {
         hiddenStyleTimer = 0;
         if (_bus.gen !== window.__cdxPatchGen) return;
-        for (let i = 0; i < _bus.styleHandlers.length; i++) {
-          try {
-            _bus.styleHandlers[i]();
-          } catch {}
-        }
         if (typeof _bus.shellKick === "function") _bus.shellKick();
         if (typeof _bus.composerKick === "function") _bus.composerKick();
-      }, 160);
+        scheduleStyleFlush(260);
+      }, 180);
     };
 
     const rootObserver = new MutationObserver((records) => {
@@ -645,11 +664,12 @@
       if (navT1) window.clearTimeout(navT1);
       if (navT2) window.clearTimeout(navT2);
       if (navT3) window.clearTimeout(navT3);
+      _bus.markNavQuiet(450);
       const isSidebarThreadRow = Boolean(t.closest("[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]"));
       scrollQuietUntil = isSidebarThreadRow ? performance.now() + 280 : 0;
       const ensureComposerPill = () => {
-        const page = _bus.getActivePage();
-        const body = page && page.querySelector ? page.querySelector("[data-composer-body]") : null;
+        const pane = _bus.getActiveMainPane() || _bus.getActivePage();
+        const body = pane && pane.querySelector ? pane.querySelector("[data-composer-body]") : null;
         if (!body || !body.hasAttribute("data-cd-comp-mode")) {
           if (document.hidden) {
             if (typeof _bus.composerKick === "function") _bus.composerKick();
@@ -767,6 +787,10 @@
       if (hiddenStyleTimer) {
         window.clearTimeout(hiddenStyleTimer);
         hiddenStyleTimer = 0;
+      }
+      if (styleFlushTimer) {
+        window.clearTimeout(styleFlushTimer);
+        styleFlushTimer = 0;
       }
       if (rafId) {
         cancelAnimationFrame(rafId);

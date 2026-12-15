@@ -69,24 +69,79 @@
     if (_rootEl.hasAttribute("data-cd-win-unfocused")) _rootEl.removeAttribute("data-cd-win-unfocused");
   };
 
-  let _oddRO = null;
-  let _oddPane = null;
-  const _syncOddWidth = () => {
-    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
-    let pane = null;
-    for (let i = 0; i < panes.length; i++) {
-      if (panes[i].offsetWidth > 0) {
-        pane = panes[i];
-        break;
+  const _isAttrVisible = (el) => {
+    if (!el || !el.isConnected || el.hidden || el.hasAttribute("inert") || el.getAttribute("aria-hidden") === "true") {
+      return false;
+    }
+    if (el.classList && el.classList.contains("hidden")) return false;
+    if (el.style && el.style.display === "none") return false;
+    return true;
+  };
+  _bus.isAttrVisible = _isAttrVisible;
+
+  const _isVisible = (el) => Boolean(_isAttrVisible(el) && (el.offsetParent !== null || el.offsetWidth > 0));
+  _bus.isVisible = _isVisible;
+
+  const _pickVisibleNode = (list) => {
+    if (!list || !list.length) return null;
+    if (list.length === 1) return _isAttrVisible(list[0]) ? list[0] : null;
+    let firstAttr = null;
+    let attrCount = 0;
+    for (let i = 0; i < list.length; i++) {
+      if (_isAttrVisible(list[i])) {
+        if (!firstAttr) firstAttr = list[i];
+        attrCount++;
       }
     }
-    if (pane && pane !== _oddPane && typeof ResizeObserver === "function") {
-      if (_oddRO) _oddRO.disconnect();
-      _oddPane = pane;
-      _oddRO = new ResizeObserver(_syncOddWidth);
-      _oddRO.observe(pane);
+    if (attrCount === 0) return null;
+    if (attrCount === 1) return firstAttr;
+    for (let i = 0; i < list.length; i++) {
+      if (_isAttrVisible(list[i]) && list[i].offsetParent !== null) return list[i];
     }
-    const w = pane ? pane.offsetWidth : window.innerWidth;
+    return firstAttr;
+  };
+
+  _bus.getActiveMainPane = () => {
+    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
+    return _pickVisibleNode(panes) || panes[0] || null;
+  };
+
+  _bus.getActivePage = () => {
+    const pages = document.querySelectorAll('[data-app-shell-active-page="true"]');
+    const visPage = _pickVisibleNode(pages);
+    if (visPage) return visPage;
+    const tbs = document.querySelectorAll('[data-app-shell-titlebar="true"]');
+    const visTb = _pickVisibleNode(tbs);
+    if (visTb) {
+      const host = visTb.closest("[data-app-shell-active-page]") || visTb.closest('[data-app-shell-main-pane="true"]');
+      if (host) return host;
+    }
+    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
+    const visPane = _pickVisibleNode(panes);
+    if (visPane) return visPane;
+    return document;
+  };
+
+  let _oddRO = null;
+  let _oddPane = null;
+  let _lastOddW = 0;
+  const _syncOddWidth = (roEntries) => {
+    let w = 0;
+    if (Array.isArray(roEntries) && roEntries[0] && roEntries[0].contentRect) {
+      w = Math.round(roEntries[0].contentRect.width);
+    } else if (_oddPane && _oddPane.isConnected && _isAttrVisible(_oddPane) && _lastOddW > 0) {
+      return;
+    } else {
+      const pane = _bus.getActiveMainPane();
+      if (pane && pane !== _oddPane && typeof ResizeObserver === "function") {
+        if (_oddRO) _oddRO.disconnect();
+        _oddPane = pane;
+        _oddRO = new ResizeObserver(_syncOddWidth);
+        _oddRO.observe(pane);
+      }
+      w = pane ? pane.offsetWidth : window.innerWidth;
+    }
+    if (w > 0) _lastOddW = w;
     const isOdd = (w & 1) === 1;
     if (isOdd) {
       if (_rootEl.getAttribute("data-cd-odd-w") !== "1") _rootEl.setAttribute("data-cd-odd-w", "1");
@@ -191,36 +246,6 @@
     _locCache = resolved;
     _locCacheAt = now;
     return resolved;
-  };
-
-  const _isVisible = (el) => Boolean(el && el.isConnected && !el.hidden && el.getAttribute("aria-hidden") !== "true" && (el.offsetParent !== null || el.offsetWidth > 0));
-  _bus.isVisible = _isVisible;
-
-  _bus.getActiveMainPane = () => {
-    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
-    for (let i = 0; i < panes.length; i++) {
-      if (_isVisible(panes[i])) return panes[i];
-    }
-    return panes[0] || null;
-  };
-
-  _bus.getActivePage = () => {
-    const pages = document.querySelectorAll('[data-app-shell-active-page="true"]');
-    for (let i = 0; i < pages.length; i++) {
-      if (_isVisible(pages[i])) return pages[i];
-    }
-    const tbs = document.querySelectorAll('[data-app-shell-titlebar="true"]');
-    for (let i = 0; i < tbs.length; i++) {
-      if (_isVisible(tbs[i])) {
-        const host = tbs[i].closest("[data-app-shell-active-page]") || tbs[i].closest('[data-app-shell-main-pane="true"]');
-        if (host) return host;
-      }
-    }
-    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
-    for (let i = 0; i < panes.length; i++) {
-      if (_isVisible(panes[i])) return panes[i];
-    }
-    return document;
   };
 
   _bus.getActiveThreadId = () => {

@@ -967,10 +967,11 @@ body,
 .unified-search-dialog [cmdk-root] {
   background-color: var(--cd-surface-2) !important;
   background-image: none !important;
-  border: 1px solid var(--cd-border-subtle) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
   border-radius: 16px !important;
   box-shadow: var(--cd-shadow-dialog) !important;
   color: var(--cd-ink-1) !important;
+  font-family: var(--cd-sans) !important;
   animation: cd-dialog-in 120ms var(--cd-ease-out) both;
 }
 
@@ -991,6 +992,30 @@ body,
   border: 0 !important;
   box-shadow: none !important;
   animation: none !important;
+}
+
+.unified-search-dialog [cmdk-item][data-selected="true"],
+.unified-search-dialog [cmdk-item][aria-selected="true"],
+.command-menu-dialog [cmdk-item][data-selected="true"],
+.command-menu-dialog [cmdk-item][aria-selected="true"] {
+  background-color: #2E2E2E !important;
+  border-radius: 8px !important;
+  color: #F5F5F5 !important;
+}
+
+.unified-search-dialog [role="tab"][aria-selected="true"],
+.command-menu-dialog [role="tab"][aria-selected="true"],
+.unified-search-dialog footer button[aria-selected="true"],
+.unified-search-dialog button[aria-selected="true"] {
+  background-color: #303030 !important;
+  border-radius: 8px !important;
+  color: #F5F5F5 !important;
+}
+
+[data-radix-popper-content-wrapper] button.rounded-xl,
+[data-radix-menu-content] [role="menuitem"].rounded-xl,
+[data-radix-popover-content] [role="option"].rounded-xl {
+  border-radius: 8px !important;
 }
 
 .codex-dialog .DialogViewport-LhzIWW {
@@ -1038,24 +1063,201 @@ body,
   color: #EDEDED !important;
 }
 
-[role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]),
+[role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent),
 [role="dialog"] textarea,
-.codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]),
+.codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent),
 .codex-dialog textarea {
-  background-color: #1B1B1B !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: #191919 !important;
+  border-color: rgba(255, 255, 255, 0.11) !important;
+  border-radius: 10px !important;
   color: #F0F0F0 !important;
+  font-family: var(--cd-sans) !important;
+  font-size: 14px !important;
   box-shadow: none !important;
   outline: none !important;
 }
 
-[role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):focus,
+[role="dialog"] input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent):focus,
 [role="dialog"] textarea:focus,
-.codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):focus,
+.codex-dialog input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([cmdk-input]):not(.bg-transparent):focus,
 .codex-dialog textarea:focus {
-  border-color: rgba(255, 255, 255, 0.30) !important;
+  background-color: #171717 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
   box-shadow: none !important;
   outline: none !important;
+}
+
+[role="dialog"] input.bg-transparent,
+.codex-dialog input.bg-transparent {
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #F2F2F2 !important;
+  font-family: var(--cd-sans) !important;
+  font-size: 14px !important;
+}
+
+[role="dialog"] input::placeholder,
+[role="dialog"] textarea::placeholder,
+.codex-dialog input::placeholder,
+.codex-dialog textarea::placeholder {
+  color: #6E6E6E !important;
+  opacity: 1 !important;
+}
+
+.codex-dialog form > header {
+  padding: 18px 52px 10px 20px !important;
+  min-height: 52px !important;
+}
+
+.codex-dialog form > header h2,
+[role="dialog"] > div > form > header h2 {
+  font-family: var(--cd-sans) !important;
+  font-size: 17px !important;
+  line-height: 24px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
+  color: #F5F5F5 !important;
+}
+
+.codex-dialog form > div.overflow-y-auto {
+  padding: 6px 20px 4px !important;
+}
+
+.codex-dialog form label,
+.codex-dialog form .section-zmz5Xf span.font-medium {
+  font-family: var(--cd-sans) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+  color: #D4D4D4 !important;
+}
+
+.codex-dialog .bg-primary-soft.border-default.rounded-xl,
+[role="dialog"] .bg-primary-soft.border-default.rounded-xl {
+  background-color: #191919 !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  border-radius: 10px !important;
+  height: 40px !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+  transition: border-color 120ms var(--cd-ease) !important;
+}
+
+.codex-dialog .bg-primary-soft.border-default.rounded-xl:focus-within,
+[role="dialog"] .bg-primary-soft.border-default.rounded-xl:focus-within {
+  background-color: #171717 !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+}
+
+.codex-dialog .bg-primary-soft.border-default.rounded-xl > button.border-e-border,
+[role="dialog"] .bg-primary-soft.border-default.rounded-xl > button.border-e-border {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  border-right-color: rgba(255, 255, 255, 0.08) !important;
+  color: #B8B8B8 !important;
+}
+
+.codex-dialog .bg-primary-soft.border-default.rounded-xl > button.border-e-border:hover,
+[role="dialog"] .bg-primary-soft.border-default.rounded-xl > button.border-e-border:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #F5F5F5 !important;
+}
+
+.codex-dialog .section-zmz5Xf {
+  padding-top: 14px !important;
+  gap: 8px !important;
+}
+
+.codex-dialog .bg-primary-soft.border-default.rounded-lg,
+[role="dialog"] .bg-primary-soft.border-default.rounded-lg {
+  background-color: #1A1A1A !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+}
+
+.codex-dialog .section-zmz5Xf button[aria-label="Project device"] {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: #A0A0A0 !important;
+}
+
+.codex-dialog .section-zmz5Xf button[aria-label="Project device"]:hover {
+  color: #EDEDED !important;
+}
+
+.codex-dialog .section-zmz5Xf button[aria-label="Project device"] svg {
+  color: #888888 !important;
+}
+
+.codex-dialog .section-zmz5Xf button.rounded-full,
+[role="dialog"] button.rounded-full.bg-text\/5 {
+  min-height: 30px !important;
+  height: 30px !important;
+  padding: 0 12px !important;
+  gap: 6px !important;
+  border-radius: 8px !important;
+  background-color: #282828 !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #ECECEC !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+}
+
+.codex-dialog .section-zmz5Xf button.rounded-full:hover,
+[role="dialog"] button.rounded-full.bg-text\/5:hover {
+  background-color: #323232 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #FFFFFF !important;
+}
+
+.codex-dialog aside.bg-background-secondary-soft-alpha,
+[role="dialog"] aside.bg-background-secondary-soft-alpha {
+  background-color: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  gap: 10px !important;
+  margin-top: 14px !important;
+}
+
+.codex-dialog aside.bg-background-secondary-soft-alpha svg,
+[role="dialog"] aside.bg-background-secondary-soft-alpha svg {
+  color: #8E8E8E !important;
+}
+
+.codex-dialog aside.bg-background-secondary-soft-alpha p,
+[role="dialog"] aside.bg-background-secondary-soft-alpha p {
+  font-size: 13px !important;
+  line-height: 18px !important;
+  color: #9E9E9E !important;
+}
+
+.codex-dialog form > footer {
+  padding: 14px 20px 18px !important;
+  margin-top: 14px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.codex-dialog form > footer button.rounded-button-action {
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 10px !important;
+  margin-left: -10px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+  color: #B4B4B4 !important;
+}
+
+.codex-dialog form > footer button.rounded-button-action:hover,
+.codex-dialog form > footer button.rounded-button-action[data-state="open"] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  color: #F2F2F2 !important;
 }
 
 [role="dialog"] th,
@@ -1084,6 +1286,13 @@ body,
 .codex-dialog button.bg-primary-solid {
   background-color: #EFEFEF !important;
   border-color: transparent !important;
+  border-radius: 8px !important;
+  min-height: 34px !important;
+  height: 34px !important;
+  padding: 0 16px !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
   color: #191919 !important;
 }
 
@@ -1097,20 +1306,32 @@ body,
 [role="dialog"] button.bg-primary-solid[aria-disabled="true"],
 .codex-dialog button.bg-primary-solid:disabled,
 .codex-dialog button.bg-primary-solid[aria-disabled="true"] {
-  background-color: #2D2D2D !important;
+  background-color: #2B2B2B !important;
   border-color: rgba(255, 255, 255, 0.06) !important;
-  color: #757575 !important;
+  color: #6E6E6E !important;
   opacity: 1 !important;
 }
 
 [role="dialog"] button[aria-label*="Close" i],
-.codex-dialog button[aria-label*="Close" i] {
+.codex-dialog button[aria-label*="Close" i],
+.codex-dialog > button.absolute.top-4.right-4,
+[role="dialog"] > button.absolute.top-4.right-4 {
   color: #8E8E8E !important;
   border-radius: 8px !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  top: 14px !important;
+  right: 14px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 [role="dialog"] button[aria-label*="Close" i]:hover,
-.codex-dialog button[aria-label*="Close" i]:hover {
+.codex-dialog button[aria-label*="Close" i]:hover,
+.codex-dialog > button.absolute.top-4.right-4:hover,
+[role="dialog"] > button.absolute.top-4.right-4:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
   color: #F3F3F3 !important;
 }

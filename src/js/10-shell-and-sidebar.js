@@ -173,7 +173,7 @@
       syncSidebarSpinRows();
 
       const settingsEl = document.querySelector("[data-settings-panel], [data-settings-panel-slug]");
-      const isSettings = Boolean(settingsEl && settingsEl.offsetWidth > 0);
+      const isSettings = Boolean(settingsEl && (typeof _bus.isAttrVisible === "function" ? _bus.isAttrVisible(settingsEl) : settingsEl.offsetWidth > 0));
       if (isSettings) {
         if (_rootEl.getAttribute("data-cd-settings-page") !== "1") _rootEl.setAttribute("data-cd-settings-page", "1");
       } else if (_rootEl.hasAttribute("data-cd-settings-page")) {

@@ -549,7 +549,10 @@
         optPending.length = 0;
         return;
       }
-      if (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) {
+      if (
+        (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) ||
+        (typeof _bus.isStyleQuiet === "function" && _bus.isStyleQuiet())
+      ) {
         optScheduled = true;
         optTimer = window.setTimeout(runOptSlice, 320);
         return;
@@ -580,12 +583,15 @@
     let linkDeferTimer = 0;
     const onLinkLoad = () => {
       if (window.__cdxPatchGen !== _bus.gen) return;
-      if (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) {
+      if (
+        (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) ||
+        (typeof _bus.isStyleQuiet === "function" && _bus.isStyleQuiet())
+      ) {
         if (linkDeferTimer) window.clearTimeout(linkDeferTimer);
         linkDeferTimer = window.setTimeout(() => {
           linkDeferTimer = 0;
           onLinkLoad();
-        }, 260);
+        }, 280);
         return;
       }
       scanSheets();
@@ -603,6 +609,14 @@
 
     const scanSheets = () => {
       if (window.__cdxPatchGen && _bus.gen && window.__cdxPatchGen !== _bus.gen) return;
+      if (typeof _bus.isStyleQuiet === "function" && _bus.isStyleQuiet()) {
+        if (linkDeferTimer) window.clearTimeout(linkDeferTimer);
+        linkDeferTimer = window.setTimeout(() => {
+          linkDeferTimer = 0;
+          scanSheets();
+        }, 280);
+        return;
+      }
       watchStyleLinks();
       let addedFocus = false;
       for (let i = 0; i < document.styleSheets.length; i++) {

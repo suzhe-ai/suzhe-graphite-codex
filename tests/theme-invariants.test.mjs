@@ -105,6 +105,14 @@ test("CSS obeys zero :has(), zero blur(), zero .5px font-size, zero comments, ju
   assert.match(css, /\.markdown-alert-note/);
   assert.match(css, /\.markdown-alert-caution/);
   assert.match(css, /data-cd-wm-held="1"/);
+  assert.match(css, /\[role="dialog"\]\s+input\.bg-transparent/);
+  assert.match(css, /\.codex-dialog\s+\.bg-primary-soft\.border-default\.rounded-xl/);
+  assert.match(css, /\.codex-dialog\s+\.section-zmz5Xf\s+button\.rounded-full/);
+  assert.match(css, /\.codex-dialog\s+aside\.bg-background-secondary-soft-alpha/);
+  assert.match(css, /\.codex-dialog\s*>\s*button\.absolute\.top-4\.right-4/);
+  assert.match(css, /@keyframes cd-sending-pulse/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.unified-search-dialog\s+\[cmdk-item\]\[data-selected="true"\]/);
+  assert.match(css, /\[data-radix-popper-content-wrapper\]\s+button\.rounded-xl/);
 });
 
 test("Light theme covers all 14 contrast, border, hover, and focus regressions", () => {
@@ -271,4 +279,14 @@ test("composer typing acceleration guards submit/IME/requestSubmitWhenReady race
   assert.match(js, /c\s*!==\s*"NumpadEnter"/);
   assert.match(daemonSrc, /c\s*!==\s*"NumpadEnter"/);
   assert.match(js, /\[data-composer-body\]\s+button:not\(:disabled\)/);
+});
+
+test("new-message divider floats outside virtualized turns without clipping bottom content", () => {
+  const src50 = fs.readFileSync(path.join(root, "src", "js", "50-new-divider.js"), "utf8");
+  assert.doesNotMatch(src50, /closest\("\[data-virtualized-turn\],\s*\[data-turn-key\]"\)/);
+  assert.match(src50, /closest\("\[data-virtualized-turn\]"\)/);
+  assert.match(src50, /setAttribute\("data-cd-new-float"/);
+  assert.match(css, /\.cd-new-divider\[data-cd-new-float\]\s*\{[^}]*height:\s*0\s*!important/);
+  assert.match(css, /\.cd-new-divider\[data-cd-new-float="gap"\]\s+\.cd-new-track/);
+  assert.match(css, /\[data-thread-scroll-footer\]::before\s*\{[^}]*height:\s*22px\s*!important/);
 });

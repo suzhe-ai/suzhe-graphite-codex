@@ -35,6 +35,8 @@
     let lastSendAt = 0;
     let lastAnswerRevealUntil = 0;
     let lastLaunchOrigin = null;
+    let lastLaunchOriginAt = 0;
+    let lastLaunchCard = null;
     let navDetached = false;
     let navDetachedUntil = 0;
     let switchTimer = 0;
@@ -197,21 +199,27 @@
       return list[0] || null;
     };
 
-    const captureLaunchOrigin = (scope) => {
+    const captureLaunchOrigin = (scope, reuseFresh) => {
       const card =
         (scope && scope.matches && scope.matches("[data-composer-body]") ? scope : null) ||
         (scope && scope.querySelector && scope.querySelector("[data-composer-body]")) ||
         findVisibleComposer();
       if (!card) return null;
+      const now = performance.now();
+      if (reuseFresh && card === lastLaunchCard && lastLaunchOrigin && now - lastLaunchOriginAt < 600) {
+        return card;
+      }
       const r = card.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
         lastLaunchOrigin = { left: r.left, top: r.top, width: r.width, height: r.height };
+        lastLaunchOriginAt = now;
+        lastLaunchCard = card;
       }
       return card;
     };
 
     const fireComposerRecoil = (scope) => {
-      const card = captureLaunchOrigin(scope);
+      const card = captureLaunchOrigin(scope, true);
       if (reduceMotion.matches || document.hidden || !card) return;
       if (card.classList.contains("cd-composer-fired")) return;
       card.classList.add("cd-composer-fired");
@@ -227,10 +235,13 @@
       navDetached = false;
       navDetachedUntil = 0;
       if (typeof _bus.markSendActive === "function") _bus.markSendActive();
-      const vp = getActiveTimelineViewport(scope);
-      if (vp) {
-        stickViewportToBottom(vp, true);
-        armSendFollowGuard(vp);
+      const isHome = _rootEl.getAttribute("data-cd-home-page") === "1";
+      if (!isHome) {
+        const vp = getActiveTimelineViewport(scope);
+        if (vp) {
+          stickViewportToBottom(vp, true);
+          armSendFollowGuard(vp);
+        }
       }
       fireComposerRecoil(scope);
       if (typeof _bus.clearNewDivider === "function") _bus.clearNewDivider();

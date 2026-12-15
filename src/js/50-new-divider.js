@@ -9,6 +9,7 @@
     let routeClearTimer = 0;
     let leaveTimer = 0;
     let activeDiv = null;
+    let activeTurn = null;
 
     const headNormText = (el) => {
       if (!el) return "";
@@ -76,6 +77,7 @@
       }
       const div = activeDiv;
       activeDiv = null;
+      activeTurn = null;
       if (!div || !div.isConnected) return;
       if (immediate) {
         div.remove();
@@ -91,20 +93,23 @@
     const insertDividerBefore = (target) => {
       if (!target || !target.parentElement) return;
       clearDivider(true);
-      let anchor = target;
-      const turnWrap = target.closest && target.closest("[data-virtualized-turn], [data-turn-key]");
-      if (turnWrap && turnWrap.parentElement && !turnWrap.querySelector('[data-user-message-bubble="true"]')) {
-        anchor = turnWrap;
-      }
+      const vTurn = target.closest && target.closest("[data-virtualized-turn]");
+      const useFloat = Boolean(vTurn && vTurn.parentElement);
+      const anchor = useFloat ? vTurn : target;
       const div = document.createElement("div");
       div.className = "cd-new-divider";
       div.setAttribute("data-cdx-ui", "1");
       div.setAttribute("role", "separator");
+      if (useFloat) {
+        const mt = parseFloat(vTurn.style && vTurn.style.marginTop ? vTurn.style.marginTop : "0") || 0;
+        div.setAttribute("data-cd-new-float", mt >= 20 ? "gap" : "top");
+      }
       const lbl = LABEL[_bus.getLocale()] || LABEL.en;
       div.setAttribute("aria-label", lbl);
-      div.innerHTML = `<span class="cd-new-line cd-new-line-l"></span><span class="cd-new-label">${lbl}</span><span class="cd-new-line cd-new-line-r"></span>`;
+      div.innerHTML = `<div class="cd-new-track"><span class="cd-new-line cd-new-line-l"></span><span class="cd-new-label">${lbl}</span><span class="cd-new-line cd-new-line-r"></span></div>`;
       anchor.parentElement.insertBefore(div, anchor);
       activeDiv = div;
+      activeTurn = useFloat ? vTurn : anchor;
     };
 
     const syncDivider = () => {
@@ -125,6 +130,9 @@
       if (routeClearTimer) {
         window.clearTimeout(routeClearTimer);
         routeClearTimer = 0;
+      }
+      if (activeDiv && (!activeDiv.isConnected || (activeTurn && !activeTurn.isConnected))) {
+        clearDivider(true);
       }
       const page = _bus.getActivePage();
       if (!page || !page.querySelectorAll) return;

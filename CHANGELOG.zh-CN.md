@@ -2,6 +2,15 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.3] - 2026-12-14
+
+### 弹窗与切页零回流提速、全表面深浅 UI 精修与新消息分隔线防底部截断修复
+- **根治弹窗打开与页面切换强制回流（`src/js/00-bus.js`、`src/js/05-perf-engines.js`、`src/js/10-shell-and-sidebar.js`、`src/js/30-messages-and-motion.js`、`src/js/70-observer-and-cleanup.js`）**：将 `_isVisible()` 与 `_syncOddWidth()` 中的同步 `offsetParent`/`offsetWidth` 读取升级为零回流 `_isAttrVisible` 与 `ResizeObserver` 缓存；新增 `_bus.isStyleQuiet()` 静默窗并将懒加载样式表扫表（`dStyle`）延后至 `220ms` 后空闲执行，避免样式表改写与同帧 DOM 读取触发布局抖动；`notifySend()` 复用按下时坐标且在首页跳过时间轴测量；多标签保活下将 `ensureComposerPill()` 精准收敛至可见主面板。实机 Blink 实测：**打开 `Invite members` 弹窗 `418.3ms → 133.4ms`（`-68.1%`）**、**切到 `Space` `665.7ms → 339.7ms`（`-49.0%`）**、**切到 `Plugins` `220.7ms → 189.4ms`（`-14.2%`）**、**`Create project` 弹窗 Layout 对比原版裸 Codex 下降 `-91.8%`（`112.05ms → 9.18ms`）**。
+- **云端提交握手期 GPU 呼吸反馈（`src/css/30-composer-and-home.css`、`src/css/40-motion-and-indicators.css`）**：为首页 Work 等异步提交握手等待态（`[aria-busy="true"]` / `data-cd-sending="1"`）增加纯 GPU `@keyframes cd-sending-pulse` 柔和呼吸动效（后台/失焦/减弱动效自动暂停，进入流式生成后即刻切回静止红色止停块），清晰区分握手等待与界面卡死。
+- **彻底修复新消息分隔线裁切末行回复与底部操作栏（`src/js/50-new-divider.js`、`src/css/40-motion-and-indicators.css`、`src/css/30-composer-and-home.css`、`src/css/60-light-theme.css`）**：修复 `insertDividerBefore()` 误命中内层 `[data-turn-key]` 导致将 `48px` 高分隔线插进锁定固定高度且带 `overflow-y: clip` 的 `[data-virtualized-turn]` 内部，从而把最后一行文字腰斩并裁掉复制/分享操作栏的问题；改为外挂在 `[data-virtualized-turn]` 外部的 `0px` 占位浮层（`data-cd-new-float="gap"|"top"`）居中悬浮于回合原有 `32px` 间隙（实测裁切 `48px → 0px`），并支持回合卸载自动清理；同步将深浅两色底部渐隐遮罩从 `32px` 收紧至 `22px`，为紧贴底部内容多留 `10px` 清晰净空。
+- **全客户端 20+ 表面深浅双色 UI 补齐（`src/css/00-tokens-and-base.css`、`src/css/60-light-theme.css`）**：深度打磨 `Create project` 弹窗深浅双色（消除 `input.bg-transparent` 双层矩形套框、内凹 `Source folders` 卡片、`30px` `8px` 圆角 `Add` 钮、低噪提示条、`28×28` 关闭钮、对齐 `Default memory` 基线与浅色碳黑图标），校准全局搜索弹窗浅色选中行 `#EFECE5` / `All` 标签 `#EAE6DE`（深色同步 `#2E2E2E` / `#303030`），统一 Radix 浮层/菜单项为共心 `8px` 圆角。
+- **回归测试**：在 `tests/theme-invariants.test.mjs` 补齐弹窗复合输入框、呼吸发送态、全局搜索浅色选区、共心 `8px` 浮层项及新消息零占位外挂分隔线断言（总计 `23/23` 项单测全绿）。
+
 ## [6.1.2] - 2026-12-14
 
 ### 输入加速防提交取消加固与中文输入法边界修复（`src/js/20-composer-and-paste.js`、`src/js/05-perf-engines.js`、`scripts/daemon.mjs`）

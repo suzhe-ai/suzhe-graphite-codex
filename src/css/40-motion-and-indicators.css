@@ -390,9 +390,7 @@
 }
 
 .cd-new-divider {
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
+  display: block !important;
   width: 100% !important;
   max-width: var(--cd-reading-w, 733px) !important;
   margin: 18px auto 14px !important;
@@ -400,6 +398,42 @@
   pointer-events: none !important;
   opacity: 1;
   transition: opacity 180ms var(--cd-ease);
+}
+
+.cd-new-divider[data-cd-new-float] {
+  position: relative !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: none !important;
+  overflow: visible !important;
+  z-index: 4 !important;
+}
+
+.cd-new-divider .cd-new-track {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: var(--cd-reading-w, 733px) !important;
+  margin-inline: auto !important;
+  height: 16px !important;
+}
+
+.cd-new-divider[data-cd-new-float="gap"] .cd-new-track {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 8px !important;
+}
+
+.cd-new-divider[data-cd-new-float="top"] .cd-new-track {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: -24px !important;
 }
 
 .cd-new-divider.cd-new-leaving {
@@ -464,7 +498,11 @@ html[data-cd-win-unfocused="1"] .animate-bounce,
 html[data-cd-window-hidden="1"] .LoadingIndicator-w0ICuC::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-w0ICuC::before,
 html[data-cd-window-hidden="1"] .cd-step-spin::before,
-html[data-cd-win-unfocused="1"] .cd-step-spin::before {
+html[data-cd-win-unfocused="1"] .cd-step-spin::before,
+html[data-cd-window-hidden="1"] [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
+html[data-cd-win-unfocused="1"] [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
+html[data-cd-window-hidden="1"] [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,
+html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after {
   animation-play-state: paused !important;
   will-change: auto !important;
 }
@@ -480,6 +518,8 @@ html[data-cd-win-unfocused="1"] .cd-step-spin::before {
   .cd-shimmer-text,
   .LoadingIndicator-w0ICuC::before,
   .cd-step-spin::before,
+  [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
+  [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,
   [role="dialog"],
   .codex-dialog,
   .Modal-jjEbVG,

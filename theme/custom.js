@@ -69,24 +69,79 @@
     if (_rootEl.hasAttribute("data-cd-win-unfocused")) _rootEl.removeAttribute("data-cd-win-unfocused");
   };
 
-  let _oddRO = null;
-  let _oddPane = null;
-  const _syncOddWidth = () => {
-    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
-    let pane = null;
-    for (let i = 0; i < panes.length; i++) {
-      if (panes[i].offsetWidth > 0) {
-        pane = panes[i];
-        break;
+  const _isAttrVisible = (el) => {
+    if (!el || !el.isConnected || el.hidden || el.hasAttribute("inert") || el.getAttribute("aria-hidden") === "true") {
+      return false;
+    }
+    if (el.classList && el.classList.contains("hidden")) return false;
+    if (el.style && el.style.display === "none") return false;
+    return true;
+  };
+  _bus.isAttrVisible = _isAttrVisible;
+
+  const _isVisible = (el) => Boolean(_isAttrVisible(el) && (el.offsetParent !== null || el.offsetWidth > 0));
+  _bus.isVisible = _isVisible;
+
+  const _pickVisibleNode = (list) => {
+    if (!list || !list.length) return null;
+    if (list.length === 1) return _isAttrVisible(list[0]) ? list[0] : null;
+    let firstAttr = null;
+    let attrCount = 0;
+    for (let i = 0; i < list.length; i++) {
+      if (_isAttrVisible(list[i])) {
+        if (!firstAttr) firstAttr = list[i];
+        attrCount++;
       }
     }
-    if (pane && pane !== _oddPane && typeof ResizeObserver === "function") {
-      if (_oddRO) _oddRO.disconnect();
-      _oddPane = pane;
-      _oddRO = new ResizeObserver(_syncOddWidth);
-      _oddRO.observe(pane);
+    if (attrCount === 0) return null;
+    if (attrCount === 1) return firstAttr;
+    for (let i = 0; i < list.length; i++) {
+      if (_isAttrVisible(list[i]) && list[i].offsetParent !== null) return list[i];
     }
-    const w = pane ? pane.offsetWidth : window.innerWidth;
+    return firstAttr;
+  };
+
+  _bus.getActiveMainPane = () => {
+    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
+    return _pickVisibleNode(panes) || panes[0] || null;
+  };
+
+  _bus.getActivePage = () => {
+    const pages = document.querySelectorAll('[data-app-shell-active-page="true"]');
+    const visPage = _pickVisibleNode(pages);
+    if (visPage) return visPage;
+    const tbs = document.querySelectorAll('[data-app-shell-titlebar="true"]');
+    const visTb = _pickVisibleNode(tbs);
+    if (visTb) {
+      const host = visTb.closest("[data-app-shell-active-page]") || visTb.closest('[data-app-shell-main-pane="true"]');
+      if (host) return host;
+    }
+    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
+    const visPane = _pickVisibleNode(panes);
+    if (visPane) return visPane;
+    return document;
+  };
+
+  let _oddRO = null;
+  let _oddPane = null;
+  let _lastOddW = 0;
+  const _syncOddWidth = (roEntries) => {
+    let w = 0;
+    if (Array.isArray(roEntries) && roEntries[0] && roEntries[0].contentRect) {
+      w = Math.round(roEntries[0].contentRect.width);
+    } else if (_oddPane && _oddPane.isConnected && _isAttrVisible(_oddPane) && _lastOddW > 0) {
+      return;
+    } else {
+      const pane = _bus.getActiveMainPane();
+      if (pane && pane !== _oddPane && typeof ResizeObserver === "function") {
+        if (_oddRO) _oddRO.disconnect();
+        _oddPane = pane;
+        _oddRO = new ResizeObserver(_syncOddWidth);
+        _oddRO.observe(pane);
+      }
+      w = pane ? pane.offsetWidth : window.innerWidth;
+    }
+    if (w > 0) _lastOddW = w;
     const isOdd = (w & 1) === 1;
     if (isOdd) {
       if (_rootEl.getAttribute("data-cd-odd-w") !== "1") _rootEl.setAttribute("data-cd-odd-w", "1");
@@ -191,36 +246,6 @@
     _locCache = resolved;
     _locCacheAt = now;
     return resolved;
-  };
-
-  const _isVisible = (el) => Boolean(el && el.isConnected && !el.hidden && el.getAttribute("aria-hidden") !== "true" && (el.offsetParent !== null || el.offsetWidth > 0));
-  _bus.isVisible = _isVisible;
-
-  _bus.getActiveMainPane = () => {
-    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
-    for (let i = 0; i < panes.length; i++) {
-      if (_isVisible(panes[i])) return panes[i];
-    }
-    return panes[0] || null;
-  };
-
-  _bus.getActivePage = () => {
-    const pages = document.querySelectorAll('[data-app-shell-active-page="true"]');
-    for (let i = 0; i < pages.length; i++) {
-      if (_isVisible(pages[i])) return pages[i];
-    }
-    const tbs = document.querySelectorAll('[data-app-shell-titlebar="true"]');
-    for (let i = 0; i < tbs.length; i++) {
-      if (_isVisible(tbs[i])) {
-        const host = tbs[i].closest("[data-app-shell-active-page]") || tbs[i].closest('[data-app-shell-main-pane="true"]');
-        if (host) return host;
-      }
-    }
-    const panes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
-    for (let i = 0; i < panes.length; i++) {
-      if (_isVisible(panes[i])) return panes[i];
-    }
-    return document;
   };
 
   _bus.getActiveThreadId = () => {
@@ -847,7 +872,10 @@
         optPending.length = 0;
         return;
       }
-      if (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) {
+      if (
+        (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) ||
+        (typeof _bus.isStyleQuiet === "function" && _bus.isStyleQuiet())
+      ) {
         optScheduled = true;
         optTimer = window.setTimeout(runOptSlice, 320);
         return;
@@ -878,12 +906,15 @@
     let linkDeferTimer = 0;
     const onLinkLoad = () => {
       if (window.__cdxPatchGen !== _bus.gen) return;
-      if (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) {
+      if (
+        (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) ||
+        (typeof _bus.isStyleQuiet === "function" && _bus.isStyleQuiet())
+      ) {
         if (linkDeferTimer) window.clearTimeout(linkDeferTimer);
         linkDeferTimer = window.setTimeout(() => {
           linkDeferTimer = 0;
           onLinkLoad();
-        }, 260);
+        }, 280);
         return;
       }
       scanSheets();
@@ -901,6 +932,14 @@
 
     const scanSheets = () => {
       if (window.__cdxPatchGen && _bus.gen && window.__cdxPatchGen !== _bus.gen) return;
+      if (typeof _bus.isStyleQuiet === "function" && _bus.isStyleQuiet()) {
+        if (linkDeferTimer) window.clearTimeout(linkDeferTimer);
+        linkDeferTimer = window.setTimeout(() => {
+          linkDeferTimer = 0;
+          scanSheets();
+        }, 280);
+        return;
+      }
       watchStyleLinks();
       let addedFocus = false;
       for (let i = 0; i < document.styleSheets.length; i++) {
@@ -1654,7 +1693,7 @@
       syncSidebarSpinRows();
 
       const settingsEl = document.querySelector("[data-settings-panel], [data-settings-panel-slug]");
-      const isSettings = Boolean(settingsEl && settingsEl.offsetWidth > 0);
+      const isSettings = Boolean(settingsEl && (typeof _bus.isAttrVisible === "function" ? _bus.isAttrVisible(settingsEl) : settingsEl.offsetWidth > 0));
       if (isSettings) {
         if (_rootEl.getAttribute("data-cd-settings-page") !== "1") _rootEl.setAttribute("data-cd-settings-page", "1");
       } else if (_rootEl.hasAttribute("data-cd-settings-page")) {
@@ -3093,6 +3132,8 @@
     let lastSendAt = 0;
     let lastAnswerRevealUntil = 0;
     let lastLaunchOrigin = null;
+    let lastLaunchOriginAt = 0;
+    let lastLaunchCard = null;
     let navDetached = false;
     let navDetachedUntil = 0;
     let switchTimer = 0;
@@ -3255,21 +3296,27 @@
       return list[0] || null;
     };
 
-    const captureLaunchOrigin = (scope) => {
+    const captureLaunchOrigin = (scope, reuseFresh) => {
       const card =
         (scope && scope.matches && scope.matches("[data-composer-body]") ? scope : null) ||
         (scope && scope.querySelector && scope.querySelector("[data-composer-body]")) ||
         findVisibleComposer();
       if (!card) return null;
+      const now = performance.now();
+      if (reuseFresh && card === lastLaunchCard && lastLaunchOrigin && now - lastLaunchOriginAt < 600) {
+        return card;
+      }
       const r = card.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) {
         lastLaunchOrigin = { left: r.left, top: r.top, width: r.width, height: r.height };
+        lastLaunchOriginAt = now;
+        lastLaunchCard = card;
       }
       return card;
     };
 
     const fireComposerRecoil = (scope) => {
-      const card = captureLaunchOrigin(scope);
+      const card = captureLaunchOrigin(scope, true);
       if (reduceMotion.matches || document.hidden || !card) return;
       if (card.classList.contains("cd-composer-fired")) return;
       card.classList.add("cd-composer-fired");
@@ -3285,10 +3332,13 @@
       navDetached = false;
       navDetachedUntil = 0;
       if (typeof _bus.markSendActive === "function") _bus.markSendActive();
-      const vp = getActiveTimelineViewport(scope);
-      if (vp) {
-        stickViewportToBottom(vp, true);
-        armSendFollowGuard(vp);
+      const isHome = _rootEl.getAttribute("data-cd-home-page") === "1";
+      if (!isHome) {
+        const vp = getActiveTimelineViewport(scope);
+        if (vp) {
+          stickViewportToBottom(vp, true);
+          armSendFollowGuard(vp);
+        }
       }
       fireComposerRecoil(scope);
       if (typeof _bus.clearNewDivider === "function") _bus.clearNewDivider();
@@ -4925,6 +4975,7 @@
     let routeClearTimer = 0;
     let leaveTimer = 0;
     let activeDiv = null;
+    let activeTurn = null;
 
     const headNormText = (el) => {
       if (!el) return "";
@@ -4992,6 +5043,7 @@
       }
       const div = activeDiv;
       activeDiv = null;
+      activeTurn = null;
       if (!div || !div.isConnected) return;
       if (immediate) {
         div.remove();
@@ -5007,20 +5059,23 @@
     const insertDividerBefore = (target) => {
       if (!target || !target.parentElement) return;
       clearDivider(true);
-      let anchor = target;
-      const turnWrap = target.closest && target.closest("[data-virtualized-turn], [data-turn-key]");
-      if (turnWrap && turnWrap.parentElement && !turnWrap.querySelector('[data-user-message-bubble="true"]')) {
-        anchor = turnWrap;
-      }
+      const vTurn = target.closest && target.closest("[data-virtualized-turn]");
+      const useFloat = Boolean(vTurn && vTurn.parentElement);
+      const anchor = useFloat ? vTurn : target;
       const div = document.createElement("div");
       div.className = "cd-new-divider";
       div.setAttribute("data-cdx-ui", "1");
       div.setAttribute("role", "separator");
+      if (useFloat) {
+        const mt = parseFloat(vTurn.style && vTurn.style.marginTop ? vTurn.style.marginTop : "0") || 0;
+        div.setAttribute("data-cd-new-float", mt >= 20 ? "gap" : "top");
+      }
       const lbl = LABEL[_bus.getLocale()] || LABEL.en;
       div.setAttribute("aria-label", lbl);
-      div.innerHTML = `<span class="cd-new-line cd-new-line-l"></span><span class="cd-new-label">${lbl}</span><span class="cd-new-line cd-new-line-r"></span>`;
+      div.innerHTML = `<div class="cd-new-track"><span class="cd-new-line cd-new-line-l"></span><span class="cd-new-label">${lbl}</span><span class="cd-new-line cd-new-line-r"></span></div>`;
       anchor.parentElement.insertBefore(div, anchor);
       activeDiv = div;
+      activeTurn = useFloat ? vTurn : anchor;
     };
 
     const syncDivider = () => {
@@ -5041,6 +5096,9 @@
       if (routeClearTimer) {
         window.clearTimeout(routeClearTimer);
         routeClearTimer = 0;
+      }
+      if (activeDiv && (!activeDiv.isConnected || (activeTurn && !activeTurn.isConnected))) {
+        clearDivider(true);
       }
       const page = _bus.getActivePage();
       if (!page || !page.querySelectorAll) return;
@@ -5170,12 +5228,22 @@
     let scrollQuietUntil = 0;
     let typingQuietUntil = 0;
     let sendActiveUntil = 0;
+    let navQuietUntil = 0;
+    let styleFlushTimer = 0;
     let sendMicroQueued = false;
     _bus.isTypingQuiet = () => performance.now() < typingQuietUntil;
     _bus.isScrollQuiet = () => performance.now() < scrollQuietUntil;
     _bus.isInteractionQuiet = () => {
       const until = scrollQuietUntil > typingQuietUntil ? scrollQuietUntil : typingQuietUntil;
       return performance.now() < until;
+    };
+    _bus.isStyleQuiet = () => {
+      const now = performance.now();
+      return now < navQuietUntil || now < sendActiveUntil || now < scrollQuietUntil || now < typingQuietUntil;
+    };
+    _bus.markNavQuiet = (ms) => {
+      const next = performance.now() + (ms || 420);
+      if (next > navQuietUntil) navQuietUntil = next;
     };
     _bus.markSendActive = () => {
       sendActiveUntil = performance.now() + 2600;
@@ -5185,6 +5253,24 @@
         window.clearTimeout(scrollDeferTimer);
         scrollDeferTimer = 0;
       }
+    };
+
+    const scheduleStyleFlush = (delayMs) => {
+      if (styleFlushTimer) return;
+      styleFlushTimer = window.setTimeout(() => {
+        styleFlushTimer = 0;
+        if (_bus.gen !== window.__cdxPatchGen) return;
+        if (_bus.isStyleQuiet()) {
+          scheduleStyleFlush(260);
+          return;
+        }
+        dStyle = false;
+        for (let i = 0; i < _bus.styleHandlers.length; i++) {
+          try {
+            _bus.styleHandlers[i]();
+          } catch {}
+        }
+      }, delayMs || 220);
     };
 
     const queueSendMicro = () => {
@@ -5357,14 +5443,6 @@
         }
         return;
       }
-      if (dStyle) {
-        dStyle = false;
-        for (let i = 0; i < _bus.styleHandlers.length; i++) {
-          try {
-            _bus.styleHandlers[i]();
-          } catch {}
-        }
-      }
       if (dLang) {
         dLang = false;
         if (typeof _bus.invalidateLocale === "function") _bus.invalidateLocale();
@@ -5403,6 +5481,9 @@
         dRail = false;
         if (typeof _bus.railKick === "function") _bus.railKick();
       }
+      if (dStyle) {
+        scheduleStyleFlush(220);
+      }
     };
 
     const scheduleFlush = () => {
@@ -5428,14 +5509,10 @@
       hiddenStyleTimer = window.setTimeout(() => {
         hiddenStyleTimer = 0;
         if (_bus.gen !== window.__cdxPatchGen) return;
-        for (let i = 0; i < _bus.styleHandlers.length; i++) {
-          try {
-            _bus.styleHandlers[i]();
-          } catch {}
-        }
         if (typeof _bus.shellKick === "function") _bus.shellKick();
         if (typeof _bus.composerKick === "function") _bus.composerKick();
-      }, 160);
+        scheduleStyleFlush(260);
+      }, 180);
     };
 
     const rootObserver = new MutationObserver((records) => {
@@ -5793,11 +5870,12 @@
       if (navT1) window.clearTimeout(navT1);
       if (navT2) window.clearTimeout(navT2);
       if (navT3) window.clearTimeout(navT3);
+      _bus.markNavQuiet(450);
       const isSidebarThreadRow = Boolean(t.closest("[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]"));
       scrollQuietUntil = isSidebarThreadRow ? performance.now() + 280 : 0;
       const ensureComposerPill = () => {
-        const page = _bus.getActivePage();
-        const body = page && page.querySelector ? page.querySelector("[data-composer-body]") : null;
+        const pane = _bus.getActiveMainPane() || _bus.getActivePage();
+        const body = pane && pane.querySelector ? pane.querySelector("[data-composer-body]") : null;
         if (!body || !body.hasAttribute("data-cd-comp-mode")) {
           if (document.hidden) {
             if (typeof _bus.composerKick === "function") _bus.composerKick();
@@ -5915,6 +5993,10 @@
       if (hiddenStyleTimer) {
         window.clearTimeout(hiddenStyleTimer);
         hiddenStyleTimer = 0;
+      }
+      if (styleFlushTimer) {
+        window.clearTimeout(styleFlushTimer);
+        styleFlushTimer = 0;
       }
       if (rafId) {
         cancelAnimationFrame(rafId);
