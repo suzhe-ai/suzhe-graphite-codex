@@ -2,6 +2,14 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.11] - 2026-12-15
+
+### Complete Warm Paper Light Root Token Parity (25 Tokens) & Solid Primary Button Contrast Fix
+- **Eliminated All 25 Dark-Derived Light Root Token Leaks (`src/css/60-light-theme.css`, `tests/theme-invariants.test.mjs`)**:
+  - Overrode `--codex-base-surface` (`#FAF9F6`), `--codex-base-ink` (`#1A1918`), `--app-color-icon-primary/secondary/tertiary`, `--color-codex-icon` / `--color-codex-icon-active`, `--app-color-text-foreground-tertiary`, `--app-color-foreground-application-menu`, `--app-color-text-button-secondary`, `--color-text-mode-toggle-inactive`, and all primary/secondary/tertiary `--app-color-background-button-*` tokens on `html[data-theme="light"]`, fixing near-invisible `#ECECEC` titlebar folder icons (`.CompactSource-d7ZD01 svg` → `#524F49`) and eliminating `100%` of `#ECECEC` leaks across Light mode.
+  - Overrode `--app-color-text-button-primary` (`#FAF9F6`), `--color-text-primary-solid` (`#FAF9F6`), and `--color-background-primary-solid` / hover / active (`#191919` / `#2E2C29` / `#141413`) so `.Button-V7xmrD[data-variant="solid"][data-color="primary"]` buttons (such as `+ Add` in `Tasks`) render crisp warm-white text on dark monochrome pills instead of dark-on-dark.
+- **Full Overlays, Menus & `More` 5-Page Verification**: Audited Global Search (`Ctrl+K`), Profile menu, More menu, top `File` / `Edit` / `View` / `Help` menus, Mode switcher, `Usage` popover, and all 5 `More` pages (`Images`, `Sites`, `Tasks`, `Maps`, `Agents`) across 28 Dark/Light states (`0` active blurs); expanded automated tests to **`36/36` `node:test` cases passing**.
+
 ## [6.1.10] - 2026-12-15
 
 ### Settings Deep Control Isolation (Dark & Light Parity), Instant Theme Switching & Zero-Warning Node 24 CI

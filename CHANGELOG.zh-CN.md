@@ -2,6 +2,14 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.11] - 2026-12-15
+
+### 暖纸浅色 25 组底层根令牌全校准与实心主按钮前景色修复
+- **彻底清零暖纸浅色模式 25 组深色派生根令牌泄漏（`src/css/60-light-theme.css`、`tests/theme-invariants.test.mjs`）**：
+  - 在 `html[data-theme="light"]` 中完整覆写 `--codex-base-surface`（`#FAF9F6`）、`--codex-base-ink`（`#1A1918`）、`--app-color-icon-primary/secondary/tertiary`、`--color-codex-icon` / `--color-codex-icon-active`、`--app-color-text-foreground-tertiary`、`--app-color-foreground-application-menu`、`--app-color-text-button-secondary`、`--color-text-mode-toggle-inactive` 以及全部主/次/三级按钮背景令牌，彻底消除顶栏标题文件夹图标（`.CompactSource-d7ZD01 svg`）发白近隐形问题（校准为 `#524F49`），全站浅色 `#ECECEC` 令牌泄漏归零。
+  - 同步覆写 `--app-color-text-button-primary` / `--color-text-primary-solid`（`#FAF9F6`）与 `--color-background-primary-solid` 常规/悬停/按下态（`#191919` / `#2E2C29` / `#141413`），彻底修复 `Tasks` 等页面实心主按钮（`+ Add`）在浅色模式下黑底黑字不可读的缺陷。
+- **浮层、菜单与 `More` 五页全量收口验收**：实机核验全局搜索（`Ctrl+K`）、`Profile` / `More` / 顶部 `File` / `Edit` / `View` / `Help` / 模式切换 / `Usage` 弹窗以及 `Images` / `Sites` / `Tasks` / `Maps` / `Agents` 共 28 个深浅态（全态 **`activeBlurs = 0`**），回归单测扩至 **`36/36` 项全绿**。
+
 ## [6.1.10] - 2026-12-15
 
 ### Settings 7 类专用控件精准隔离与深浅校准、0ms 无残影切色及 CI 升级至 Node 24 零警告

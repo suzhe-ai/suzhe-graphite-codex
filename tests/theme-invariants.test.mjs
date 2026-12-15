@@ -401,3 +401,15 @@ test("settings panel isolates color swatches, inline accent links, pet cards, qu
   assert.match(css, /\[data-settings-panel\]\s+section\s+button\.aspect-square\.border-transparent/);
   assert.match(css, /html\[data-theme="light"\]\s+\[data-settings-panel\]\s+\.Material-oi9n4Q/);
 });
+
+test("warm paper light theme overrides codex base ink, app icons, menu foreground, and button surface tokens", () => {
+  assert.match(css, /--codex-base-surface:\s*#FAF9F6\s*!important/);
+  assert.match(css, /--codex-base-ink:\s*#1A1918\s*!important/);
+  assert.match(css, /--app-color-icon-primary:\s*#1A1918\s*!important/);
+  assert.match(css, /--app-color-text-foreground-tertiary:\s*#6B6760\s*!important/);
+  assert.match(css, /--color-codex-icon:\s*#524F49\s*!important/);
+  assert.match(css, /--app-color-foreground-application-menu:\s*#1A1918\s*!important/);
+  assert.match(css, /--app-color-text-button-primary:\s*#FAF9F6\s*!important/);
+  assert.match(css, /--color-text-primary-solid:\s*#FAF9F6\s*!important/);
+  assert.match(css, /--color-background-primary-solid:\s*#191919\s*!important/);
+});
