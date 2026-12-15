@@ -10,7 +10,7 @@
   <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
   <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
-  <img alt="Version 6.1.5" src="https://img.shields.io/badge/version-6.1.5-6e6e73">
+  <img alt="Version 6.1.6" src="https://img.shields.io/badge/version-6.1.6-6e6e73">
   <img alt="5 语种本地化" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="深浅双色" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="docs/compare.png" alt="OpenAI Codex 桌面端深色石墨与暖纸浅色全组件实机展示" width="100%">
-  <br><sub>OpenAI Codex 桌面端搭载 <code>suzhe-graphite-codex 6.1.5</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、白+灰精简模型底栏）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页与弹窗的全部 14 项对比度与边框校准）。</sub>
+  <br><sub>OpenAI Codex 桌面端搭载 <code>suzhe-graphite-codex 6.1.6</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、白+灰精简模型底栏）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页与弹窗的全部 14 项对比度与边框校准）。</sub>
 </p>
 
 > [!NOTE]
@@ -57,11 +57,11 @@
 | **静态 CSS 硬门禁** | **`0` `:has()` · `0` `blur()` · `0` `.5px` 字号** | `src/css/` 共 7 个模块（构建为 `theme/custom.css`），零 `font-weight: 450`、零注释、括号严格配平、精灵全用 `steps(N, jump-none)` |
 | **运行时调度开销** | **`1` Observer + `1` 定时任务** | `src/js/` 共 10 个模块挂载于单总线 `_bus`，切后台自动暂停；`0` 后台 SQLite/磁盘遥测轮询 |
 | **深浅双色与五语兼容** | **深/浅全校准 · 5 语种（`en` / `zh-CN` / `zh-TW` / `ja` / `ko`）** | 侧栏置顶/归档、点状时间轴与长粘贴防语音误触均改用结构属性选择器，完整保留 `:dir(rtl)` 右到左语言排版 |
-| **自动化质量保障** | **26 项 `node:test` · 三系统 CI** | `build:check`、`lint`（隐私、零注释、五语占位符对齐）、主题不变量、沙箱安装/卸载、Mock CDP 守护、`autoAdopt` 配置校验与 SHA-256 ZIP 升级防篡改在 Ubuntu / macOS / Windows 并行运行 |
+| **自动化质量保障** | **30 项 `node:test` · 三系统 CI** | `build:check`、`lint`（隐私、零注释、五语占位符对齐）、主题不变量、沙箱安装/卸载、Mock CDP 守护、`autoAdopt` 配置校验与 SHA-256 ZIP 升级防篡改在 Ubuntu / macOS / Windows 并行运行 |
 
 ## 为什么选择 suzhe-graphite-codex？
 
-| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.1.5` |
+| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.1.6` |
 |---|---|---|
 | **长会话上下滑动卡顿掉帧** | 全局 `:has()` 失效链、重复 `.joined-PsQ4vh` 后代选择器与逐帧 `oklch` 滚屏遮罩导致仅 ~86 FPS 且频繁卡顿 | **深度 Blink 性能引擎 + 分区观察器**：精准清洗全局失效分支（含懒加载样式表），加入 CSS Containment，实测提升至 **137 FPS（卡顿 -96.9%）** |
 | **左侧 640px 超长密齿时间轴** | 592 条横杠顶天立地且滚屏时持续触发 transition | **反重力同款紧凑圆点脊柱（`224×20px`）**：`4×4px` 细密圆点、`4×11px` 书签胶囊、暖陶当前点与单层 0ms 悬停预览卡 |

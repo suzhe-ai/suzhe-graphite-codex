@@ -320,7 +320,46 @@ test("enter-send critical path stays zero-reflow and lifts thread draft cleanly 
   assert.match(src30, /collectPrecedingTurns/);
   assert.match(src30, /onResizeScope/);
   assert.doesNotMatch(src30, /page\.classList\.add\("cd-turn-launched"\)/);
-  const notifyMatch = src30.match(/_bus\.notifySend\s*=\s*\(scope\)\s*=>\s*\{[\s\S]*?\n\s{4}\};/);
+  const notifyMatch = src30.match(/_bus\.notifySend\s*=\s*\([^)]*\)\s*=>\s*\{[\s\S]*?\n\s{4}\};/);
   assert.ok(notifyMatch, "notifySend block not found");
   assert.doesNotMatch(notifyMatch[0], /captureLaunchOrigin\(/);
+});
+
+test("native anchor popover hosts stay transform-free and never inherit modal dialog styling", () => {
+  assert.match(css, /\[role="dialog"\]:not\(\[data-state="closed"\]\):not\(\[popover\]\):not\(\.anchorHost-Owt6x_\)/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[role="dialog"\]:not\(\[popover\]\):not\(\.anchorHost-Owt6x_\)/);
+  assert.match(css, /\.anchorHost-Owt6x_,\s*\[popover\]\[role="dialog"\]\s*\{[^}]*transform:\s*none\s*!important/);
+  assert.match(css, /\.anchorHost-Owt6x_\s*>\s*\.surface-tkBoA3/);
+});
+
+test("inline tool approval cards fuse split buttons to 8px monochrome and reset transcript kbd styles", () => {
+  assert.match(css, /\[data-codex-approval-surface\],\s*\.Material-oi9n4Q\[data-avatar-overlay-material-variant="transcript-card"\]/);
+  assert.match(css, /\[data-codex-approval-surface\]\s+button\.rounded-e-none[\s\S]*?border-radius:\s*8px 0 0 8px\s*!important/);
+  assert.match(css, /\[data-codex-approval-surface\]\s+button\.rounded-s-none[\s\S]*?border-radius:\s*0 8px 8px 0\s*!important/);
+  assert.match(css, /\[data-turn-transcript\]\s+\[data-codex-approval-surface\]\s+button\s+kbd/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-codex-approval-surface\]/);
+});
+
+test("optimistic send bubble and three-state stop feedback stay zero-reflow and self-cleaning", () => {
+  const src20 = fs.readFileSync(path.join(root, "src", "js", "20-composer-and-paste.js"), "utf8");
+  const src30 = fs.readFileSync(path.join(root, "src", "js", "30-messages-and-motion.js"), "utf8");
+  assert.match(src20, /markStopping/);
+  assert.match(src20, /clearStoppingMark/);
+  assert.match(src20, /!isStopActionBtn\(anyCompBtn\)/);
+  assert.match(src30, /mountOptimisticBubble/);
+  assert.match(src30, /clearOptimisticBubble/);
+  assert.match(css, /\.cd-opt-bubble/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.cd-opt-bubble/);
+  assert.match(css, /\[data-composer-body\]\[data-cd-stopping="1"\]\s+button\[aria-label="Stop"\]::before/);
+  assert.match(css, /\[data-cd-stopping="1"\]\s+\[data-cd-status-row="1"\]/);
+});
+
+test("upgraded Codex 26.1212 UI-kit hashes and sidebar data-loading-indicator spinner stay covered", () => {
+  assert.match(css, /\.ModalBackdrop-yCJ6FA/);
+  assert.match(css, /\.Modal-U4s2EL/);
+  assert.match(css, /\.Popover-z3JOpa/);
+  assert.match(css, /\.Tooltip-gfb6zR/);
+  assert.match(css, /\.app-shell-left-panel\s+\[data-loading-indicator\]/);
+  assert.match(css, /\.app-shell-left-panel\s+\[data-loading-indicator\]\s*>\s*svg/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.app-shell-left-panel\s+\[data-loading-indicator\]/);
 });

@@ -2,6 +2,20 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.6] - 2026-12-15
+
+### Frame-1 Optimistic Send Bubble, 0ms Three-State Stop Feedback, Inline Approval Card & Codex 26.1212 Parity
+- **Frame-1 Optimistic Send Bubble & Seamless Microtask Handoff (`src/js/30-messages-and-motion.js`, `src/js/20-composer-and-paste.js`, `src/css/40-motion-and-indicators.css`, `src/css/60-light-theme.css`)**:
+  - Kept `_bus.notifySend()` zero-reflow while scheduling a Frame-1 `.cd-opt-bubble` launch in the clear `+18px` bay above the composer (matching real user bubble geometry, padding, typography, and Dark `#252525` / Light `#F0EEE7` tokens with `0px` horizontal delta) to bridge Codex's `300–1700ms` IPC turn-creation wait.
+  - Snapshotted pre-send bubbles so existing/recycled turns never prematurely dismiss the optimistic bubble; on real bubble mount, removed `.cd-opt-bubble` in the exact same microtask (`~2.6ms`, zero double-bubble) and applied a smooth `190ms` GPU `.cd-opt-handoff-settle` glide across the vertical delta, with full self-cleaning on thread switch, wheel-up detach, key abort, and `3.2s` guard timer.
+- **0ms Three-State Stop/Cancel Feedback (`src/js/20-composer-and-paste.js`, `src/css/30-composer-and-home.css`, `src/css/40-motion-and-indicators.css`, `src/css/60-light-theme.css`, `src/js/70-observer-and-cleanup.js`)**:
+  - Skipped redundant `flushAllPatchedComposers()` on `Stop` clicks and applied `data-cd-stopping="1"` synchronously at `0ms` across Dark & Warm Paper Light: muted neutral cancelling pill + dimmed squircle + 2× supersampled conic-gradient spinning ring (`cd-ring-spin`) + immediate `opacity: 0.42` calm fade on `[data-cd-status-row="1"]` / `[data-shimmer-visibility-root]`.
+  - Distinguished initial handshake `Stop:disabled` breathing pulse, clickable solid red squircle, and cancelling state; routed `Stop` removal through `dCompUrgent` so `data-cd-stopping` resets within a single frame (`~22ms`) after backend abort completes.
+- **Fixed Misplaced Sidebar Project HoverCard (`src/css/00-tokens-and-base.css`, `src/css/60-light-theme.css`)**: Excluded Codex's native CSS Anchor Positioning popover host (`[popover][role="dialog"]` / `.anchorHost-Owt6x_`) from modal dialog `transform` animations (which previously trapped `position: fixed` `.surface-tkBoA3` at `(0, 0)` top-left) and polished its Dark & Warm Paper Light card surface (`deltaY = 0px` beside the hovered project row).
+- **Overhauled Inline Tool Approval Cards (`src/css/20-thread-and-typography.css`, `src/css/60-light-theme.css`)**: Styled `[data-codex-approval-surface]` and `.Material-oi9n4Q[data-avatar-overlay-material-variant="transcript-card"]` across Dark & Light — fused `CompoundButton` `Allow once | ▾` split controls into seamless `8px` monochrome buttons (`seamGap = 0px`, Dark `#EFEFEF/#191919`, Light `#191919/#EFEFEF`), tuned `Deny` secondary contrast, and reset transcript `<kbd>` overrides inside approval buttons.
+- **OpenAI Codex `26.1212.4238.0` Upgrade Parity (`src/css/00-tokens-and-base.css`, `src/css/10-titlebar-and-sidebar.css`, `src/css/40-motion-and-indicators.css`, `src/css/60-light-theme.css`, `src/js/10-shell-and-sidebar.js`, `src/js/30-messages-and-motion.js`)**: Added dual-version coverage for the 5 drifted UI-kit CSS Module hashes (`Modal-U4s2EL/W9wYjS`, `ModalBackdrop-yCJ6FA/Gf_Ouc`, `Popover-z3JOpa/DoOisf/sDFXl1`, `Tooltip-gfb6zR/U4x2DG`, `LoadingIndicator-KBHURR/LKr2My/FXNvCq`) and extended the crisp 2× supersampled sidebar `cd-ring-spin` spinner (plus hidden/unfocused pause and step-plan detection) to Codex's new `[data-loading-indicator]` markup.
+- **Regression Coverage**: Expanded `tests/theme-invariants.test.mjs` to **`30/30` `node:test` cases passing**.
+
 ## [6.1.5] - 2026-12-15
 
 ### Single-Status-Sprite Guard & Zero-Reflow Enter-Send Continuity

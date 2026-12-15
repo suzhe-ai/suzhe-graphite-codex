@@ -884,6 +884,77 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   color: #FF6B68 !important;
 }
 
+[data-composer-body] button[aria-label="Stop"]:not(:disabled):active,
+[data-composer-body] button[aria-label="停止"]:not(:disabled):active,
+[data-composer-body] button[aria-label*="stop" i]:not(:disabled):active,
+[data-composer-rows] button.bg-neutral-solid:not(:disabled):active {
+  background-color: #323232 !important;
+  transform: scale(0.94) !important;
+  transition-duration: 0ms !important;
+}
+
+[data-composer-body] button[aria-label="Stop"]:disabled,
+[data-composer-body] button[aria-label="停止"]:disabled,
+[data-composer-body] button[aria-label*="stop" i]:disabled,
+[data-composer-rows] button.bg-neutral-solid:disabled {
+  background-color: #303030 !important;
+  cursor: default !important;
+  transform: none !important;
+}
+
+[data-composer-body] button[aria-label="Stop"]:disabled::after,
+[data-composer-body] button[aria-label="停止"]:disabled::after,
+[data-composer-body] button[aria-label*="stop" i]:disabled::after,
+[data-composer-rows] button.bg-neutral-solid:disabled::after {
+  background-color: #D96865 !important;
+  animation: cd-sending-pulse 1050ms ease-in-out infinite !important;
+}
+
+[data-composer-body][data-cd-stopping="1"] button[aria-label="Stop"],
+[data-composer-body][data-cd-stopping="1"] button[aria-label="停止"],
+[data-composer-body][data-cd-stopping="1"] button[aria-label*="stop" i],
+[data-composer-body][data-cd-stopping="1"] button.bg-neutral-solid {
+  background-color: #303030 !important;
+  cursor: progress !important;
+  transform: none !important;
+}
+
+[data-composer-body][data-cd-stopping="1"] button[aria-label="Stop"]::after,
+[data-composer-body][data-cd-stopping="1"] button[aria-label="停止"]::after,
+[data-composer-body][data-cd-stopping="1"] button[aria-label*="stop" i]::after,
+[data-composer-body][data-cd-stopping="1"] button.bg-neutral-solid::after {
+  width: 7px !important;
+  height: 7px !important;
+  border-radius: 2px !important;
+  background-color: #A05A59 !important;
+  animation: none !important;
+}
+
+[data-composer-body][data-cd-stopping="1"] button[aria-label="Stop"]::before,
+[data-composer-body][data-cd-stopping="1"] button[aria-label="停止"]::before,
+[data-composer-body][data-cd-stopping="1"] button[aria-label*="stop" i]::before,
+[data-composer-body][data-cd-stopping="1"] button.bg-neutral-solid::before {
+  content: "" !important;
+  position: absolute !important;
+  left: -4px !important;
+  top: -4px !important;
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+  background: conic-gradient(from 0deg, rgba(255, 255, 255, 0) 0deg, rgba(255, 255, 255, 0) 90deg, rgba(236, 86, 83, 0.9) 348deg, rgba(255, 255, 255, 0) 360deg) !important;
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px), #000 calc(100% - 0.5px), transparent 100%) !important;
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px), #000 calc(100% - 0.5px), transparent 100%) !important;
+  will-change: transform !important;
+  animation: cd-ring-spin 950ms linear infinite !important;
+}
+
+[data-cd-stopping="1"] [data-cd-status-row="1"],
+[data-cd-stopping="1"] [data-shimmer-visibility-root] {
+  opacity: 0.42 !important;
+  transition: opacity 120ms ease-out !important;
+}
+
 [data-composer-body] button[data-dictation-button] {
   color: var(--cd-ink-2) !important;
   border-radius: 8px !important;

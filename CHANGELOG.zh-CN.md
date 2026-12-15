@@ -2,6 +2,20 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.6] - 2026-12-15
+
+### 首帧乐观发送气泡、0ms 三态取消反馈、内联工具审批卡与 Codex 26.1212 升级全适配
+- **首帧乐观发送气泡与零重影无缝交接（`src/js/30-messages-and-motion.js`、`src/js/20-composer-and-paste.js`、`src/css/40-motion-and-indicators.css`、`src/css/60-light-theme.css`）**：
+  - `_bus.notifySend()` 保持零回流，在首帧 `rAF` 于输入框上方 `+18px` 留白区弹出与真实气泡像素对齐（横向误差 `0px`、深色 `#252525` / 浅色 `#F0EEE7`）的 `.cd-opt-bubble`，填补 Codex 主进程建 turn 期间 `300–1700ms` 的对话区空白。
+  - 发送瞬间快照已有气泡基线，杜绝旧气泡或虚拟列表复用节点误清乐观气泡；真实气泡挂载后同微任务（`~2.6ms`）清零乐观气泡并衔接 `190ms` GPU 平滑上移（`.cd-opt-handoff-settle`），同时覆盖切会话、滚轮上滑、键入中断与 `3.2s` 兜底清理。
+- **取消按钮三态 0ms 反馈与状态行即时降暗（`src/js/20-composer-and-paste.js`、`src/css/30-composer-and-home.css`、`src/css/40-motion-and-indicators.css`、`src/css/60-light-theme.css`、`src/js/70-observer-and-cleanup.js`）**：
+  - 点击 `Stop` 跳过不必要的 `flushAllPatchedComposers()`，并在 `0ms` 同步挂上 `data-cd-stopping="1"`：按钮即刻切为柔和灰底 + 暗红方块 + 2× 超采样旋转取消环（`cd-ring-spin`），同时把 `Thinking` 状态行降暗至 `opacity: 0.42`。
+  - 区分初始握手态（`Stop:disabled` 呼吸脉冲）、可点实心红方块与取消中态；`Stop` 卸载时经 `dCompUrgent` 首帧复位（实测 `~22ms` 自动清除）。
+- **修复侧栏项目悬停卡飞到左上角错位（`src/css/00-tokens-and-base.css`、`src/css/60-light-theme.css`）**：将原生 CSS Anchor Positioning 浮层宿主（`[popover][role="dialog"]` / `.anchorHost-Owt6x_`）排除出模态弹窗 `transform` 动画，修复悬停 `Projects` 目录时 `.surface-tkBoA3` 被困在窗口 `(0, 0)` 的问题，并补齐深浅双色边框与悬停态（`deltaY = 0px` 贴齐项目行）。
+- **重制内联工具审批卡（`call_tool`）（`src/css/20-thread-and-typography.css`、`src/css/60-light-theme.css`）**：全面适配 `[data-codex-approval-surface]` 与 `.Material-oi9n4Q[data-avatar-overlay-material-variant="transcript-card"]`，消除 `CompoundButton` 双胶囊撞缝并将 `Allow once | ▾` 融合为 `8px` 中性单色连体钮（`seamGap = 0px`，深 `#EFEFEF/#191919`、浅 `#191919/#EFEFEF`），校准 `Deny` 按钮与内嵌 `<kbd>` 键帽深浅双色。
+- **适配 `OpenAI.Codex 26.1212.4238.0` 升级漂移（`src/css/00-tokens-and-base.css`、`src/css/10-titlebar-and-sidebar.css`、`src/css/40-motion-and-indicators.css`、`src/css/60-light-theme.css`、`src/js/10-shell-and-sidebar.js`、`src/js/30-messages-and-motion.js`）**：同步覆盖 5 组漂移的 UI 组件哈希（`Modal-U4s2EL/W9wYjS`、`ModalBackdrop-yCJ6FA/Gf_Ouc`、`Popover-z3JOpa/DoOisf/sDFXl1`、`Tooltip-gfb6zR/U4x2DG`、`LoadingIndicator-KBHURR/LKr2My/FXNvCq`），并将侧栏 2× 超采样渐变转圈、失焦暂停与步骤卡片识别扩展覆盖至新版 `[data-loading-indicator]`。
+- **回归测试**：在 `tests/theme-invariants.test.mjs` 新增 4 组不变量回归测试（总计 **`30/30` 项 `node:test` 全绿**）。
+
 ## [6.1.5] - 2026-12-15
 
 ### 彻底根治双状态机重影与回车发送零回流体感优化

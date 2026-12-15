@@ -45,6 +45,13 @@
     let sendFollowRaf = 0;
     const sendFollowTimers = new Set();
     const hydratedViewports = new WeakSet();
+    let optBubbleEl = null;
+    let optBubbleRaf = 0;
+    let optBubbleTimer = 0;
+    let optBubbleToken = 0;
+    let optSeenBubbles = null;
+    let optBaseCount = 0;
+    let optExpectedNorm = "";
     let cachedScopePage = null;
     let cachedScopeW = -1;
     const onResizeScope = () => {
@@ -225,6 +232,86 @@
       return card;
     };
 
+    const clearOptimisticBubble = () => {
+      optBubbleToken = 0;
+      optSeenBubbles = null;
+      optBaseCount = 0;
+      optExpectedNorm = "";
+      if (optBubbleRaf) {
+        cancelAnimationFrame(optBubbleRaf);
+        optBubbleRaf = 0;
+      }
+      if (optBubbleTimer) {
+        window.clearTimeout(optBubbleTimer);
+        timers.delete(optBubbleTimer);
+        optBubbleTimer = 0;
+      }
+      if (optBubbleEl) {
+        optBubbleEl.remove();
+        optBubbleEl = null;
+      }
+    };
+    _bus.clearOptimisticBubble = clearOptimisticBubble;
+
+    const mountOptimisticBubble = (card, text, sendToken) => {
+      if (!card || !card.isConnected || !text || document.hidden || lastSendAt !== sendToken) return;
+      const vp = getActiveTimelineViewport(card);
+      if (!vp || !vp.isConnected) return;
+      const cr = card.getBoundingClientRect();
+      const vr = vp.getBoundingClientRect();
+      if (cr.width < 120 || vr.height < 120) return;
+      const colRight = Math.min(vr.right - 16, cr.right - 16);
+      const colW = Math.max(260, Math.min(733, cr.width - 32));
+      const maxW = Math.round(colW * 0.7);
+      const turns = vp.querySelectorAll("[data-virtualized-turn]");
+      const lastTurn = turns.length ? turns[turns.length - 1] : null;
+      let lastBottom = 0;
+      if (lastTurn) {
+        const innerBlocks = lastTurn.querySelectorAll('[data-turn-response], [data-user-message-bubble="true"], [data-local-conversation-final-assistant]');
+        const anchorEl = innerBlocks.length ? innerBlocks[innerBlocks.length - 1] : lastTurn;
+        lastBottom = anchorEl.getBoundingClientRect().bottom;
+      }
+      const useTop = Boolean(lastTurn && lastBottom >= vr.top + 8 && lastBottom < cr.top - 160);
+
+      const savedSeen = optSeenBubbles;
+      const savedBase = optBaseCount;
+      const savedNorm = optExpectedNorm;
+      clearOptimisticBubble();
+      optBubbleToken = sendToken;
+      optSeenBubbles = savedSeen;
+      optBaseCount = savedBase;
+      optExpectedNorm = savedNorm;
+      const wrap = document.createElement("div");
+      wrap.className = "cd-opt-launch-wrap";
+      wrap.setAttribute("data-cdx-ui", "1");
+      wrap.style.right = Math.max(16, Math.round(window.innerWidth - colRight)) + "px";
+      wrap.style.maxWidth = maxW + "px";
+      if (useTop) {
+        wrap.style.top = Math.round(Math.max(vr.top + 16, lastBottom + 18)) + "px";
+      } else {
+        wrap.style.bottom = Math.round(Math.max(88, window.innerHeight - cr.top + 18)) + "px";
+      }
+
+      const bub = document.createElement("div");
+      bub.className = "cd-opt-bubble";
+      bub.textContent = text;
+      if (!reduceMotion.matches) {
+        const estTop = useTop ? Math.max(vr.top + 16, lastBottom + 18) : cr.top - 62;
+        const dy = Math.round(Math.min(280, Math.max(52, cr.top - estTop)));
+        const dx = Math.round(Math.max(-160, Math.min(0, (cr.left + cr.width * 0.36 - (colRight - Math.min(maxW, 240) * 0.5)) * 0.48)));
+        bub.style.setProperty("--cd-fly-x", dx + "px");
+        bub.style.setProperty("--cd-fly-y", dy + "px");
+        bub.classList.add("cd-imessage-launch");
+      }
+      wrap.appendChild(bub);
+      document.body.appendChild(wrap);
+      optBubbleEl = wrap;
+      optBubbleTimer = armTimer(() => {
+        optBubbleTimer = 0;
+        clearOptimisticBubble();
+      }, 3200);
+    };
+
     const resolveComposerCard = (scope) =>
       (scope && scope.matches && scope.matches("[data-composer-body]") ? scope : null) ||
       (scope && scope.querySelector && scope.querySelector("[data-composer-body]")) ||
@@ -241,13 +328,14 @@
 
     _bus.captureSendOrigin = captureLaunchOrigin;
 
-    _bus.notifySend = (scope) => {
+    _bus.notifySend = (scope, payloadText) => {
       const now = performance.now();
       lastSendAt = now;
       lastAnswerRevealUntil = now + 12000;
       navDetached = false;
       navDetachedUntil = 0;
       cancelSendFollow();
+      clearOptimisticBubble();
       if (typeof _bus.markSendActive === "function") _bus.markSendActive();
       fireComposerRecoil(scope);
       if (typeof _bus.clearNewDivider === "function") _bus.clearNewDivider();
@@ -256,6 +344,28 @@
         Boolean(scope && scope.closest && scope.closest(".HomeComposer-Qhi6gi"));
       if (!isHome) {
         const sendToken = now;
+        const cleanText = typeof payloadText === "string" ? payloadText.trim() : "";
+        const scopePage =
+          (scope && scope.closest && scope.closest("[data-app-shell-active-page], [data-app-shell-main-pane]")) ||
+          _bus.getActivePage();
+        const existing = scopePage && scopePage.querySelectorAll ? scopePage.querySelectorAll('[data-user-message-bubble="true"]') : null;
+        const seenSnap = new WeakSet();
+        if (existing) {
+          for (let i = 0; i < existing.length; i++) {
+            seenSnap.add(existing[i]);
+            animatedBubbles.add(existing[i]);
+          }
+        }
+        optSeenBubbles = seenSnap;
+        optBaseCount = existing ? existing.length : 0;
+        optExpectedNorm = cleanText ? cleanText.replace(/\s+/g, " ").slice(0, 60) : "";
+        if (cleanText && cleanText.length <= 1200 && lastLaunchCard) {
+          const cardRef = lastLaunchCard;
+          optBubbleRaf = requestAnimationFrame(() => {
+            optBubbleRaf = 0;
+            mountOptimisticBubble(cardRef, cleanText, sendToken);
+          });
+        }
         const fallbackId = armTimer(() => {
           sendFollowTimers.delete(fallbackId);
           if (lastSendAt !== sendToken || navDetached || document.hidden) return;
@@ -306,6 +416,8 @@
     _bus.beginSwitch = (targetTid) => {
       endSwitch();
       cancelSendFollow();
+      clearOptimisticBubble();
+      if (typeof _bus.clearStopping === "function") _bus.clearStopping();
       if (typeof _bus.flushComposerDrafts === "function") _bus.flushComposerDrafts();
       if (typeof _bus.closePasteModal === "function") _bus.closePasteModal();
       navDetached = false;
@@ -696,7 +808,7 @@
           const stAttr = (el.getAttribute("data-status") || el.getAttribute("data-step-status") || "").toLowerCase();
           const cls = String(el.className || "");
           const hasStrike = Boolean(el.querySelector(".line-through, del, s")) || cls.includes("line-through");
-          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC"));
+          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, [data-loading-indicator]"));
           const status = stAttr === "completed" || stAttr === "done" || hasStrike ? "completed" : stAttr === "in_progress" || hasSpin ? "in_progress" : "pending";
           out.push({ step, status });
         }
@@ -811,6 +923,7 @@
       const onWheel = (ev) => {
         if (ev.deltaY < -2) {
           cancelSendFollow();
+          clearOptimisticBubble();
           navDetached = true;
           navDetachedUntil = performance.now() + 6500;
         } else if (ev.deltaY > 2 && navDetached) {
@@ -945,9 +1058,56 @@
           animatedBubbles.add(b);
           if (i === bubbles.length - 1) {
             if (recentSend) {
-              lastSendAt = 0;
-              justLaunched = true;
-              flyInUserBubble(b, 0);
+              const isExistingPreSend = Boolean(optSeenBubbles && optSeenBubbles.has(b));
+              const bubbleNorm = (b.textContent || "").replace(/\s+/g, " ").trim().slice(0, 60);
+              const matchesOpt =
+                !isExistingPreSend &&
+                (!optExpectedNorm ||
+                  bubbleNorm === optExpectedNorm ||
+                  bubbleNorm.startsWith(optExpectedNorm.slice(0, 24)) ||
+                  bubbles.length > optBaseCount);
+              if (matchesOpt) {
+                const hadOptBubble = Boolean(optBubbleEl);
+                const optTopBefore = hadOptBubble ? optBubbleEl.getBoundingClientRect().top : 0;
+                lastSendAt = 0;
+                justLaunched = true;
+                clearOptimisticBubble();
+                if (hadOptBubble) {
+                  if (typeof _bus.clearSendingIfEmpty === "function") _bus.clearSendingIfEmpty();
+                  stabilizeAfterSend(b);
+                  const turn = b.closest("[data-virtualized-turn]");
+                  if (!reduceMotion.matches && !document.hidden && optTopBefore > 0) {
+                    const realTop = b.getBoundingClientRect().top;
+                    const handoffDy = Math.round(optTopBefore - realTop);
+                    if (handoffDy >= 8 && handoffDy <= 180) {
+                      if (turn) turn.classList.add("cd-turn-flight-unclip");
+                      b.style.setProperty("--cd-handoff-y", handoffDy + "px");
+                      b.classList.add("cd-opt-handoff-settle");
+                      const endSettle = () => {
+                        b.removeEventListener("animationend", endSettle);
+                        b.classList.remove("cd-opt-handoff-settle");
+                        b.style.removeProperty("--cd-handoff-y");
+                        if (turn && turn.isConnected) turn.classList.remove("cd-turn-flight-unclip");
+                      };
+                      b.addEventListener("animationend", endSettle);
+                      armTimer(endSettle, 240);
+                    }
+                  }
+                  if (turn) {
+                    const nextTurn = turn.nextElementSibling;
+                    turn.classList.add("cd-turn-launched");
+                    if (nextTurn && nextTurn.hasAttribute && nextTurn.hasAttribute("data-virtualized-turn")) {
+                      nextTurn.classList.add("cd-turn-launched");
+                    }
+                    armTimer(() => {
+                      if (turn.isConnected) turn.classList.remove("cd-turn-launched");
+                      if (nextTurn && nextTurn.isConnected) nextTurn.classList.remove("cd-turn-launched");
+                    }, 560);
+                  }
+                } else {
+                  flyInUserBubble(b, 0);
+                }
+              }
             } else if (
               vpHydrated &&
               !switchPane &&
@@ -1034,6 +1194,7 @@
     onClean(() => {
       endSwitch();
       cancelSendFollow();
+      clearOptimisticBubble();
       for (const id of timers) window.clearTimeout(id);
       timers.clear();
       for (const [, detach] of boundViewports) detach();
@@ -1045,9 +1206,10 @@
       document.querySelectorAll('[data-user-message-bubble="true"]').forEach((b) => {
         b.removeAttribute("data-cd-um-folded");
         b.removeAttribute("data-cd-um-user-open");
-        b.classList.remove("cd-imessage-launch", "cd-scroll-flash");
+        b.classList.remove("cd-imessage-launch", "cd-opt-handoff-settle", "cd-scroll-flash");
         b.style.removeProperty("--cd-fly-x");
         b.style.removeProperty("--cd-fly-y");
+        b.style.removeProperty("--cd-handoff-y");
         if (b.firstElementChild) {
           b.firstElementChild.style.display = "";
           b.firstElementChild.removeAttribute("data-cd-um-body");

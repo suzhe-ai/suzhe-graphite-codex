@@ -579,15 +579,36 @@
     };
 
     let sendTimer = 0;
-    const clearSendingMark = () => {
+    let stopTimer = 0;
+    const clearStoppingMark = () => {
+      if (stopTimer) {
+        window.clearTimeout(stopTimer);
+        stopTimer = 0;
+      }
+      document.querySelectorAll('[data-cd-stopping="1"]').forEach((el) => el.removeAttribute("data-cd-stopping"));
+    };
+    const markStopping = (body) => {
+      if (!body || !body.isConnected) return;
+      clearStoppingMark();
+      body.setAttribute("data-cd-stopping", "1");
+      const page = body.closest && body.closest("[data-app-shell-active-page], [data-app-shell-main-pane]");
+      if (page) page.setAttribute("data-cd-stopping", "1");
+      stopTimer = window.setTimeout(() => {
+        stopTimer = 0;
+        clearStoppingMark();
+      }, 6000);
+    };
+    const clearSendingMark = (clearOpt) => {
       if (sendTimer) {
         window.clearTimeout(sendTimer);
         sendTimer = 0;
       }
       document.querySelectorAll('[data-cd-sending="1"]').forEach((el) => el.removeAttribute("data-cd-sending"));
+      if (clearOpt && typeof _bus.clearOptimisticBubble === "function") _bus.clearOptimisticBubble();
     };
     const markSending = (body) => {
       if (!body || !body.isConnected) return;
+      clearStoppingMark();
       clearSendingMark();
       body.setAttribute("data-cd-sending", "1");
       const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
@@ -597,11 +618,19 @@
       }, inHome ? 5000 : 1600);
     };
     const syncSendingState = (body) => {
-      if (!body || body.getAttribute("data-cd-sending") !== "1") return;
+      if (!body) return;
+      if (body.getAttribute("data-cd-stopping") === "1") {
+        const hasStop = Boolean(
+          body.querySelector('button[aria-label="Stop"], button[aria-label="停止"], button[aria-label*="stop" i], button.bg-neutral-solid')
+        );
+        if (!hasStop) clearStoppingMark();
+      }
+      if (body.getAttribute("data-cd-sending") !== "1") return;
       const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
       const hasText = Boolean(ed && (ed.textContent || "").trim());
       if (!hasText && !body.querySelector("[data-visible-attachments]")) clearSendingMark();
     };
+    _bus.clearStopping = clearStoppingMark;
     _bus.clearSendingIfEmpty = () => {
       document.querySelectorAll('[data-composer-body][data-cd-sending="1"]').forEach((b) => syncSendingState(b));
     };
@@ -1031,7 +1060,7 @@
       const targetEl = ev.target;
       const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
       if (ev.key && !isEnterKey && targetEl && targetEl.closest && targetEl.closest('[data-composer-body][data-cd-sending="1"]')) {
-        clearSendingMark();
+        clearSendingMark(true);
       }
       let flushedThisKey = false;
       if (isEnterKey || ev.key === "Escape" || ev.key === "Tab" || ((ev.ctrlKey || ev.metaKey) && ev.key)) {
@@ -1050,13 +1079,19 @@
       if (typeof _bus.invalidateCodeBlockCache === "function") _bus.invalidateCodeBlockCache();
       const docs = docsByKey.get(getBucketKey());
       if (!docs || !docs.length) {
-        const hasPayload = Boolean((ed.textContent || "").trim() || body.querySelector("[data-visible-attachments]"));
+        const rawText = (ed.textContent || "").trim();
+        const hasAtt = Boolean(body.querySelector("[data-visible-attachments]"));
+        const hasPayload = Boolean(rawText || hasAtt);
         if (!ev.ctrlKey && !ev.metaKey && hasPayload) {
           const sendBtn = body.querySelector('button[aria-label="Send"], button[aria-label="发送"], button.bg-composer-primary');
           const sendBlocked = Boolean(sendBtn && (sendBtn.disabled || sendBtn.getAttribute("aria-disabled") === "true"));
           if (!sendBlocked) {
+            const hasStop = Boolean(
+              body.querySelector('button[aria-label="Stop"], button[aria-label="停止"], button[aria-label*="stop" i], button.bg-neutral-solid')
+            );
+            const optText = !hasAtt && !hasStop && rawText && !rawText.startsWith("/") ? rawText : "";
             markSending(body);
-            if (typeof _bus.notifySend === "function") _bus.notifySend(body);
+            if (typeof _bus.notifySend === "function") _bus.notifySend(body, optText);
           }
         }
         return;
@@ -1083,6 +1118,11 @@
       let flushedClick = false;
       const anyCompBtn = ev.target && ev.target.closest && ev.target.closest("[data-composer-body] button:not(:disabled)");
       if (anyCompBtn) {
+        if (isStopActionBtn(anyCompBtn)) {
+          const stopBody = anyCompBtn.closest("[data-composer-body]");
+          if (stopBody && anyCompBtn.getAttribute("aria-disabled") !== "true") markStopping(stopBody);
+          return;
+        }
         flushAllPatchedComposers();
         flushedClick = true;
       }
@@ -1092,12 +1132,15 @@
       if (!body) return;
       if (!flushedClick) flushAllPatchedComposers();
       const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
-      const hasPayload = Boolean((ed && (ed.textContent || "").trim()) || body.querySelector("[data-visible-attachments]"));
+      const rawText = (ed && (ed.textContent || "").trim()) || "";
+      const hasAtt = Boolean(body.querySelector("[data-visible-attachments]"));
+      const hasPayload = Boolean(rawText || hasAtt);
       const docs = docsByKey.get(getBucketKey());
       if (!docs || !docs.length) {
         if (!hasPayload) return;
+        const optText = !hasAtt && rawText && !rawText.startsWith("/") ? rawText : "";
         markSending(body);
-        if (typeof _bus.notifySend === "function") _bus.notifySend(body);
+        if (typeof _bus.notifySend === "function") _bus.notifySend(body, optText);
         return;
       }
       ev.preventDefault();
@@ -1114,7 +1157,7 @@
       const t = ev.target;
       if (!t || !t.closest) return;
       const anyCompBtn = t.closest("[data-composer-body] button:not(:disabled)");
-      if (anyCompBtn) flushAllPatchedComposers();
+      if (anyCompBtn && !isStopActionBtn(anyCompBtn)) flushAllPatchedComposers();
       const sendBtn = t.closest(SEND_BTN_SEL);
       if (sendBtn && !isVoiceActionBtn(sendBtn) && !isStopActionBtn(sendBtn)) {
         const body = sendBtn.closest("[data-composer-body]");
@@ -1153,7 +1196,8 @@
 
     onClean(() => {
       closeModal();
-      clearSendingMark();
+      clearStoppingMark();
+      clearSendingMark(true);
       for (const entry of [...activeComposerPatches]) unpatchComposerEntry(entry);
       window.removeEventListener("pagehide", onPageHideFlush);
       document.removeEventListener("focusin", onComposerFocusIn, true);

@@ -475,13 +475,22 @@ body,
 [data-codex-window-type="electron"] .backdrop-blur-2xl,
 .settings-dialog-backdrop,
 .ModalBackdrop-pe1l3v,
+.ModalBackdrop-yCJ6FA,
+.ModalBackdrop-Gf_Ouc,
 .beaconModalOverlay-M55fyr,
 .command-menu-dialog [cmdk-root],
 .command-menu-dialog [data-cmdk-root],
 .unified-search-dialog [cmdk-root],
 .Popover-L4KKPp,
+.Popover-z3JOpa,
+.Popover-DoOisf,
+.Popover-sDFXl1,
 .Tooltip-sLfqIo,
+.Tooltip-gfb6zR,
+.Tooltip-U4x2DG,
 .Modal-jjEbVG,
+.Modal-U4s2EL,
+.Modal-W9wYjS,
 .ghostSecondaryPillBackground-mV3Y7o,
 .background-uNUrfY,
 [data-radix-popper-content-wrapper] > div,
@@ -517,6 +526,9 @@ body,
 [role="menu"],
 [role="listbox"],
 .Popover-L4KKPp,
+.Popover-z3JOpa,
+.Popover-DoOisf,
+.Popover-sDFXl1,
 .suggestionMenu-EeXWU_,
 .compactSuggestionMenu-PCnzJo,
 [data-radix-popper-content-wrapper] > div,
@@ -918,6 +930,8 @@ body,
 
 [role="tooltip"],
 .Tooltip-sLfqIo,
+.Tooltip-gfb6zR,
+.Tooltip-U4x2DG,
 [data-radix-tooltip-content] {
   background-color: var(--cd-surface-3) !important;
   background-image: none !important;
@@ -958,9 +972,11 @@ body,
   to { opacity: 1; }
 }
 
-[role="dialog"]:not([data-state="closed"]),
+[role="dialog"]:not([data-state="closed"]):not([popover]):not(.anchorHost-Owt6x_),
 .codex-dialog:not([data-state="closed"]),
 .Modal-jjEbVG:not([data-state="closed"]),
+.Modal-U4s2EL:not([data-state="closed"]),
+.Modal-W9wYjS:not([data-state="closed"]),
 .settings-dialog:not([data-state="closed"]),
 .command-menu-dialog [cmdk-root],
 .command-menu-dialog [data-cmdk-root],
@@ -975,9 +991,50 @@ body,
   animation: cd-dialog-in 120ms var(--cd-ease-out) both;
 }
 
-[role="dialog"][data-state="closed"],
+.anchorHost-Owt6x_,
+[popover][role="dialog"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+.anchorHost-Owt6x_ > .surface-tkBoA3,
+[popover][role="dialog"] > .surface-tkBoA3,
+[popover][role="dialog"] > .card-wbKLhh {
+  background-color: var(--cd-surface-3) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--cd-shadow-popover) !important;
+  color: var(--cd-ink-1) !important;
+  font-family: var(--cd-sans) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.anchorHost-Owt6x_ > .surface-tkBoA3 hr,
+.anchorHost-Owt6x_ > .surface-tkBoA3 [role="separator"],
+.anchorHost-Owt6x_ > .surface-tkBoA3 .border-t,
+.anchorHost-Owt6x_ > .surface-tkBoA3 .border-b,
+[popover][role="dialog"] > .surface-tkBoA3 .border-t,
+[popover][role="dialog"] > .surface-tkBoA3 .border-b {
+  border-color: rgba(255, 255, 255, 0.075) !important;
+}
+
+.anchorHost-Owt6x_ > .surface-tkBoA3 button:hover,
+[popover][role="dialog"] > .surface-tkBoA3 button:hover {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 8px !important;
+}
+
+[role="dialog"][data-state="closed"]:not([popover]):not(.anchorHost-Owt6x_),
 .codex-dialog[data-state="closed"],
 .Modal-jjEbVG[data-state="closed"],
+.Modal-U4s2EL[data-state="closed"],
+.Modal-W9wYjS[data-state="closed"],
 .settings-dialog[data-state="closed"],
 [data-radix-dialog-overlay][data-state="closed"] {
   animation: none !important;
@@ -1026,6 +1083,8 @@ body,
 .codex-dialog-overlay,
 .settings-dialog-backdrop,
 .ModalBackdrop-pe1l3v,
+.ModalBackdrop-yCJ6FA,
+.ModalBackdrop-Gf_Ouc,
 [data-state="open"][data-radix-dialog-overlay] {
   background-color: rgba(0, 0, 0, 0.56) !important;
   backdrop-filter: none !important;
@@ -1336,9 +1395,11 @@ body,
   color: #F3F3F3 !important;
 }
 
-html[data-cd-window-hidden="1"] [role="dialog"],
+html[data-cd-window-hidden="1"] [role="dialog"]:not([popover]):not(.anchorHost-Owt6x_),
 html[data-cd-window-hidden="1"] .codex-dialog,
 html[data-cd-window-hidden="1"] .Modal-jjEbVG,
+html[data-cd-window-hidden="1"] .Modal-U4s2EL,
+html[data-cd-window-hidden="1"] .Modal-W9wYjS,
 html[data-cd-window-hidden="1"] .settings-dialog,
 html[data-cd-window-hidden="1"] .command-menu-dialog [cmdk-root],
 html[data-cd-window-hidden="1"] .command-menu-dialog [data-cmdk-root],
@@ -1347,10 +1408,14 @@ html[data-cd-window-hidden="1"] .cd-txt-modal,
 html[data-cd-window-hidden="1"] .codex-dialog-overlay,
 html[data-cd-window-hidden="1"] .settings-dialog-backdrop,
 html[data-cd-window-hidden="1"] .ModalBackdrop-pe1l3v,
+html[data-cd-window-hidden="1"] .ModalBackdrop-yCJ6FA,
+html[data-cd-window-hidden="1"] .ModalBackdrop-Gf_Ouc,
 html[data-cd-window-hidden="1"] [data-state="open"][data-radix-dialog-overlay],
-html[data-cd-win-unfocused="1"] [role="dialog"],
+html[data-cd-win-unfocused="1"] [role="dialog"]:not([popover]):not(.anchorHost-Owt6x_),
 html[data-cd-win-unfocused="1"] .codex-dialog,
 html[data-cd-win-unfocused="1"] .Modal-jjEbVG,
+html[data-cd-win-unfocused="1"] .Modal-U4s2EL,
+html[data-cd-win-unfocused="1"] .Modal-W9wYjS,
 html[data-cd-win-unfocused="1"] .settings-dialog,
 html[data-cd-win-unfocused="1"] .command-menu-dialog [cmdk-root],
 html[data-cd-win-unfocused="1"] .command-menu-dialog [data-cmdk-root],
@@ -1359,6 +1424,8 @@ html[data-cd-win-unfocused="1"] .cd-txt-modal,
 html[data-cd-win-unfocused="1"] .codex-dialog-overlay,
 html[data-cd-win-unfocused="1"] .settings-dialog-backdrop,
 html[data-cd-win-unfocused="1"] .ModalBackdrop-pe1l3v,
+html[data-cd-win-unfocused="1"] .ModalBackdrop-yCJ6FA,
+html[data-cd-win-unfocused="1"] .ModalBackdrop-Gf_Ouc,
 html[data-cd-win-unfocused="1"] [data-state="open"][data-radix-dialog-overlay] {
   animation: none !important;
   opacity: 1 !important;

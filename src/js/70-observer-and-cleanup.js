@@ -586,6 +586,10 @@
               (rec.attributeName === "data-composer-expanded" ||
                 rec.attributeName === "data-visible-attachments" ||
                 rec.attributeName === "data-dictation-view")) ||
+            (el.closest &&
+              el.closest('[data-composer-body][data-cd-stopping="1"]') &&
+              ((rec.removedNodes && rec.removedNodes.length) ||
+                (rec.type === "attributes" && rec.attributeName === "aria-label"))) ||
             (rec.addedNodes &&
               rec.addedNodes.length &&
               [...rec.addedNodes].some(

@@ -88,6 +88,51 @@
   will-change: transform;
 }
 
+.cd-opt-launch-wrap {
+  position: fixed !important;
+  z-index: 30 !important;
+  pointer-events: none !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+}
+
+.cd-opt-bubble {
+  background-color: #252525 !important;
+  color: #F3F3F3 !important;
+  border-radius: 12px !important;
+  padding: 10px 15px !important;
+  font-family: var(--cd-sans) !important;
+  font-size: 15px !important;
+  line-height: 22px !important;
+  font-weight: 400 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24) !important;
+  border: 0 !important;
+  max-height: 220px !important;
+  overflow: hidden !important;
+}
+
+.cd-opt-bubble.cd-imessage-launch {
+  animation:
+    cd-imessage-glide 260ms var(--cd-imessage-spring) both,
+    cd-imessage-fade 45ms ease-out both !important;
+}
+
+@keyframes cd-opt-handoff-settle {
+  0% {
+    transform: translate3d(0, var(--cd-handoff-y, 48px), 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cd-opt-handoff-settle {
+  animation: cd-opt-handoff-settle 190ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  will-change: transform;
+}
+
 [data-composer-body][data-cd-comp-mode="pill"].cd-composer-fired > [data-composer-rows]::before,
 [data-composer-body]:not([data-cd-comp-mode="pill"]).cd-composer-fired {
   transform-origin: 50% 50% !important;
@@ -119,8 +164,20 @@
 }
 
 .app-shell-left-panel .LoadingIndicator-w0ICuC,
+.app-shell-left-panel .LoadingIndicator-KBHURR,
+.app-shell-left-panel .LoadingIndicator-LKr2My,
+.app-shell-left-panel .LoadingIndicator-FXNvCq,
+.app-shell-left-panel [data-loading-indicator],
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC,
-[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC {
+[data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq,
+[data-app-action-sidebar-thread-row] [data-loading-indicator],
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator] {
   --cd-ring-track: rgba(255, 255, 255, 0.16);
   --cd-ring-head: rgba(255, 255, 255, 0.84);
   --cd-ring-clear: rgba(255, 255, 255, 0);
@@ -130,18 +187,50 @@
   height: 16px !important;
   min-width: 16px !important;
   min-height: 16px !important;
+  overflow: visible !important;
   animation: none !important;
-  contain: strict;
+  contain: layout style !important;
   z-index: 3 !important;
   flex-shrink: 0 !important;
 }
 
+.app-shell-left-panel [data-loading-indicator] > svg,
+[data-app-action-sidebar-thread-row] [data-loading-indicator] > svg,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator] > svg {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
 .app-shell-left-panel .LoadingIndicator-w0ICuC::before,
 .app-shell-left-panel .LoadingIndicator-w0ICuC::after,
+.app-shell-left-panel .LoadingIndicator-KBHURR::before,
+.app-shell-left-panel .LoadingIndicator-KBHURR::after,
+.app-shell-left-panel .LoadingIndicator-LKr2My::before,
+.app-shell-left-panel .LoadingIndicator-LKr2My::after,
+.app-shell-left-panel .LoadingIndicator-FXNvCq::before,
+.app-shell-left-panel .LoadingIndicator-FXNvCq::after,
+.app-shell-left-panel [data-loading-indicator]::before,
+.app-shell-left-panel [data-loading-indicator]::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+[data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
-[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::after {
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::after,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after {
   content: "" !important;
   position: absolute !important;
   left: -6px !important;
@@ -157,15 +246,39 @@
 }
 
 .app-shell-left-panel .LoadingIndicator-w0ICuC::after,
+.app-shell-left-panel .LoadingIndicator-KBHURR::after,
+.app-shell-left-panel .LoadingIndicator-LKr2My::after,
+.app-shell-left-panel .LoadingIndicator-FXNvCq::after,
+.app-shell-left-panel [data-loading-indicator]::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::after,
-[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::after {
+[data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::after,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after {
   background: var(--cd-ring-track) !important;
   transform: scale(0.5) !important;
 }
 
 .app-shell-left-panel .LoadingIndicator-w0ICuC::before,
+.app-shell-left-panel .LoadingIndicator-KBHURR::before,
+.app-shell-left-panel .LoadingIndicator-LKr2My::before,
+.app-shell-left-panel .LoadingIndicator-FXNvCq::before,
+.app-shell-left-panel [data-loading-indicator]::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::before,
-[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before {
+[data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::before,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before {
   background: conic-gradient(from 0deg, var(--cd-ring-clear) 0deg, var(--cd-ring-clear) 95deg, var(--cd-ring-head) 348deg, var(--cd-ring-clear) 360deg) !important;
   will-change: transform !important;
   animation: cd-ring-spin 1.45s linear infinite !important;
@@ -511,12 +624,24 @@ html[data-cd-window-hidden="1"] .animate-bounce,
 html[data-cd-win-unfocused="1"] .animate-bounce,
 html[data-cd-window-hidden="1"] .LoadingIndicator-w0ICuC::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-w0ICuC::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-KBHURR::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-KBHURR::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-LKr2My::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-LKr2My::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-FXNvCq::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-FXNvCq::before,
+html[data-cd-window-hidden="1"] .app-shell-left-panel [data-loading-indicator]::before,
+html[data-cd-win-unfocused="1"] .app-shell-left-panel [data-loading-indicator]::before,
 html[data-cd-window-hidden="1"] .cd-step-spin::before,
 html[data-cd-win-unfocused="1"] .cd-step-spin::before,
 html[data-cd-window-hidden="1"] [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
 html[data-cd-win-unfocused="1"] [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
 html[data-cd-window-hidden="1"] [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,
-html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after {
+html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,
+html[data-cd-window-hidden="1"] [data-composer-body] button[aria-label*="stop" i]:disabled::after,
+html[data-cd-win-unfocused="1"] [data-composer-body] button[aria-label*="stop" i]:disabled::after,
+html[data-cd-window-hidden="1"] [data-composer-body][data-cd-stopping="1"] button::before,
+html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-stopping="1"] button::before {
   animation-play-state: paused !important;
   will-change: auto !important;
 }
@@ -531,17 +656,27 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-sending="1"] button
   .cd-wm-strip,
   .cd-shimmer-text,
   .LoadingIndicator-w0ICuC::before,
+  .LoadingIndicator-KBHURR::before,
+  .LoadingIndicator-LKr2My::before,
+  .LoadingIndicator-FXNvCq::before,
+  .app-shell-left-panel [data-loading-indicator]::before,
   .cd-step-spin::before,
   [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
   [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,
+  [data-composer-body] button[aria-label*="stop" i]:disabled::after,
+  [data-composer-body][data-cd-stopping="1"] button::before,
   [role="dialog"],
   .codex-dialog,
   .Modal-jjEbVG,
+  .Modal-U4s2EL,
+  .Modal-W9wYjS,
   .settings-dialog,
   .cd-txt-modal,
   .codex-dialog-overlay,
   .settings-dialog-backdrop,
   .ModalBackdrop-pe1l3v,
+  .ModalBackdrop-yCJ6FA,
+  .ModalBackdrop-Gf_Ouc,
   [data-state="open"][data-radix-dialog-overlay] {
     animation: none !important;
     will-change: auto !important;
