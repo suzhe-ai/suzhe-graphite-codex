@@ -10,7 +10,7 @@
   <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
   <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
-  <img alt="Version 6.1.0" src="https://img.shields.io/badge/version-6.1.0-6e6e73">
+  <img alt="Version 6.1.1" src="https://img.shields.io/badge/version-6.1.1-6e6e73">
   <img alt="5 Locales" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="Dark & Light" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="docs/compare.png" alt="Dark Graphite and Warm Paper Light parity in OpenAI Codex Desktop" width="100%">
-  <br><sub>OpenAI Codex Desktop with <code>suzhe-graphite-codex 6.1.0</code> — Left: Dark Graphite (<code>#191919</code> canvas, single-row 43px titlebar, 765px floating pill composer, compact dot timeline rail, clean white+gray model footer). Right: Warm Paper Light (<code>#FAF9F6</code> canvas, full 14-point contrast &amp; border calibration across Chat, Home Work, Settings, and modals).</sub>
+  <br><sub>OpenAI Codex Desktop with <code>suzhe-graphite-codex 6.1.1</code> — Left: Dark Graphite (<code>#191919</code> canvas, single-row 43px titlebar, 765px floating pill composer, compact dot timeline rail, clean white+gray model footer). Right: Warm Paper Light (<code>#FAF9F6</code> canvas, full 14-point contrast &amp; border calibration across Chat, Home Work, Settings, and modals).</sub>
 </p>
 
 > [!NOTE]
@@ -61,7 +61,7 @@ Benchmarked on Windows 11 (`1920×1080`, 1× scale, 240Hz display) on a real 592
 
 ## Why suzhe-graphite-codex?
 
-| Pain Point | Stock Codex Desktop | `suzhe-graphite-codex 6.1.0` |
+| Pain Point | Stock Codex Desktop | `suzhe-graphite-codex 6.1.1` |
 |---|---|---|
 | **Scroll stutter on long threads** | Global `:has()` rules, duplicate `.joined-PsQ4vh` invalidators, and scroll-driven `oklch` fade masks drop FPS to ~86 with 30+ hitches | **Blink perf engine + zoned observer**: strips global invalidators (including lazy-loaded Settings/Plugins sheets), adds CSS containment, lifts scroll to **137 FPS (`-96.9%` stutters)** |
 | **Towering 640px timeline comb** | 592 wide horizontal bars span the full thread height and trigger per-marker transitions | **Antigravity compact dot rail (`224×20px`)**: crisp `4×4px` circular dots, `4×11px` bookmarked capsules, warm terracotta active dot, single-layer hover preview |
@@ -99,7 +99,7 @@ cd suzhe-graphite-codex
 > [!IMPORTANT]
 > **Zero-Flash Persistent Launch (Windows / macOS / Linux)**:
 > Unlike Antigravity (which natively opens `DevToolsActivePort` on every launch), OpenAI Codex Desktop's signed MSIX build locks down `app.asar` integrity & `NODE_OPTIONS` fuses and does not expose loopback CDP unless started with `--remote-debugging-port=9335`. `v6.1.0` solves this with a **two-layer persistence model**:
-> 1. **Daily Zero-Flash Path (Recommended on Windows)**: The installer creates **`Codex (Graphite)`** pointing **directly** to Windows' version-independent MSIX alias (`%LOCALAPPDATA%\Microsoft\WindowsApps\chatgpt-desktop.exe --remote-debugging-port=9335 --remote-debugging-address=127.0.0.1` — zero `wscript.exe` hop). Right-click **`Codex (Graphite)` → Pin to taskbar** once to replace your old unflagged taskbar icon: every launch binds CDP in **`~139ms`**, opens straight into Graphite on the very first frame with zero double-window flash, merges onto the official white GPT taskbar icon, and survives every Microsoft Store update.
+> 1. **Daily Zero-Flash Path (Recommended on Windows)**: The installer creates **`Codex (Graphite)`** pointing **directly** to Windows' version-independent MSIX alias with Codex's exact official profile directory (`%LOCALAPPDATA%\Microsoft\WindowsApps\chatgpt-desktop.exe --user-data-dir="%APPDATA%\Codex\web\Codex" --remote-debugging-port=9335 --remote-debugging-address=127.0.0.1` — zero `wscript.exe` hop and zero split profile). Right-click **`Codex (Graphite)` → Pin to taskbar** once to replace your old unflagged taskbar icon: every launch binds CDP in **`~139ms`**, opens straight into Graphite on the very first frame with zero double-window flash, merges onto the official white GPT taskbar icon (and even wakes the Graphite tray instance directly if you click the stock Start Menu entry), and survives every Microsoft Store update.
 > 2. **Automatic Fallback (`autoAdopt: true` by default)**: If you accidentally click the old Start Menu entry, a folder context menu, or Codex's built-in "Restart to Update", the idle zero-CPU `fs.watch` daemon automatically adopts freshly launched (`<= 90s`) stock Codex processes onto loopback CDP `127.0.0.1:9335` (with a 3-in-60s / 5-minute circuit breaker; disable anytime via `"autoAdopt": false` in `~/.codex/suzhe-graphite/user/config.json` or `--no-auto-adopt`).
 > 3. **First launch when Codex is already running**: Run `node scripts/launch-codex.mjs --restart` (or quit stock Codex completely from the tray and click **`Codex (Graphite)`**).
 

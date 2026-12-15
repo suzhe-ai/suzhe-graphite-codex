@@ -335,7 +335,14 @@ if (process.platform === "win32") {
   if (wantRestart && isNonCdpCodexRunningWin(exe)) {
     await stopNonCdpCodexWin(exe);
   }
-  const launchArgs = [`--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1"];
+  const roaming = !homeOpt.present && process.env.APPDATA ? process.env.APPDATA : path.join(home, "AppData", "Roaming");
+  const officialUserDataDir = path.join(roaming, "Codex", "web", "Codex");
+  const launchArgs = [
+    `--user-data-dir=${officialUserDataDir}`,
+    `--remote-debugging-port=${cdpPort}`,
+    "--remote-debugging-address=127.0.0.1"
+  ];
+  const launchArgsStr = `--user-data-dir="${officialUserDataDir}" --remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`;
   const aliasExe = findCodexAliasWin();
   let launchedViaAlias = false;
   if (aliasExe) {
@@ -349,7 +356,7 @@ if (process.platform === "win32") {
           "Start-Process -FilePath $env:CDX_ALIAS -ArgumentList $env:CDX_ARGS"
         ],
         {
-          env: { ...process.env, CDX_ALIAS: aliasExe, CDX_ARGS: launchArgs.join(" ") },
+          env: { ...process.env, CDX_ALIAS: aliasExe, CDX_ARGS: launchArgsStr },
           stdio: "ignore"
         }
       );
@@ -357,7 +364,7 @@ if (process.platform === "win32") {
     } catch {}
   }
   if (!launchedViaAlias) {
-    const cmd = `"${exe}" ${launchArgs.join(" ")}`;
+    const cmd = `"${exe}" ${launchArgsStr}`;
     try {
       execFileSync(
         "powershell.exe",

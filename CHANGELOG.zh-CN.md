@@ -2,6 +2,13 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.1] - 2026-12-14
+
+### 统一锁定官方 `Codex\web\Codex` 数据目录（彻底根治 MSIX 双实例分裂回退默认皮肤）
+- **根治 MSIX 别名影子目录分裂（`scripts/install.mjs`、`scripts/launch-codex.mjs`、`scripts/daemon.mjs`）**：通过官方别名 `chatgpt-desktop.exe` 启动时，Owl 内核因在 `WindowsApps\` 旁找不到 `owl-app.ini` 而自动创建独立的 `AppData\Roaming\Codex\web\chatgpt-desktop` 影子目录，导致 Chromium 单实例锁失效——当带皮肤窗口关进系统托盘后，点击系统原版开始菜单会另起一个全新的 `web\Codex` 原版窗口。现三处 Windows 启动链路全部强制携带 `--user-data-dir="%APPDATA%\Codex\web\Codex"`，彻底统一登录态与单实例锁（关进托盘后再点系统原版开始菜单直接 0ms 原地唤起同一带皮肤进程，`mainCount = 1`）。
+- **修补守护进程双实例盲区（`scripts/daemon.mjs`）**：改进 `adoptBareCodexWinAtomic`，即使后台已有占端口的 CDP 进程，只要检测到任何无 `--remote-debugging-port=` 的裸启主进程仍会一并清理并统一接管至官方目录。
+- **回归测试**：在 `tests/lifecycle-and-cdp.test.mjs` 新增三大脚本 `--user-data-dir` 统一性断言（21 项全绿）。
+
 ## [6.1.0] - 2026-12-14
 
 ### 彻底解决重启回退原版：直连可固定任务栏快捷方式 + 零 CPU 自动接管双保险

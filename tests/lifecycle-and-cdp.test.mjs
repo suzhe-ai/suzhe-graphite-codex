@@ -765,6 +765,10 @@ test("install.mjs enables autoAdopt by default and configures --restart on Windo
       encoding: "utf8"
     });
     assert.match(helpOut, /--no-auto-adopt/);
+    for (const scriptName of ["install.mjs", "launch-codex.mjs", "daemon.mjs"]) {
+      const src = fs.readFileSync(path.join(root, "scripts", scriptName), "utf8");
+      assert.match(src, /--user-data-dir/, `${scriptName} must unify official Codex user-data-dir when launching MSIX alias`);
+    }
   } finally {
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }

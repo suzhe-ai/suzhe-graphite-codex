@@ -236,6 +236,8 @@ if (!explicitHome) {
     if (!noShortcuts) {
       try {
         const localAppData = process.env.LOCALAPPDATA || path.join(home, "AppData", "Local");
+        const roamingDir = process.env.APPDATA || path.join(home, "AppData", "Roaming");
+        const officialUserDataDir = path.join(roamingDir, "Codex", "web", "Codex");
         const directAlias = path.join(localAppData, "Microsoft", "WindowsApps", "chatgpt-desktop.exe");
         let useDirectAlias = false;
         try {
@@ -279,7 +281,7 @@ if (!explicitHome) {
             CDX_DIR: runtimeDir,
             CDX_ICO: iconTarget,
             CDX_DIRECT: useDirectAlias ? directAlias : "",
-            CDX_DIRECT_ARGS: `--remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`
+            CDX_DIRECT_ARGS: `--user-data-dir="${officialUserDataDir}" --remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`
           },
           stdio: ["ignore", "pipe", "ignore"]
         }).trim();

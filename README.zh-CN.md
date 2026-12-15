@@ -10,7 +10,7 @@
   <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
   <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
-  <img alt="Version 6.1.0" src="https://img.shields.io/badge/version-6.1.0-6e6e73">
+  <img alt="Version 6.1.1" src="https://img.shields.io/badge/version-6.1.1-6e6e73">
   <img alt="5 语种本地化" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="深浅双色" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="docs/compare.png" alt="OpenAI Codex 桌面端深色石墨与暖纸浅色全组件实机展示" width="100%">
-  <br><sub>OpenAI Codex 桌面端搭载 <code>suzhe-graphite-codex 6.1.0</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、白+灰精简模型底栏）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页与弹窗的全部 14 项对比度与边框校准）。</sub>
+  <br><sub>OpenAI Codex 桌面端搭载 <code>suzhe-graphite-codex 6.1.1</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、白+灰精简模型底栏）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页与弹窗的全部 14 项对比度与边框校准）。</sub>
 </p>
 
 > [!NOTE]
@@ -61,7 +61,7 @@
 
 ## 为什么选择 suzhe-graphite-codex？
 
-| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.1.0` |
+| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.1.1` |
 |---|---|---|
 | **长会话上下滑动卡顿掉帧** | 全局 `:has()` 失效链、重复 `.joined-PsQ4vh` 后代选择器与逐帧 `oklch` 滚屏遮罩导致仅 ~86 FPS 且频繁卡顿 | **深度 Blink 性能引擎 + 分区观察器**：精准清洗全局失效分支（含懒加载样式表），加入 CSS Containment，实测提升至 **137 FPS（卡顿 -96.9%）** |
 | **左侧 640px 超长密齿时间轴** | 592 条横杠顶天立地且滚屏时持续触发 transition | **反重力同款紧凑圆点脊柱（`224×20px`）**：`4×4px` 细密圆点、`4×11px` 书签胶囊、暖陶当前点与单层 0ms 悬停预览卡 |
@@ -99,7 +99,7 @@ cd suzhe-graphite-codex
 > [!IMPORTANT]
 > **重启不掉回原版的双保险方案（必看）**：
 > 反重力每次启动会自己原生打开 `DevToolsActivePort`，而微软商店版 OpenAI Codex 开启了 `app.asar` 完整性与 `NODE_OPTIONS` 熔断锁，必须以 `--remote-debugging-port=9335` 启动才能无损挂皮。`v6.1.0` 通过**双保险**彻底解决重启掉回原版问题：
-> 1. **日常零闪烁主入口（Windows 强烈推荐）**：安装器生成的桌面/开始菜单 **`Codex (Graphite)`** 快捷方式已改为**直接指向版本无关的官方 MSIX 别名**（`%LOCALAPPDATA%\Microsoft\WindowsApps\chatgpt-desktop.exe --remote-debugging-port=9335 --remote-debugging-address=127.0.0.1`，彻底去掉 `wscript.exe` 中转）。只需**右键「固定到任务栏」替换旧的官方固定图标**——此后每次点击任务栏 **`139ms` 端口就绪、首帧直出石墨皮肤、彻底零二次闪退、与官方纯白 GPT 图标自动合一**，且微软商店以后每次自动更新 Codex 都**永不失效**。
+> 1. **日常零闪烁主入口（Windows 强烈推荐）**：安装器生成的桌面/开始菜单 **`Codex (Graphite)`** 快捷方式已改为**直接指向版本无关的官方 MSIX 别名并锁死官方配置目录**（`%LOCALAPPDATA%\Microsoft\WindowsApps\chatgpt-desktop.exe --user-data-dir="%APPDATA%\Codex\web\Codex" --remote-debugging-port=9335 --remote-debugging-address=127.0.0.1`，彻底去掉 `wscript.exe` 中转且绝不分裂影子目录）。只需**右键「固定到任务栏」替换旧的官方固定图标**——此后每次点击任务栏 **`139ms` 端口就绪、首帧直出石墨皮肤、彻底零二次闪退、与官方纯白 GPT 图标自动合一**（关进托盘后再点系统原版开始菜单也会 0ms 原地唤起已挂皮肤的同一窗口），且微软商店以后每次自动更新 Codex 都**永不失效**。
 > 2. **后台零 CPU 自动接管兜底（`autoAdopt: true` 默认开启）**：万一不小心点了旧的开始菜单项、右键目录打开，或 Codex 自己触发了「更新并重启」，后台基于内核 `fs.watch` 的零空闲 CPU 守护进程会自动接管 `90s` 内新拉起的原版进程并切回带皮肤窗口（带 60s 内 3 次 / 5 分钟熔断保护；如需关闭可在 `~/.codex/suzhe-graphite/user/config.json` 设 `"autoAdopt": false` 或加 `--no-auto-adopt`）。
 > 3. **首次安装时如果原版 Codex 已打开**：运行 `node scripts/launch-codex.mjs --restart`（或右键系统托盘彻底退出旧原版 Codex 后再点 **`Codex (Graphite)`**）。
 

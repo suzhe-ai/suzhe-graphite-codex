@@ -2,6 +2,13 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.1] - 2026-12-14
+
+### Unified Official `Codex\web\Codex` Profile Directory (Fixes MSIX Split-Instance Vanilla Fallback)
+- **Eliminated MSIX `chatgpt-desktop` Shadow Profile Split (`scripts/install.mjs`, `scripts/launch-codex.mjs`, `scripts/daemon.mjs`)**: When launched via the Windows MSIX AppExecutionAlias (`chatgpt-desktop.exe`), Owl could not locate `resources\owl-app.ini` next to `WindowsApps\` and silently fell back to a separate `AppData\Roaming\Codex\web\chatgpt-desktop` user data directory — breaking Chromium's single-instance mutex so clicking the stock Start Menu entry while Graphite sat in the system tray spawned a second unpatched `web\Codex` window. All three Windows launch paths now explicitly pass `--user-data-dir="%APPDATA%\Codex\web\Codex"`, unifying profile state, cookies, and Chromium's single-instance lock (closing to tray and clicking stock Start Menu `ChatGPT` now wakes the existing Graphite window directly in `0ms` with `mainCount = 1`).
+- **Fixed Dual-Instance Blind Spot in `daemon.mjs`**: Updated `adoptBareCodexWinAtomic` so any bare `ChatGPT.exe` main process without `--remote-debugging-port=` is detected and cleaned up even if another hidden CDP process already holds port `9335`.
+- **Regression Test**: Added invariant assertions in `tests/lifecycle-and-cdp.test.mjs` enforcing `--user-data-dir` unification across `install.mjs`, `launch-codex.mjs`, and `daemon.mjs`.
+
 ## [6.1.0] - 2026-12-14
 
 ### Zero-Flash Pinnable Taskbar Shortcut & Zero-CPU Auto-Adopt Fallback (Restart Persistence)

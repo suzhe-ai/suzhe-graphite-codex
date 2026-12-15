@@ -963,6 +963,16 @@ const isAutoAdoptActive = () =>
   Boolean(currentBundle && currentBundle.enabled !== false) &&
   !(currentBundle && currentBundle.config && currentBundle.config.autoAdopt === false);
 
+const getOfficialCodexUserDataDirWin = () => {
+  const roaming = !homeOpt.present && process.env.APPDATA ? process.env.APPDATA : path.join(home, "AppData", "Roaming");
+  return path.join(roaming, "Codex", "web", "Codex");
+};
+
+const buildWinCdpArgs = () => {
+  const ud = getOfficialCodexUserDataDirWin();
+  return `--user-data-dir="${ud}" --remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`;
+};
+
 const winAliasExists = (fullPath) => {
   try {
     fs.lstatSync(fullPath);
@@ -1010,7 +1020,7 @@ const parsePosixEtimeSec = (raw) => {
 
 const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
   const aliasExe = findCodexAliasWin();
-  const launchArgs = `--remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`;
+  const launchArgs = buildWinCdpArgs();
   const skipList = [...skipPids].filter((n) => Number.isInteger(n) && n > 0).join(",");
   const psScript = [
     "$ErrorActionPreference = 'SilentlyContinue'",
@@ -1022,10 +1032,9 @@ const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
     "  (-not ($_.CommandLine -match '--type='))",
     "})",
     "if ($main.Count -eq 0) { '{\"action\":\"none\"}'; exit 0 }",
-    "foreach ($p in $main) {",
-    "  if ($p.CommandLine -match '--remote-debugging-port=') { '{\"action\":\"has-cdp\"}'; exit 0 }",
-    "}",
-    "$newest = $main | Sort-Object CreationDate -Descending | Select-Object -First 1",
+    "$bareMain = @($main | Where-Object { -not ($_.CommandLine -match '--remote-debugging-port=') })",
+    "if ($bareMain.Count -eq 0) { '{\"action\":\"has-cdp\"}'; exit 0 }",
+    "$newest = $bareMain | Sort-Object CreationDate -Descending | Select-Object -First 1",
     "$pidVal = [int]$newest.ProcessId",
     "$skip = @($env:CDX_SKIP -split ',' | Where-Object { $_ -match '^\\d+$' } | ForEach-Object { [int]$_ })",
     "if ($skip -contains $pidVal) { ConvertTo-Json -Compress -InputObject @{ action = 'skipped'; pid = $pidVal }; exit 0 }",
