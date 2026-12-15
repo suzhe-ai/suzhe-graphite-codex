@@ -4737,6 +4737,22 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   caret-color: transparent !important;
 }
 
+[data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-composer-input] .ProseMirror {
+  caret-color: transparent !important;
+}
+
+[data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-composer-input] .ProseMirror > :not(.is-editor-empty) {
+  opacity: 0 !important;
+  transform: translate3d(0, -7px, 0) !important;
+  transition: opacity 75ms ease-out, transform 75ms ease-out !important;
+  will-change: opacity, transform;
+}
+
+[data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-visible-attachments] {
+  opacity: 0.45 !important;
+  transition: opacity 90ms ease-out !important;
+}
+
 [data-composer-body] button.size-token-button-composer[aria-label="Stop"],
 [data-composer-body] button.size-token-button-composer[aria-label="停止"],
 [data-composer-body] button.size-token-button-composer[aria-label*="stop" i],
@@ -5395,14 +5411,14 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 
 .cd-imessage-launch {
   animation:
-    cd-imessage-glide 430ms var(--cd-imessage-spring) both,
-    cd-imessage-fade 55ms ease-out both !important;
+    cd-imessage-glide 340ms var(--cd-imessage-spring) both,
+    cd-imessage-fade 50ms ease-out both !important;
   transform-origin: 86% 100% !important;
   will-change: transform, opacity;
 }
 
 .cd-imessage-stream-shift {
-  animation: cd-imessage-stream-glide 370ms var(--cd-imessage-spring) both !important;
+  animation: cd-imessage-stream-glide 300ms var(--cd-imessage-spring) both !important;
   will-change: transform;
 }
 
@@ -5629,8 +5645,22 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   }
 }
 
-[data-cd-native-ic="1"] {
+[data-cd-native-ic="1"],
+[data-cd-dot-host="1"] > :not(.cd-dot-ind),
+[data-cd-status-wrap="1"] > [data-activity-icon-slot],
+[data-cd-status-wrap="1"] > .icon-cTqExe,
+[data-cd-status-wrap="1"] > .firstLineIcon-UMGR_J,
+[data-cd-status-row="1"] > [data-activity-icon-slot],
+[data-cd-status-row="1"] > .icon-cTqExe,
+[data-cd-status-row="1"] > .firstLineIcon-UMGR_J,
+[data-cd-status-wrap="1"] .pulsing-dot,
+[data-cd-status-row="1"] .pulsing-dot {
   display: none !important;
+}
+
+[data-cd-status-wrap="1"] [data-activity-outgoing],
+[data-cd-status-row="1"] [data-activity-outgoing] {
+  margin-inline-start: 0 !important;
 }
 
 [data-cd-dot-host="1"] {
@@ -5859,6 +5889,13 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-sending="1"] button
 
   button:active {
     transform: none !important;
+  }
+
+  [data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-composer-input] .ProseMirror > :not(.is-editor-empty),
+  [data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-visible-attachments] {
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
   }
 }
 

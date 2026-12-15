@@ -507,6 +507,13 @@
         const z = classifyZone(el);
         if (z === Z_SKIP) continue;
         if (z === Z_TIMELINE) {
+          if (
+            el.closest &&
+            el.closest('[data-shimmer-visibility-root], [data-activity-icon-slot], [data-activity-text-slot], [data-cd-status-wrap="1"]')
+          ) {
+            dStatus = true;
+            any = true;
+          }
           if (rec.addedNodes && rec.addedNodes.length) {
             for (let k = 0; k < rec.addedNodes.length; k++) {
               const n = rec.addedNodes[k];

@@ -2530,6 +2530,34 @@
       }
     };
 
+    let sendTimer = 0;
+    const clearSendingMark = () => {
+      if (sendTimer) {
+        window.clearTimeout(sendTimer);
+        sendTimer = 0;
+      }
+      document.querySelectorAll('[data-cd-sending="1"]').forEach((el) => el.removeAttribute("data-cd-sending"));
+    };
+    const markSending = (body) => {
+      if (!body || !body.isConnected) return;
+      clearSendingMark();
+      body.setAttribute("data-cd-sending", "1");
+      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
+      sendTimer = window.setTimeout(() => {
+        sendTimer = 0;
+        if (body.isConnected) body.removeAttribute("data-cd-sending");
+      }, inHome ? 5000 : 1600);
+    };
+    const syncSendingState = (body) => {
+      if (!body || body.getAttribute("data-cd-sending") !== "1") return;
+      const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
+      const hasText = Boolean(ed && (ed.textContent || "").trim());
+      if (!hasText && !body.querySelector("[data-visible-attachments]")) clearSendingMark();
+    };
+    _bus.clearSendingIfEmpty = () => {
+      document.querySelectorAll('[data-composer-body][data-cd-sending="1"]').forEach((b) => syncSendingState(b));
+    };
+
     const patchCodexComposer = (ed) => {
       if (!ed || !ed.isConnected || patchedComposerEditors.has(ed)) return;
       const handles = findComposerFiberHandles(ed);
@@ -2630,6 +2658,13 @@
           };
           entry.flushTx = flushTx;
           txTarget.dispatchEvent = function (ev) {
+            if (ev && ev.transaction && ev.transaction.docChanged && view && !view.isDestroyed && view.state && view.state.doc) {
+              const d = view.state.doc;
+              if (d.content && d.content.size <= 2 && !(d.textContent || "").trim()) {
+                const sb = ed.closest && ed.closest('[data-composer-body][data-cd-sending="1"]');
+                if (sb && !sb.querySelector("[data-visible-attachments]")) clearSendingMark();
+              }
+            }
             const hasPendingSubmit = Boolean(entry.cc && entry.cc.pendingSubmit);
             if (!hasPendingSubmit && isPlainTxContinuation(ev, view, ed, sugPlugin, dictPlugin)) {
               if (entry.txTimer) window.clearTimeout(entry.txTimer);
@@ -2676,6 +2711,10 @@
         entry.flushDoc = flushDoc;
         const wrapped = (doc, plain) => {
           const isEmpty = !doc || (doc.content && doc.content.size <= 2 && !(doc.textContent || "").trim());
+          if (isEmpty) {
+            const sb = ed.closest && ed.closest('[data-composer-body][data-cd-sending="1"]');
+            if (sb && !sb.querySelector("[data-visible-attachments]")) clearSendingMark();
+          }
           if (isEmpty || isEmpty !== prevEmpty) {
             prevEmpty = isEmpty;
             if (entry.timer) {
@@ -2770,6 +2809,7 @@
         );
         if (!inFooter || !rows || expanded || hasNativeBlockers || w < 620) {
           if (body.hasAttribute("data-cd-comp-mode")) clearPillMarks(body);
+          syncSendingState(body);
           renderPasteTray(body);
           continue;
         }
@@ -2779,6 +2819,7 @@
         const trailing = rows.querySelector("[data-composer-trailing-controls]");
         if (!inputEl || !addBtn || !leading || !trailing) {
           if (body.hasAttribute("data-cd-comp-mode")) clearPillMarks(body);
+          syncSendingState(body);
           renderPasteTray(body);
           continue;
         }
@@ -2801,6 +2842,7 @@
 
         if (!inputSlot || !controlsSlot || !actionsWrap || !actionsWrap.parentElement) {
           if (body.hasAttribute("data-cd-comp-mode")) clearPillMarks(body);
+          syncSendingState(body);
           renderPasteTray(body);
           continue;
         }
@@ -2932,66 +2974,42 @@
     };
 
     let flushing = false;
-    let sendTimer = 0;
-    const clearSendingMark = () => {
-      if (sendTimer) {
-        window.clearTimeout(sendTimer);
-        sendTimer = 0;
-      }
-      document.querySelectorAll('[data-cd-sending="1"]').forEach((el) => el.removeAttribute("data-cd-sending"));
-    };
-    const markSending = (body) => {
-      if (!body || !body.isConnected) return;
-      clearSendingMark();
-      body.setAttribute("data-cd-sending", "1");
-      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
-      sendTimer = window.setTimeout(() => {
-        sendTimer = 0;
-        if (body.isConnected) body.removeAttribute("data-cd-sending");
-      }, inHome ? 5000 : 1600);
-    };
-    const syncSendingState = (body) => {
-      if (!body || body.getAttribute("data-cd-sending") !== "1") return;
-      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
-      const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
-      const hasText = Boolean(ed && (ed.textContent || "").trim());
-      if (inHome) {
-        if (!hasText && !body.querySelector("[data-visible-attachments]")) clearSendingMark();
-        return;
-      }
-      const hasStop = Boolean(
-        body.querySelector('button[aria-label="Stop"], button[aria-label="停止"], button[aria-label*="stop" i], button.bg-neutral-solid')
-      );
-      if (hasStop || (!hasText && !body.querySelector("[data-visible-attachments]"))) clearSendingMark();
-    };
     const onKeyDownCapture = (ev) => {
       if (ev.key === "Escape" && activeModal) {
         ev.preventDefault();
         closeModal();
         return;
       }
-      if (ev.key && ev.key !== "Enter" && ev.target && ev.target.closest && ev.target.closest('[data-composer-body][data-cd-sending="1"]')) {
+      const targetEl = ev.target;
+      const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
+      if (ev.key && !isEnterKey && targetEl && targetEl.closest && targetEl.closest('[data-composer-body][data-cd-sending="1"]')) {
         clearSendingMark();
       }
-      const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
+      let flushedThisKey = false;
       if (isEnterKey || ev.key === "Escape" || ev.key === "Tab" || ((ev.ctrlKey || ev.metaKey) && ev.key)) {
-        const t = ev.target;
-        if (t && t.closest && t.closest(".ProseMirror[contenteditable='true']")) flushAllPatchedComposers();
+        if (targetEl && targetEl.closest && targetEl.closest(".ProseMirror[contenteditable='true']")) {
+          flushAllPatchedComposers();
+          flushedThisKey = true;
+        }
       }
-      if (flushing || ev.key !== "Enter" || ev.shiftKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
-      const ed = ev.target && ev.target.closest && ev.target.closest('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
+      if (flushing || !isEnterKey || ev.shiftKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      const ed = targetEl && targetEl.closest && targetEl.closest('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
       if (!ed) return;
       if (ed.getAttribute("aria-controls") && document.getElementById(ed.getAttribute("aria-controls"))) return;
       const body = ed.closest("[data-composer-body]");
       if (!body) return;
-      flushAllPatchedComposers();
+      if (!flushedThisKey) flushAllPatchedComposers();
       if (typeof _bus.invalidateCodeBlockCache === "function") _bus.invalidateCodeBlockCache();
       const docs = docsByKey.get(getBucketKey());
       if (!docs || !docs.length) {
         const hasPayload = Boolean((ed.textContent || "").trim() || body.querySelector("[data-visible-attachments]"));
         if (!ev.ctrlKey && !ev.metaKey && hasPayload) {
-          markSending(body);
-          if (typeof _bus.notifySend === "function") _bus.notifySend(body);
+          const sendBtn = body.querySelector('button[aria-label="Send"], button[aria-label="发送"], button.bg-composer-primary');
+          const sendBlocked = Boolean(sendBtn && (sendBtn.disabled || sendBtn.getAttribute("aria-disabled") === "true"));
+          if (!sendBlocked) {
+            markSending(body);
+            if (typeof _bus.notifySend === "function") _bus.notifySend(body);
+          }
         }
         return;
       }
@@ -3014,13 +3032,17 @@
         window.setTimeout(tagComposers, 260);
         return;
       }
+      let flushedClick = false;
       const anyCompBtn = ev.target && ev.target.closest && ev.target.closest("[data-composer-body] button:not(:disabled)");
-      if (anyCompBtn) flushAllPatchedComposers();
+      if (anyCompBtn) {
+        flushAllPatchedComposers();
+        flushedClick = true;
+      }
       const btn = ev.target && ev.target.closest && ev.target.closest(SEND_BTN_SEL);
       if (!btn || isVoiceActionBtn(btn) || isStopActionBtn(btn)) return;
       const body = btn.closest("[data-composer-body]");
       if (!body) return;
-      flushAllPatchedComposers();
+      if (!flushedClick) flushAllPatchedComposers();
       const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
       const hasPayload = Boolean((ed && (ed.textContent || "").trim()) || body.querySelector("[data-visible-attachments]"));
       const docs = docsByKey.get(getBucketKey());
@@ -3154,6 +3176,13 @@
     let sendFollowRaf = 0;
     const sendFollowTimers = new Set();
     const hydratedViewports = new WeakSet();
+    let cachedScopePage = null;
+    let cachedScopeW = -1;
+    const onResizeScope = () => {
+      cachedScopePage = null;
+      cachedScopeW = -1;
+    };
+    window.addEventListener("resize", onResizeScope, { passive: true });
 
     const findScrollController = (vp) => {
       if (!vp || !vp.isConnected) return null;
@@ -3208,7 +3237,7 @@
           const spacerH = spacer && typeof spacer.getHeightPx === "function" ? spacer.getHeightPx() || 0 : 0;
           const dist = Math.max(0, vp.scrollHeight - vp.scrollTop - vp.clientHeight);
           const following = typeof ctx.shouldFollowContentGrowth === "function" ? ctx.shouldFollowContentGrowth() : true;
-          if (forceSync || dist > 1 || spacerH > 1 || !following) {
+          if (dist > 1 || spacerH > 1 || !following || (forceSync && (dist > 0 || spacerH > 0))) {
             ctx.scrollToDistanceFromBottomPx(0, "instant");
             if (spacer && typeof spacer.scrollToBottom === "function") {
               spacer.scrollToBottom({ source: "jump" });
@@ -3245,7 +3274,7 @@
         sendFollowRaf = 0;
         check();
       });
-      const delays = [60, 160, 340, 700, 1300];
+      const delays = [140, 340, 700, 1300];
       for (let i = 0; i < delays.length; i++) {
         const id = armTimer(() => {
           sendFollowTimers.delete(id);
@@ -3327,8 +3356,14 @@
       return card;
     };
 
+    const resolveComposerCard = (scope) =>
+      (scope && scope.matches && scope.matches("[data-composer-body]") ? scope : null) ||
+      (scope && scope.querySelector && scope.querySelector("[data-composer-body]")) ||
+      findVisibleComposer();
+
     const fireComposerRecoil = (scope) => {
-      const card = captureLaunchOrigin(scope, true);
+      const card = resolveComposerCard(scope);
+      if (card) lastLaunchCard = card;
       if (reduceMotion.matches || document.hidden || !card) return;
       if (card.classList.contains("cd-composer-fired")) return;
       card.classList.add("cd-composer-fired");
@@ -3343,19 +3378,26 @@
       lastAnswerRevealUntil = now + 12000;
       navDetached = false;
       navDetachedUntil = 0;
+      cancelSendFollow();
       if (typeof _bus.markSendActive === "function") _bus.markSendActive();
+      fireComposerRecoil(scope);
+      if (typeof _bus.clearNewDivider === "function") _bus.clearNewDivider();
       const isHome =
         _rootEl.getAttribute("data-cd-home-page") === "1" ||
         Boolean(scope && scope.closest && scope.closest(".HomeComposer-Qhi6gi"));
       if (!isHome) {
-        const vp = getActiveTimelineViewport(scope);
-        if (vp) {
-          stickViewportToBottom(vp, true);
-          armSendFollowGuard(vp);
-        }
+        const sendToken = now;
+        const fallbackId = armTimer(() => {
+          sendFollowTimers.delete(fallbackId);
+          if (lastSendAt !== sendToken || navDetached || document.hidden) return;
+          const vp = getActiveTimelineViewport(scope);
+          if (vp) {
+            stickViewportToBottom(vp, true);
+            armSendFollowGuard(vp);
+          }
+        }, 320);
+        sendFollowTimers.add(fallbackId);
       }
-      fireComposerRecoil(scope);
-      if (typeof _bus.clearNewDivider === "function") _bus.clearNewDivider();
     };
 
     const cancelSwitchBounceAnims = (root) => {
@@ -3434,32 +3476,38 @@
       }, 160);
     };
 
-    const glidePrecedingTurns = (bubble, pushPx) => {
-      if (!bubble || pushPx < 16) return;
+    const collectPrecedingTurns = (bubble, pushPx) => {
+      if (!bubble || pushPx < 16) return [];
       const turn = bubble.closest("[data-virtualized-turn]") || bubble.closest("[data-turn-key], [data-history-message-id]") || bubble.parentElement;
-      if (!turn) return;
+      if (!turn) return [];
+      const targets = [];
       let prev = turn.previousElementSibling;
-      let count = 0;
-      while (prev && count < 4) {
+      while (prev && targets.length < 4) {
         if (!prev.hasAttribute("data-cdx-ui")) {
           const pr = prev.getBoundingClientRect();
           if (pr.height > 4 && pr.bottom > 44) {
-            const target = prev;
-            target.style.setProperty("--cd-stream-push", pushPx + "px");
-            target.classList.add("cd-imessage-stream-shift");
-            const cleanShift = () => {
-              target.removeEventListener("animationend", cleanShift);
-              target.classList.remove("cd-imessage-stream-shift");
-              target.style.removeProperty("--cd-stream-push");
-            };
-            target.addEventListener("animationend", cleanShift);
-            armTimer(cleanShift, 410);
-            count++;
+            targets.push(prev);
           } else if (pr.bottom <= 44) {
             break;
           }
         }
         prev = prev.previousElementSibling;
+      }
+      return targets;
+    };
+
+    const applyPrecedingTurnGlide = (targets, pushPx) => {
+      for (let i = 0; i < targets.length; i++) {
+        const target = targets[i];
+        target.style.setProperty("--cd-stream-push", pushPx + "px");
+        target.classList.add("cd-imessage-stream-shift");
+        const cleanShift = () => {
+          target.removeEventListener("animationend", cleanShift);
+          target.classList.remove("cd-imessage-stream-shift");
+          target.style.removeProperty("--cd-stream-push");
+        };
+        target.addEventListener("animationend", cleanShift);
+        armTimer(cleanShift, 340);
       }
     };
 
@@ -3475,19 +3523,27 @@
 
     const flyInUserBubble = (bubble, attempt) => {
       if (!bubble || !bubble.isConnected || document.hidden) return;
+      if (typeof _bus.clearSendingIfEmpty === "function") _bus.clearSendingIfEmpty();
       if (reduceMotion.matches) {
         stabilizeAfterSend(bubble);
         return;
       }
       const rawBr = bubble.getBoundingClientRect();
-      const comp = [...document.querySelectorAll("[data-composer-body]")].find((c) => c.getBoundingClientRect().width > 0);
+      const page = bubble.closest("[data-app-shell-active-page], [data-app-shell-main-pane]");
+      const comp =
+        (lastLaunchCard && lastLaunchCard.isConnected && lastLaunchCard) ||
+        (page && page.querySelector && page.querySelector("[data-composer-body]")) ||
+        findVisibleComposer();
       const cr = (comp && comp.getBoundingClientRect()) || lastLaunchOrigin;
       if ((rawBr.height < 8 || !cr || cr.height < 8) && (attempt || 0) < 2) {
         requestAnimationFrame(() => flyInUserBubble(bubble, (attempt || 0) + 1));
         return;
       }
       const scrollDelta = stabilizeAfterSend(bubble);
-      const br = bubble.getBoundingClientRect();
+      const br = scrollDelta > 0 ? bubble.getBoundingClientRect() : rawBr;
+      const vp = bubble.closest("[data-app-action-timeline-scroll]");
+      const pushPx = vp && vp.scrollTop > 12 && scrollDelta >= 16 ? Math.round(Math.min(140, scrollDelta)) : 0;
+      const shiftTargets = pushPx >= 16 ? collectPrecedingTurns(bubble, pushPx) : [];
       let dx = -42;
       let dy = 156;
       if (br.height >= 8 && cr && cr.height >= 8) {
@@ -3510,18 +3566,22 @@
         if (turn && turn.isConnected) turn.classList.remove("cd-turn-flight-unclip");
       };
       bubble.addEventListener("animationend", done);
-      armTimer(() => done(), 470);
+      armTimer(() => done(), 380);
 
-      const vp = bubble.closest("[data-app-action-timeline-scroll]");
-      if (vp && vp.scrollTop > 12 && scrollDelta >= 16) {
-        const pushPx = Math.round(Math.min(140, scrollDelta));
-        glidePrecedingTurns(bubble, pushPx);
+      if (shiftTargets.length) {
+        applyPrecedingTurnGlide(shiftTargets, pushPx);
       }
 
-      const page = bubble.closest("[data-app-shell-active-page], [data-app-shell-main-pane]");
-      if (page) {
-        page.classList.add("cd-turn-launched");
-        armTimer(() => page.classList.remove("cd-turn-launched"), 620);
+      if (turn) {
+        const nextTurn = turn.nextElementSibling;
+        turn.classList.add("cd-turn-launched");
+        if (nextTurn && nextTurn.hasAttribute && nextTurn.hasAttribute("data-virtualized-turn")) {
+          nextTurn.classList.add("cd-turn-launched");
+        }
+        armTimer(() => {
+          if (turn.isConnected) turn.classList.remove("cd-turn-launched");
+          if (nextTurn && nextTurn.isConnected) nextTurn.classList.remove("cd-turn-launched");
+        }, 560);
       }
     };
 
@@ -4004,7 +4064,12 @@
       const bubbles = page.querySelectorAll('[data-user-message-bubble="true"]');
       const now = performance.now();
       const recentSend = now - lastSendAt < 5000;
-      const scopeW = page.offsetWidth ? Math.round(page.offsetWidth / 16) : -1;
+      let justLaunched = false;
+      if (cachedScopePage !== page || cachedScopeW < 0) {
+        cachedScopePage = page;
+        cachedScopeW = page.offsetWidth ? Math.round(page.offsetWidth / 16) : -1;
+      }
+      const scopeW = cachedScopeW;
       for (let i = 0; i < bubbles.length; i++) {
         const b = bubbles[i];
         if (!animatedBubbles.has(b)) {
@@ -4012,6 +4077,7 @@
           if (i === bubbles.length - 1) {
             if (recentSend) {
               lastSendAt = 0;
+              justLaunched = true;
               flyInUserBubble(b, 0);
             } else if (
               vpHydrated &&
@@ -4029,9 +4095,13 @@
             }
           }
         }
-        syncBubbleFold(b, scopeW);
+        if (!justLaunched) syncBubbleFold(b, scopeW);
       }
       if (vp && !vpHydrated) hydratedViewports.add(vp);
+      if (justLaunched) {
+        armTimer(syncMessages, 120);
+        return;
+      }
 
       const answers = page.querySelectorAll('[data-turn-response="answer"], [data-local-conversation-final-assistant="true"]');
       const allowAnsReveal = now < lastAnswerRevealUntil;
@@ -4101,6 +4171,7 @@
       boundViewports.clear();
       document.removeEventListener("click", onNavRailClick, true);
       document.removeEventListener("keydown", onNavKey, true);
+      window.removeEventListener("resize", onResizeScope);
       document.querySelectorAll(".cd-um-fold-btn, .cd-txt-doc-card, .cd-step-plan-card[data-cdx-ui='1']").forEach((el) => el.remove());
       document.querySelectorAll('[data-user-message-bubble="true"]').forEach((b) => {
         b.removeAttribute("data-cd-um-folded");
@@ -4676,8 +4747,20 @@
       return wrap;
     };
 
+    const isNativeIconWrapper = (el) => {
+      if (!el || el.nodeType !== 1 || el.classList.contains("cd-dot-ind")) return false;
+      if (el.hasAttribute("data-activity-icon-slot")) return true;
+      const cls = typeof el.className === "string" ? el.className : "";
+      if (/(?:^|\s)(?:icon-|firstLineIcon-|glyph-|releaseIcon-)/.test(cls)) return true;
+      if (el.querySelector(".pulsing-dot")) return true;
+      return false;
+    };
+
     const isIconSlotCandidate = (el) => {
       if (!el || el.nodeType !== 1 || el.classList.contains("cd-dot-ind")) return false;
+      const tag = el.tagName;
+      if (tag === "BUTTON" || tag === "A" || el.getAttribute("role") === "button") return false;
+      if (isNativeIconWrapper(el)) return true;
       const r = el.getBoundingClientRect();
       if (r.width > 48 || r.height > 48) return false;
       if (el.querySelector("svg")) return true;
@@ -4686,18 +4769,31 @@
 
     const resolveDotMount = (el) => {
       if (!el || el.nodeType !== 1) return null;
-      if (el.closest("[data-cd-instant-loading], [data-composer-body]")) return null;
+      if (el.closest("[data-cd-instant-loading], [data-composer-body], [data-composer-request-card]")) return null;
       const cls = typeof el.className === "string" ? el.className : "";
       if (el.classList.contains("sr-only") || cls.includes("KeyboardAnnouncement")) return null;
       const r = el.getBoundingClientRect();
       if (r.width <= 2 || r.height <= 2) return null;
+
+      if (el.classList.contains("pulsing-dot")) {
+        if (el.closest("[data-shimmer-visibility-root]")) return null;
+        const statusRoot = el.closest('[role="status"]');
+        const glyphHost = el.parentElement;
+        if (glyphHost && statusRoot && glyphHost !== statusRoot) {
+          return { host: glyphHost, mode: "icon-slot", textEl: statusRoot };
+        }
+        return null;
+      }
 
       const isSafeFlexHost = (node) => {
         if (!node || node.nodeType !== 1) return false;
         const cs = getComputedStyle(node);
         if (cs.display === "grid" || cs.display === "inline-grid") return false;
         if (cs.justifyContent === "space-between" || cs.justifyContent === "space-around" || cs.justifyContent === "space-evenly") return false;
-        return true;
+        if (cs.display === "flex" || cs.display === "inline-flex") {
+          return cs.flexDirection !== "column" && cs.flexDirection !== "column-reverse";
+        }
+        return node.childElementCount <= 1;
       };
 
       const findSiblingIcon = (node, outer) => {
@@ -4713,24 +4809,24 @@
 
       const textSlot = el.querySelector("[data-activity-text-slot]");
       if (textSlot) {
+        if (isSafeFlexHost(el)) {
+          return { host: el, mode: "before-node", before: textSlot, textEl: textSlot };
+        }
         const iconSlot = findSiblingIcon(textSlot, el);
         if (iconSlot) {
           return { host: iconSlot, mode: "icon-slot", textEl: textSlot };
-        }
-        if (isSafeFlexHost(el)) {
-          return { host: el, mode: "before-node", before: textSlot, textEl: textSlot };
         }
         return { host: textSlot, mode: "inline-row", textEl: textSlot };
       }
 
       if (el.hasAttribute("data-response-starting")) {
         const outer = el.parentElement;
+        if (outer && outer.getBoundingClientRect().height <= 80 && isSafeFlexHost(outer)) {
+          return { host: outer, mode: "before-node", before: el, textEl: el };
+        }
         const iconSlot = findSiblingIcon(el, outer);
         if (iconSlot) {
           return { host: iconSlot, mode: "icon-slot", textEl: el };
-        }
-        if (outer && outer.getBoundingClientRect().height <= 80 && isSafeFlexHost(outer)) {
-          return { host: outer, mode: "before-node", before: el, textEl: el };
         }
         return { host: el, mode: "inline-row", textEl: el };
       }
@@ -4738,12 +4834,12 @@
       if (el.hasAttribute("data-shimmer-visibility-root")) {
         const textCol = el.parentElement;
         const outerRow = textCol && textCol.parentElement;
+        if (outerRow && !outerRow.hasAttribute("data-turn-transcript") && outerRow.getBoundingClientRect().height <= 64 && isSafeFlexHost(outerRow)) {
+          return { host: outerRow, mode: "before-node", before: textCol, textEl: el };
+        }
         const iconSlot = findSiblingIcon(el, outerRow) || findSiblingIcon(textCol, outerRow);
         if (iconSlot) {
           return { host: iconSlot, mode: "icon-slot", textEl: el };
-        }
-        if (outerRow && !outerRow.hasAttribute("data-turn-transcript") && outerRow.getBoundingClientRect().height <= 64 && isSafeFlexHost(outerRow)) {
-          return { host: outerRow, mode: "before-node", before: textCol, textEl: el };
         }
         if (textCol && isSafeFlexHost(textCol)) {
           return { host: textCol, mode: "before-node", before: el, textEl: el };
@@ -4752,6 +4848,10 @@
       }
 
       if (el.closest("[data-shimmer-visibility-root]")) return null;
+      const pDot = el.querySelector(".pulsing-dot");
+      if (pDot && pDot.parentElement && pDot.parentElement !== el) {
+        return { host: pDot.parentElement, mode: "icon-slot", textEl: el };
+      }
       if (!isSafeFlexHost(el)) return null;
       return { host: el, mode: "inline-row", textEl: el };
     };
@@ -4815,7 +4915,7 @@
       if (isRunning && !decodeScheduled) warmSheets();
       const liveRows = page.querySelectorAll(
         isRunning
-          ? '[data-shimmer-visibility-root], [data-response-starting][role="status"], [data-turn-transcript] [role="status"], [data-virtualized-turn]:last-child [data-turn-activity-window] [data-activity-text-slot]'
+          ? '[data-shimmer-visibility-root], [data-response-starting][role="status"], [data-turn-transcript] [role="status"], [data-virtualized-turn]:last-child [data-turn-activity-window] [data-activity-text-slot], [data-virtualized-turn]:last-child .pulsing-dot'
           : '[data-shimmer-visibility-root], [data-response-starting][role="status"]'
       );
       const activeHosts = new Set();
@@ -4848,8 +4948,25 @@
           }
         } else if (mount.mode === "before-node") {
           if (mount.host.getAttribute("data-cd-status-wrap") !== "1") mount.host.setAttribute("data-cd-status-wrap", "1");
+          const ch = mount.host.children;
+          for (let k = 0; k < ch.length; k++) {
+            const c = ch[k];
+            if (c === mount.before || c === mount.textEl) break;
+            if (c.classList.contains("cd-dot-ind")) continue;
+            if (isIconSlotCandidate(c) && c.getAttribute("data-cd-native-ic") !== "1") {
+              c.setAttribute("data-cd-native-ic", "1");
+            }
+          }
         } else {
           if (mount.host.getAttribute("data-cd-status-row") !== "1") mount.host.setAttribute("data-cd-status-row", "1");
+          const ch = mount.host.children;
+          for (let k = 0; k < ch.length; k++) {
+            const c = ch[k];
+            if (c.classList.contains("cd-dot-ind")) continue;
+            if (isNativeIconWrapper(c) && c.getAttribute("data-cd-native-ic") !== "1") {
+              c.setAttribute("data-cd-native-ic", "1");
+            }
+          }
         }
 
         let dot = mount.host.querySelector(":scope > .cd-dot-ind");
@@ -5727,6 +5844,13 @@
         const z = classifyZone(el);
         if (z === Z_SKIP) continue;
         if (z === Z_TIMELINE) {
+          if (
+            el.closest &&
+            el.closest('[data-shimmer-visibility-root], [data-activity-icon-slot], [data-activity-text-slot], [data-cd-status-wrap="1"]')
+          ) {
+            dStatus = true;
+            any = true;
+          }
           if (rec.addedNodes && rec.addedNodes.length) {
             for (let k = 0; k < rec.addedNodes.length; k++) {
               const n = rec.addedNodes[k];

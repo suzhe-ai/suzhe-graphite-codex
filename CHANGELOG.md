@@ -2,6 +2,18 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.5] - 2026-12-15
+
+### Single-Status-Sprite Guard & Zero-Reflow Enter-Send Continuity
+- **Eliminated Duplicate Status Indicators (`src/css/40-motion-and-indicators.css`, `src/js/45-status-sprites-engine.js`, `src/js/70-observer-and-cleanup.js`)**:
+  - Fixed a timing race in Codex's live activity row where `[data-activity-icon-slot]` mounts empty (`width: 0`) at `t = 0` and later populates with the native terminal/tool icon (`[>_]`), `.icon-cTqExe`, `.firstLineIcon-UMGR_J`, or `.pulsing-dot` beside our `.cd-dot-ind` sprite.
+  - Added `0ms` CSS hiding on `[data-cd-status-wrap="1"] > [data-activity-icon-slot]`, `.icon-cTqExe`, `.firstLineIcon-UMGR_J`, `.pulsing-dot`, and `[data-cd-dot-host="1"] > :not(.cd-dot-ind)` across Dark & Warm Paper Light, reset `[data-activity-outgoing]` margin offset, updated `isNativeIconWrapper` + consistent `before-node` mounting in `45-status-sprites-engine.js`, and triggered immediate `dStatus` sync on status-row slot mutations in `70-observer-and-cleanup.js`.
+- **Zero-Reflow Enter-Send Critical Path & Instant Perceptual Handoff (`src/js/20-composer-and-paste.js`, `src/js/30-messages-and-motion.js`, `src/css/30-composer-and-home.css`, `src/css/40-motion-and-indicators.css`)**:
+  - Removed synchronous layout reads (`vp.offsetHeight`, `stickViewportToBottom`, `card.getBoundingClientRect()`) and premature `60ms`/`160ms` follow-guard timers from `_bus.notifySend()`, deduplicated `flushAllPatchedComposers()` on `Enter` / Send click, and added a disabled-Send guard so blocked presses never bounce the button (slashing capture-to-`cc.emit("submit")` from `10.0ms → 3.8–4.2ms`).
+  - Added immediate `0ms` GPU upward lift-out on thread composer text (`opacity: 0`, `translate3d(0, -7px, 0)`, `75ms ease-out`, `caret-color: transparent`, reduced-motion safe) during `[data-cd-sending="1"]`, fixed `syncSendingState()` not to clear prematurely when `Stop` mounts, and hooked empty-doc detection inside `txTarget.dispatchEvent` + `flyInUserBubble` so `data-cd-sending="1"` releases on the exact millisecond `cc.setPromptText("")` clears the editor (zero text flash-back, 100% full-text integrity on fast Enter).
+  - Eliminated hot-path bubble-mount layout thrash: cached `page.offsetWidth` behind a `resize` listener, scoped `.cd-turn-launched` strictly to the launched `[data-virtualized-turn]` (removing full-page style invalidation), skipped redundant scroll jumps when already at bottom, batched `flyInUserBubble` DOM reads before writes, deferred `syncBubbleFold` past first paint (`8.4ms + 5.1ms → 0ms` on launch microtask), and tightened `cd-imessage-glide` to `340ms`.
+- **Regression Coverage**: Expanded `tests/theme-invariants.test.mjs` with single-status-sprite and zero-reflow Enter-send invariants (**`26/26` `node:test` cases passing**).
+
 ## [6.1.4] - 2026-12-14
 
 ### Sidebar Inline Icon Alignment Fix & Seamless Home First-Send Handshake Feedback

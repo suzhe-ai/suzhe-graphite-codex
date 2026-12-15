@@ -299,3 +299,28 @@ test("sidebar inline icon buttons stay transparent and vertically centered insid
   assert.match(css, /\.HomeComposer-Qhi6gi\s+\[data-composer-body\]\[data-cd-sending="1"\]\s+\[data-composer-input\]\s+\.ProseMirror/);
   assert.match(js, /\.HomeComposer-Qhi6gi,/);
 });
+
+test("status sprite never coexists with native activity icon slots or pulsing dots", () => {
+  assert.match(css, /\[data-cd-dot-host="1"\]\s*>\s*:not\(\.cd-dot-ind\)/);
+  assert.match(css, /\[data-cd-status-wrap="1"\]\s*>\s*\[data-activity-icon-slot\]/);
+  assert.match(css, /\[data-cd-status-wrap="1"\]\s*>\s*\.icon-cTqExe/);
+  assert.match(css, /\[data-cd-status-wrap="1"\]\s+\[data-activity-outgoing\]/);
+  assert.match(js, /isNativeIconWrapper/);
+  assert.match(js, /data-activity-icon-slot/);
+});
+
+test("enter-send critical path stays zero-reflow and lifts thread draft cleanly until cleared", () => {
+  const src20 = fs.readFileSync(path.join(root, "src", "js", "20-composer-and-paste.js"), "utf8");
+  const src30 = fs.readFileSync(path.join(root, "src", "js", "30-messages-and-motion.js"), "utf8");
+  assert.match(css, /\[data-thread-scroll-footer\]\s+\[data-composer-body\]\[data-cd-sending="1"\]\s+\[data-composer-input\]\s+\.ProseMirror\s*>\s*:not\(\.is-editor-empty\)/);
+  assert.match(src20, /clearSendingIfEmpty/);
+  assert.match(src20, /flushedThisKey/);
+  assert.doesNotMatch(src20, /if\s*\(\s*hasStop\s*\|\|/);
+  assert.match(src30, /resolveComposerCard/);
+  assert.match(src30, /collectPrecedingTurns/);
+  assert.match(src30, /onResizeScope/);
+  assert.doesNotMatch(src30, /page\.classList\.add\("cd-turn-launched"\)/);
+  const notifyMatch = src30.match(/_bus\.notifySend\s*=\s*\(scope\)\s*=>\s*\{[\s\S]*?\n\s{4}\};/);
+  assert.ok(notifyMatch, "notifySend block not found");
+  assert.doesNotMatch(notifyMatch[0], /captureLaunchOrigin\(/);
+});

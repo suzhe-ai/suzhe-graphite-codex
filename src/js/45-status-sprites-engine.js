@@ -546,8 +546,20 @@
       return wrap;
     };
 
+    const isNativeIconWrapper = (el) => {
+      if (!el || el.nodeType !== 1 || el.classList.contains("cd-dot-ind")) return false;
+      if (el.hasAttribute("data-activity-icon-slot")) return true;
+      const cls = typeof el.className === "string" ? el.className : "";
+      if (/(?:^|\s)(?:icon-|firstLineIcon-|glyph-|releaseIcon-)/.test(cls)) return true;
+      if (el.querySelector(".pulsing-dot")) return true;
+      return false;
+    };
+
     const isIconSlotCandidate = (el) => {
       if (!el || el.nodeType !== 1 || el.classList.contains("cd-dot-ind")) return false;
+      const tag = el.tagName;
+      if (tag === "BUTTON" || tag === "A" || el.getAttribute("role") === "button") return false;
+      if (isNativeIconWrapper(el)) return true;
       const r = el.getBoundingClientRect();
       if (r.width > 48 || r.height > 48) return false;
       if (el.querySelector("svg")) return true;
@@ -556,18 +568,31 @@
 
     const resolveDotMount = (el) => {
       if (!el || el.nodeType !== 1) return null;
-      if (el.closest("[data-cd-instant-loading], [data-composer-body]")) return null;
+      if (el.closest("[data-cd-instant-loading], [data-composer-body], [data-composer-request-card]")) return null;
       const cls = typeof el.className === "string" ? el.className : "";
       if (el.classList.contains("sr-only") || cls.includes("KeyboardAnnouncement")) return null;
       const r = el.getBoundingClientRect();
       if (r.width <= 2 || r.height <= 2) return null;
+
+      if (el.classList.contains("pulsing-dot")) {
+        if (el.closest("[data-shimmer-visibility-root]")) return null;
+        const statusRoot = el.closest('[role="status"]');
+        const glyphHost = el.parentElement;
+        if (glyphHost && statusRoot && glyphHost !== statusRoot) {
+          return { host: glyphHost, mode: "icon-slot", textEl: statusRoot };
+        }
+        return null;
+      }
 
       const isSafeFlexHost = (node) => {
         if (!node || node.nodeType !== 1) return false;
         const cs = getComputedStyle(node);
         if (cs.display === "grid" || cs.display === "inline-grid") return false;
         if (cs.justifyContent === "space-between" || cs.justifyContent === "space-around" || cs.justifyContent === "space-evenly") return false;
-        return true;
+        if (cs.display === "flex" || cs.display === "inline-flex") {
+          return cs.flexDirection !== "column" && cs.flexDirection !== "column-reverse";
+        }
+        return node.childElementCount <= 1;
       };
 
       const findSiblingIcon = (node, outer) => {
@@ -583,24 +608,24 @@
 
       const textSlot = el.querySelector("[data-activity-text-slot]");
       if (textSlot) {
+        if (isSafeFlexHost(el)) {
+          return { host: el, mode: "before-node", before: textSlot, textEl: textSlot };
+        }
         const iconSlot = findSiblingIcon(textSlot, el);
         if (iconSlot) {
           return { host: iconSlot, mode: "icon-slot", textEl: textSlot };
-        }
-        if (isSafeFlexHost(el)) {
-          return { host: el, mode: "before-node", before: textSlot, textEl: textSlot };
         }
         return { host: textSlot, mode: "inline-row", textEl: textSlot };
       }
 
       if (el.hasAttribute("data-response-starting")) {
         const outer = el.parentElement;
+        if (outer && outer.getBoundingClientRect().height <= 80 && isSafeFlexHost(outer)) {
+          return { host: outer, mode: "before-node", before: el, textEl: el };
+        }
         const iconSlot = findSiblingIcon(el, outer);
         if (iconSlot) {
           return { host: iconSlot, mode: "icon-slot", textEl: el };
-        }
-        if (outer && outer.getBoundingClientRect().height <= 80 && isSafeFlexHost(outer)) {
-          return { host: outer, mode: "before-node", before: el, textEl: el };
         }
         return { host: el, mode: "inline-row", textEl: el };
       }
@@ -608,12 +633,12 @@
       if (el.hasAttribute("data-shimmer-visibility-root")) {
         const textCol = el.parentElement;
         const outerRow = textCol && textCol.parentElement;
+        if (outerRow && !outerRow.hasAttribute("data-turn-transcript") && outerRow.getBoundingClientRect().height <= 64 && isSafeFlexHost(outerRow)) {
+          return { host: outerRow, mode: "before-node", before: textCol, textEl: el };
+        }
         const iconSlot = findSiblingIcon(el, outerRow) || findSiblingIcon(textCol, outerRow);
         if (iconSlot) {
           return { host: iconSlot, mode: "icon-slot", textEl: el };
-        }
-        if (outerRow && !outerRow.hasAttribute("data-turn-transcript") && outerRow.getBoundingClientRect().height <= 64 && isSafeFlexHost(outerRow)) {
-          return { host: outerRow, mode: "before-node", before: textCol, textEl: el };
         }
         if (textCol && isSafeFlexHost(textCol)) {
           return { host: textCol, mode: "before-node", before: el, textEl: el };
@@ -622,6 +647,10 @@
       }
 
       if (el.closest("[data-shimmer-visibility-root]")) return null;
+      const pDot = el.querySelector(".pulsing-dot");
+      if (pDot && pDot.parentElement && pDot.parentElement !== el) {
+        return { host: pDot.parentElement, mode: "icon-slot", textEl: el };
+      }
       if (!isSafeFlexHost(el)) return null;
       return { host: el, mode: "inline-row", textEl: el };
     };
@@ -685,7 +714,7 @@
       if (isRunning && !decodeScheduled) warmSheets();
       const liveRows = page.querySelectorAll(
         isRunning
-          ? '[data-shimmer-visibility-root], [data-response-starting][role="status"], [data-turn-transcript] [role="status"], [data-virtualized-turn]:last-child [data-turn-activity-window] [data-activity-text-slot]'
+          ? '[data-shimmer-visibility-root], [data-response-starting][role="status"], [data-turn-transcript] [role="status"], [data-virtualized-turn]:last-child [data-turn-activity-window] [data-activity-text-slot], [data-virtualized-turn]:last-child .pulsing-dot'
           : '[data-shimmer-visibility-root], [data-response-starting][role="status"]'
       );
       const activeHosts = new Set();
@@ -718,8 +747,25 @@
           }
         } else if (mount.mode === "before-node") {
           if (mount.host.getAttribute("data-cd-status-wrap") !== "1") mount.host.setAttribute("data-cd-status-wrap", "1");
+          const ch = mount.host.children;
+          for (let k = 0; k < ch.length; k++) {
+            const c = ch[k];
+            if (c === mount.before || c === mount.textEl) break;
+            if (c.classList.contains("cd-dot-ind")) continue;
+            if (isIconSlotCandidate(c) && c.getAttribute("data-cd-native-ic") !== "1") {
+              c.setAttribute("data-cd-native-ic", "1");
+            }
+          }
         } else {
           if (mount.host.getAttribute("data-cd-status-row") !== "1") mount.host.setAttribute("data-cd-status-row", "1");
+          const ch = mount.host.children;
+          for (let k = 0; k < ch.length; k++) {
+            const c = ch[k];
+            if (c.classList.contains("cd-dot-ind")) continue;
+            if (isNativeIconWrapper(c) && c.getAttribute("data-cd-native-ic") !== "1") {
+              c.setAttribute("data-cd-native-ic", "1");
+            }
+          }
         }
 
         let dot = mount.host.querySelector(":scope > .cd-dot-ind");

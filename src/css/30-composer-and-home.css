@@ -807,6 +807,22 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   caret-color: transparent !important;
 }
 
+[data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-composer-input] .ProseMirror {
+  caret-color: transparent !important;
+}
+
+[data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-composer-input] .ProseMirror > :not(.is-editor-empty) {
+  opacity: 0 !important;
+  transform: translate3d(0, -7px, 0) !important;
+  transition: opacity 75ms ease-out, transform 75ms ease-out !important;
+  will-change: opacity, transform;
+}
+
+[data-thread-scroll-footer] [data-composer-body][data-cd-sending="1"] [data-visible-attachments] {
+  opacity: 0.45 !important;
+  transition: opacity 90ms ease-out !important;
+}
+
 [data-composer-body] button.size-token-button-composer[aria-label="Stop"],
 [data-composer-body] button.size-token-button-composer[aria-label="停止"],
 [data-composer-body] button.size-token-button-composer[aria-label*="stop" i],

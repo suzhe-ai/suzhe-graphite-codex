@@ -578,6 +578,34 @@
       }
     };
 
+    let sendTimer = 0;
+    const clearSendingMark = () => {
+      if (sendTimer) {
+        window.clearTimeout(sendTimer);
+        sendTimer = 0;
+      }
+      document.querySelectorAll('[data-cd-sending="1"]').forEach((el) => el.removeAttribute("data-cd-sending"));
+    };
+    const markSending = (body) => {
+      if (!body || !body.isConnected) return;
+      clearSendingMark();
+      body.setAttribute("data-cd-sending", "1");
+      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
+      sendTimer = window.setTimeout(() => {
+        sendTimer = 0;
+        if (body.isConnected) body.removeAttribute("data-cd-sending");
+      }, inHome ? 5000 : 1600);
+    };
+    const syncSendingState = (body) => {
+      if (!body || body.getAttribute("data-cd-sending") !== "1") return;
+      const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
+      const hasText = Boolean(ed && (ed.textContent || "").trim());
+      if (!hasText && !body.querySelector("[data-visible-attachments]")) clearSendingMark();
+    };
+    _bus.clearSendingIfEmpty = () => {
+      document.querySelectorAll('[data-composer-body][data-cd-sending="1"]').forEach((b) => syncSendingState(b));
+    };
+
     const patchCodexComposer = (ed) => {
       if (!ed || !ed.isConnected || patchedComposerEditors.has(ed)) return;
       const handles = findComposerFiberHandles(ed);
@@ -678,6 +706,13 @@
           };
           entry.flushTx = flushTx;
           txTarget.dispatchEvent = function (ev) {
+            if (ev && ev.transaction && ev.transaction.docChanged && view && !view.isDestroyed && view.state && view.state.doc) {
+              const d = view.state.doc;
+              if (d.content && d.content.size <= 2 && !(d.textContent || "").trim()) {
+                const sb = ed.closest && ed.closest('[data-composer-body][data-cd-sending="1"]');
+                if (sb && !sb.querySelector("[data-visible-attachments]")) clearSendingMark();
+              }
+            }
             const hasPendingSubmit = Boolean(entry.cc && entry.cc.pendingSubmit);
             if (!hasPendingSubmit && isPlainTxContinuation(ev, view, ed, sugPlugin, dictPlugin)) {
               if (entry.txTimer) window.clearTimeout(entry.txTimer);
@@ -724,6 +759,10 @@
         entry.flushDoc = flushDoc;
         const wrapped = (doc, plain) => {
           const isEmpty = !doc || (doc.content && doc.content.size <= 2 && !(doc.textContent || "").trim());
+          if (isEmpty) {
+            const sb = ed.closest && ed.closest('[data-composer-body][data-cd-sending="1"]');
+            if (sb && !sb.querySelector("[data-visible-attachments]")) clearSendingMark();
+          }
           if (isEmpty || isEmpty !== prevEmpty) {
             prevEmpty = isEmpty;
             if (entry.timer) {
@@ -818,6 +857,7 @@
         );
         if (!inFooter || !rows || expanded || hasNativeBlockers || w < 620) {
           if (body.hasAttribute("data-cd-comp-mode")) clearPillMarks(body);
+          syncSendingState(body);
           renderPasteTray(body);
           continue;
         }
@@ -827,6 +867,7 @@
         const trailing = rows.querySelector("[data-composer-trailing-controls]");
         if (!inputEl || !addBtn || !leading || !trailing) {
           if (body.hasAttribute("data-cd-comp-mode")) clearPillMarks(body);
+          syncSendingState(body);
           renderPasteTray(body);
           continue;
         }
@@ -849,6 +890,7 @@
 
         if (!inputSlot || !controlsSlot || !actionsWrap || !actionsWrap.parentElement) {
           if (body.hasAttribute("data-cd-comp-mode")) clearPillMarks(body);
+          syncSendingState(body);
           renderPasteTray(body);
           continue;
         }
@@ -980,66 +1022,42 @@
     };
 
     let flushing = false;
-    let sendTimer = 0;
-    const clearSendingMark = () => {
-      if (sendTimer) {
-        window.clearTimeout(sendTimer);
-        sendTimer = 0;
-      }
-      document.querySelectorAll('[data-cd-sending="1"]').forEach((el) => el.removeAttribute("data-cd-sending"));
-    };
-    const markSending = (body) => {
-      if (!body || !body.isConnected) return;
-      clearSendingMark();
-      body.setAttribute("data-cd-sending", "1");
-      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
-      sendTimer = window.setTimeout(() => {
-        sendTimer = 0;
-        if (body.isConnected) body.removeAttribute("data-cd-sending");
-      }, inHome ? 5000 : 1600);
-    };
-    const syncSendingState = (body) => {
-      if (!body || body.getAttribute("data-cd-sending") !== "1") return;
-      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
-      const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
-      const hasText = Boolean(ed && (ed.textContent || "").trim());
-      if (inHome) {
-        if (!hasText && !body.querySelector("[data-visible-attachments]")) clearSendingMark();
-        return;
-      }
-      const hasStop = Boolean(
-        body.querySelector('button[aria-label="Stop"], button[aria-label="停止"], button[aria-label*="stop" i], button.bg-neutral-solid')
-      );
-      if (hasStop || (!hasText && !body.querySelector("[data-visible-attachments]"))) clearSendingMark();
-    };
     const onKeyDownCapture = (ev) => {
       if (ev.key === "Escape" && activeModal) {
         ev.preventDefault();
         closeModal();
         return;
       }
-      if (ev.key && ev.key !== "Enter" && ev.target && ev.target.closest && ev.target.closest('[data-composer-body][data-cd-sending="1"]')) {
+      const targetEl = ev.target;
+      const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
+      if (ev.key && !isEnterKey && targetEl && targetEl.closest && targetEl.closest('[data-composer-body][data-cd-sending="1"]')) {
         clearSendingMark();
       }
-      const isEnterKey = ev.key === "Enter" || ev.code === "Enter" || ev.code === "NumpadEnter";
+      let flushedThisKey = false;
       if (isEnterKey || ev.key === "Escape" || ev.key === "Tab" || ((ev.ctrlKey || ev.metaKey) && ev.key)) {
-        const t = ev.target;
-        if (t && t.closest && t.closest(".ProseMirror[contenteditable='true']")) flushAllPatchedComposers();
+        if (targetEl && targetEl.closest && targetEl.closest(".ProseMirror[contenteditable='true']")) {
+          flushAllPatchedComposers();
+          flushedThisKey = true;
+        }
       }
-      if (flushing || ev.key !== "Enter" || ev.shiftKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
-      const ed = ev.target && ev.target.closest && ev.target.closest('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
+      if (flushing || !isEnterKey || ev.shiftKey || ev.altKey || ev.isComposing || ev.keyCode === 229) return;
+      const ed = targetEl && targetEl.closest && targetEl.closest('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
       if (!ed) return;
       if (ed.getAttribute("aria-controls") && document.getElementById(ed.getAttribute("aria-controls"))) return;
       const body = ed.closest("[data-composer-body]");
       if (!body) return;
-      flushAllPatchedComposers();
+      if (!flushedThisKey) flushAllPatchedComposers();
       if (typeof _bus.invalidateCodeBlockCache === "function") _bus.invalidateCodeBlockCache();
       const docs = docsByKey.get(getBucketKey());
       if (!docs || !docs.length) {
         const hasPayload = Boolean((ed.textContent || "").trim() || body.querySelector("[data-visible-attachments]"));
         if (!ev.ctrlKey && !ev.metaKey && hasPayload) {
-          markSending(body);
-          if (typeof _bus.notifySend === "function") _bus.notifySend(body);
+          const sendBtn = body.querySelector('button[aria-label="Send"], button[aria-label="发送"], button.bg-composer-primary');
+          const sendBlocked = Boolean(sendBtn && (sendBtn.disabled || sendBtn.getAttribute("aria-disabled") === "true"));
+          if (!sendBlocked) {
+            markSending(body);
+            if (typeof _bus.notifySend === "function") _bus.notifySend(body);
+          }
         }
         return;
       }
@@ -1062,13 +1080,17 @@
         window.setTimeout(tagComposers, 260);
         return;
       }
+      let flushedClick = false;
       const anyCompBtn = ev.target && ev.target.closest && ev.target.closest("[data-composer-body] button:not(:disabled)");
-      if (anyCompBtn) flushAllPatchedComposers();
+      if (anyCompBtn) {
+        flushAllPatchedComposers();
+        flushedClick = true;
+      }
       const btn = ev.target && ev.target.closest && ev.target.closest(SEND_BTN_SEL);
       if (!btn || isVoiceActionBtn(btn) || isStopActionBtn(btn)) return;
       const body = btn.closest("[data-composer-body]");
       if (!body) return;
-      flushAllPatchedComposers();
+      if (!flushedClick) flushAllPatchedComposers();
       const ed = body.querySelector('[data-composer-input] .ProseMirror, [data-composer-input] [contenteditable="true"]');
       const hasPayload = Boolean((ed && (ed.textContent || "").trim()) || body.querySelector("[data-visible-attachments]"));
       const docs = docsByKey.get(getBucketKey());

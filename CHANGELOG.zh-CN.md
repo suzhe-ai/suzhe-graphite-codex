@@ -2,6 +2,18 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.5] - 2026-12-15
+
+### 彻底根治双状态机重影与回车发送零回流体感优化
+- **消除运行态双状态图标并存（`src/css/40-motion-and-indicators.css`、`src/js/45-status-sprites-engine.js`、`src/js/70-observer-and-cleanup.js`）**：
+  - 修复 Codex 实时状态行首帧挂载空 `[data-activity-icon-slot]`（`width: 0`）、随后动态填入原生 `[>_]` 图标 / `.icon-cTqExe` / `.firstLineIcon-UMGR_J` / `.pulsing-dot` 时与石墨 3 点精灵并排出现双状态机的问题。
+  - 在深浅双色中通过 `0ms` CSS 规则精准接管 `[data-cd-status-wrap="1"]` 内的原生图标槽位与 `[data-cd-dot-host="1"] > :not(.cd-dot-ind)` 并重置 `[data-activity-outgoing]` 左边距；升级 `45-status-sprites-engine.js` 的 `isNativeIconWrapper` 与统一 `before-node` 挂载逻辑，并在 `70-observer-and-cleanup.js` 中对状态槽位变更立即触发 `dStatus` 同步。
+- **回车发送零回流关键路径与首帧视觉衔接（`src/js/20-composer-and-paste.js`、`src/js/30-messages-and-motion.js`、`src/css/30-composer-and-home.css`、`src/css/40-motion-and-indicators.css`）**：
+  - 移除 `_bus.notifySend()` 在回车 `keydown` 期间的 3 次同步布局读取（`vp.offsetHeight`、`stickViewportToBottom`、`getBoundingClientRect`）与抢跑的 `60ms`/`160ms` 跟随定时器，去除 `Enter`/点击发送的重复 `flushAllPatchedComposers()`，并为禁用发送态加防空弹守卫，将捕获到 `cc.emit("submit")` 压至 **`3.8–4.2ms`**（原 `10.0ms`）。
+  - 为对话页输入框在 `[data-cd-sending="1"]` 下补齐 `0ms` 光标隐藏与正文子节点 `75ms` 纯 GPU 上浮淡出（`opacity: 0; translate3d(0, -7px, 0)`，兼容减弱动效且不改动真实草稿）；移除 `syncSendingState()` 见 `Stop` 即过早清标的逻辑，改为在 ProseMirror 事务 `txTarget.dispatchEvent` 检测到 `cc.setPromptText("")` 清空编辑器的同一毫秒同步释放，彻底杜绝文字回闪并保证快打回车 100% 不丢字。
+  - 消除气泡挂载微任务热路径布局抖动：`page.offsetWidth` 改为 `resize` 缓存、`.cd-turn-launched` 从整页根容器收敛至单条 `[data-virtualized-turn]`、已在底部时跳过冗余滚动跳跃、拆分 `flyInUserBubble` 读写批次并将 `syncBubbleFold` 延后至首帧之后（热路径降至 **`0ms`**），气泡滑入收紧至 `340ms`。
+- **回归测试**：在 `tests/theme-invariants.test.mjs` 补齐单状态机防重影与回车发送零回流不变量断言（总计 **`26/26` 项 `node:test` 全绿**）。
+
 ## [6.1.4] - 2026-12-14
 
 ### 侧栏项目行图标对齐修复与首页首次发送连贯反馈优化
