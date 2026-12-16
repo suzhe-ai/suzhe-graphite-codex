@@ -158,21 +158,30 @@
   }
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC,
-.app-shell-left-panel .LoadingIndicator-KBHURR,
-.app-shell-left-panel .LoadingIndicator-LKr2My,
-.app-shell-left-panel .LoadingIndicator-FXNvCq,
-.app-shell-left-panel [data-loading-indicator],
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx,
 [data-app-action-sidebar-thread-row] [data-loading-indicator],
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator] {
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator],
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx,
+[data-app-action-sidebar-project-row] [data-loading-indicator] {
   --cd-ring-track: rgba(255, 255, 255, 0.16);
   --cd-ring-head: rgba(255, 255, 255, 0.84);
   --cd-ring-clear: rgba(255, 255, 255, 0);
@@ -189,23 +198,16 @@
   flex-shrink: 0 !important;
 }
 
-.app-shell-left-panel [data-loading-indicator] > svg,
 [data-app-action-sidebar-thread-row] [data-loading-indicator] > svg,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator] > svg {
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator] > svg,
+[data-app-action-sidebar-project-row] [data-loading-indicator] > svg {
+  position: absolute !important;
+  inset: 0 !important;
   opacity: 0 !important;
   visibility: hidden !important;
+  pointer-events: none !important;
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC::before,
-.app-shell-left-panel .LoadingIndicator-w0ICuC::after,
-.app-shell-left-panel .LoadingIndicator-KBHURR::before,
-.app-shell-left-panel .LoadingIndicator-KBHURR::after,
-.app-shell-left-panel .LoadingIndicator-LKr2My::before,
-.app-shell-left-panel .LoadingIndicator-LKr2My::after,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::before,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::after,
-.app-shell-left-panel [data-loading-indicator]::before,
-.app-shell-left-panel [data-loading-indicator]::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::before,
@@ -214,6 +216,12 @@
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::after,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
@@ -224,13 +232,36 @@
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::after,
 [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after {
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::before,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::after {
   content: "" !important;
   position: absolute !important;
-  left: -6px !important;
   top: -6px !important;
-  inset: auto !important;
+  left: -6px !important;
+  right: auto !important;
+  bottom: auto !important;
   width: 28px !important;
   height: 28px !important;
   border: 0 !important;
@@ -240,40 +271,58 @@
   mask: radial-gradient(farthest-side, transparent calc(100% - 3.1px), #000 calc(100% - 2.6px), #000 calc(100% - 0.5px), transparent 100%) !important;
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC::after,
-.app-shell-left-panel .LoadingIndicator-KBHURR::after,
-.app-shell-left-panel .LoadingIndicator-LKr2My::after,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::after,
-.app-shell-left-panel [data-loading-indicator]::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::after,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::after,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after {
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::after,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::after {
   background: var(--cd-ring-track) !important;
   transform: scale(0.5) !important;
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC::before,
-.app-shell-left-panel .LoadingIndicator-KBHURR::before,
-.app-shell-left-panel .LoadingIndicator-LKr2My::before,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::before,
-.app-shell-left-panel [data-loading-indicator]::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::before,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::before,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before {
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::before,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::before {
   background: conic-gradient(from 0deg, var(--cd-ring-clear) 0deg, var(--cd-ring-clear) 95deg, var(--cd-ring-head) 348deg, var(--cd-ring-clear) 360deg) !important;
   will-change: transform !important;
   animation: cd-ring-spin 1.45s linear infinite !important;
@@ -418,8 +467,16 @@ html[data-cd-window-hidden="1"] .LoadingIndicator-LKr2My::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-LKr2My::before,
 html[data-cd-window-hidden="1"] .LoadingIndicator-FXNvCq::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-FXNvCq::before,
-html[data-cd-window-hidden="1"] .app-shell-left-panel [data-loading-indicator]::before,
-html[data-cd-win-unfocused="1"] .app-shell-left-panel [data-loading-indicator]::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-IjpGh_::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-IjpGh_::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-x_IkIz::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-x_IkIz::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-eLPyAx::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-eLPyAx::before,
+html[data-cd-window-hidden="1"] [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+html[data-cd-win-unfocused="1"] [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+html[data-cd-window-hidden="1"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
+html[data-cd-win-unfocused="1"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
 html[data-cd-window-hidden="1"] .cd-step-spin::before,
 html[data-cd-win-unfocused="1"] .cd-step-spin::before,
 html[data-cd-window-hidden="1"] [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
@@ -445,7 +502,11 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-stopping="1"] butto
   .LoadingIndicator-KBHURR::before,
   .LoadingIndicator-LKr2My::before,
   .LoadingIndicator-FXNvCq::before,
-  .app-shell-left-panel [data-loading-indicator]::before,
+  .LoadingIndicator-IjpGh_::before,
+  .LoadingIndicator-x_IkIz::before,
+  .LoadingIndicator-eLPyAx::before,
+  [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+  [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
   .cd-step-spin::before,
   [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
   [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,

@@ -2,6 +2,18 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.12] - 2026-12-15
+
+### Full Compatibility Adaptation for OpenAI Codex `26.1212.5370.0` (Composer, Update Button, Model Label & New Hashes)
+- **Restored `43px` Single-Line Pill Composer Alignment (`src/css/30-composer-and-home.css`)**:
+  - Overrode the newly added `--composer-editor-single-line-height` token (`36px` → `24px`) and zeroed `.ProseMirror` vertical padding inside pill composers, fixing the `54px` height bloat and `6px` vertical misalignment of right-side `Dictate` / `Send` buttons (`maxVertDriftPx: 0` across Dark & Warm Paper Light; Home composer remains untouched at `96px`).
+- **Updated Model Picker Trigger Label Selectors (`src/css/30-composer-and-home.css`, `src/css/00-tokens-and-base.css`, `src/css/60-light-theme.css`)**:
+  - Adapted to Codex `26.1212.5370.0`'s refactored model footer DOM (`.ModelPickerTriggerModelGroup-uBOG5R` + `[data-model-selection-label]`), restoring crisp `500` medium weight on model names (`6.3 Astra`), `400` secondary effort labels (`Extra High`), disabled contrast, and `ultra` / `persistent` highlights across both themes.
+- **Fixed Sidebar Footer Update Button & Thread Spinner Positioning (`src/css/40-motion-and-indicators.css`, `src/css/10-titlebar-and-sidebar.css`, `src/css/60-light-theme.css`)**:
+  - Removed the `inset: auto !important` override that displaced spinner pseudo-elements (`::before` / `::after`) out of position, scoped custom sidebar rings strictly to thread/project rows (preventing spillover onto `[data-cd-sb-footer="1"]`), and added dedicated Dark & Warm Paper Light styles for the `24×24` terracotta update badge (`Ready` arrow / `Installing` white ring, `0px` center offset) and `Installing update` modal progress bar.
+- **Refreshed Migrated CSS Module Hashes & Tests (`src/css/20-thread-and-typography.css`, `src/js/05-perf-engines.js`, `src/js/10-shell-and-sidebar.js`, `src/js/30-messages-and-motion.js`, `tests/theme-invariants.test.mjs`)**:
+  - Added `.Marker-Ej0eAx` (both timeline dot styling and `:has()` perf invalidator parking) and new `LoadingIndicator-IjpGh_` / `x_IkIz` / `eLPyAx` hashes across CSS & JS; verified live `bench.mjs` **PASS** (`0–2.2 ms` 6-zone insertion, `0` custom sprites, `0` blur, `0.1 ms` idle recalc) and expanded automated tests to **`37/37` `node:test` cases passing**.
+
 ## [6.1.11] - 2026-12-15
 
 ### Complete Warm Paper Light Root Token Parity (25 Tokens) & Solid Primary Button Contrast Fix

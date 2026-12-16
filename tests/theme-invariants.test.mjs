@@ -350,9 +350,10 @@ test("upgraded Codex 26.1212 UI-kit hashes and sidebar data-loading-indicator sp
   assert.match(css, /\.Modal-U4s2EL/);
   assert.match(css, /\.Popover-z3JOpa/);
   assert.match(css, /\.Tooltip-gfb6zR/);
-  assert.match(css, /\.app-shell-left-panel\s+\[data-loading-indicator\]/);
-  assert.match(css, /\.app-shell-left-panel\s+\[data-loading-indicator\]\s*>\s*svg/);
-  assert.match(css, /html\[data-theme="light"\]\s+\.app-shell-left-panel\s+\[data-loading-indicator\]/);
+  assert.match(css, /\[data-app-action-sidebar-thread-row\]\s+\[data-loading-indicator\]/);
+  assert.match(css, /\[data-app-action-sidebar-thread-row\]\s+\[data-loading-indicator\]\s*>\s*svg/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-app-action-sidebar-thread-row\]\s+\[data-loading-indicator\]/);
+  assert.doesNotMatch(css, /\.app-shell-left-panel\s+\[data-loading-indicator\]/);
 });
 
 test("code blocks stay single-surface and never inherit inline-code pill styles", () => {
@@ -412,4 +413,18 @@ test("warm paper light theme overrides codex base ink, app icons, menu foregroun
   assert.match(css, /--app-color-text-button-primary:\s*#FAF9F6\s*!important/);
   assert.match(css, /--color-text-primary-solid:\s*#FAF9F6\s*!important/);
   assert.match(css, /--color-background-primary-solid:\s*#191919\s*!important/);
+});
+
+test("Codex 26.1212.5370 composer ProseMirror padding, model label, update button, and Marker-Ej0eAx stay covered", () => {
+  assert.match(css, /--composer-editor-single-line-height:\s*24px\s*!important/);
+  assert.match(css, /\[data-composer-body\]\[data-cd-comp-mode="pill"\]\s+\[data-composer-input\]\s+\.ProseMirror[\s\S]*?padding:\s*0\s*!important/);
+  assert.match(css, /\.ModelPickerTriggerModelGroup-uBOG5R\s+\[data-model-selection-label\]/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.ModelPickerTriggerModelGroup-uBOG5R\s+\[data-model-selection-label\]/);
+  assert.match(css, /\[data-cd-sb-footer="1"\]\s+\.bg-accent-solid/);
+  assert.match(css, /\[data-cd-sb-footer="1"\]\s+\.bg-accent-solid\s+\[data-loading-indicator\]/);
+  assert.doesNotMatch(css, /left:\s*-6px\s*!important;\s*top:\s*-6px\s*!important;\s*inset:\s*auto\s*!important/);
+  assert.match(css, /\.Marker-Ej0eAx/);
+  assert.match(js, /Marker-Ej0eAx/);
+  assert.match(css, /\.LoadingIndicator-IjpGh_/);
+  assert.match(css, /\.LoadingIndicator-eLPyAx/);
 });

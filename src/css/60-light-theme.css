@@ -819,7 +819,9 @@ html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-co
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"],
 html[data-theme="light"] .ModelPickerTriggerModelLabel-rz_zsL,
-html[data-theme="light"] .ModelPickerTriggerModelLabel-rz_zsL span {
+html[data-theme="light"] .ModelPickerTriggerModelLabel-rz_zsL span,
+html[data-theme="light"] .ModelPickerTriggerModelGroup-uBOG5R [data-model-selection-label],
+html[data-theme="light"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
   color: #1A1918 !important;
 }
 
@@ -828,8 +830,17 @@ html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-co
 }
 
 html[data-theme="light"] .ModelPickerTriggerEffortText-A0zjPh,
-html[data-theme="light"] .ModelPickerTriggerEffortText-A0zjPh span {
+html[data-theme="light"] .ModelPickerTriggerEffortText-A0zjPh span,
+html[data-theme="light"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   color: #6B6760 !important;
+}
+
+html[data-theme="light"] [data-composer-navigation-target="reasoning"][data-selected-reasoning-effort="ultra"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
+  color: #B8512E !important;
+}
+
+html[data-theme="light"] [data-composer-navigation-target="reasoning"][data-selected-reasoning-effort="persistent"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
+  color: #A86424 !important;
 }
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled,
@@ -2017,35 +2028,56 @@ html[data-theme="light"] [data-thread-user-message-navigation-tooltip-preview] .
 }
 
 html[data-theme="light"] nav[aria-label="User messages"] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL,
-html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL {
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx,
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-Ej0eAx {
   background-color: rgba(26, 25, 24, 0.16) !important;
 }
 
 html[data-theme="light"] nav[aria-label="User messages"] .Marker-yc4AoL[data-bookmarked],
+html[data-theme="light"] nav[aria-label="User messages"] .Marker-Ej0eAx[data-bookmarked],
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL[data-bookmarked],
-html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked] {
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked],
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked],
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked] {
   background-color: rgba(26, 25, 24, 0.34) !important;
 }
 
 html[data-theme="light"] nav[aria-label="User messages"]:hover .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"]:hover .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list]:hover .Marker-yc4AoL,
-html[data-theme="light"] [data-floating-navigation-rail-list]:hover .Marker-yc4AoL {
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list]:hover .Marker-Ej0eAx,
+html[data-theme="light"] [data-floating-navigation-rail-list]:hover .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list]:hover .Marker-Ej0eAx {
   background-color: rgba(26, 25, 24, 0.36) !important;
 }
 
 html[data-theme="light"] nav[aria-label="User messages"] button:hover .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button:hover .Marker-Ej0eAx,
 html[data-theme="light"] nav[aria-label="User messages"] button[aria-current="true"] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button[aria-current="true"] .Marker-Ej0eAx,
 html[data-theme="light"] nav[aria-label="User messages"] button[data-active="true"] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button[data-active="true"] .Marker-Ej0eAx,
 html[data-theme="light"] nav[aria-label="User messages"] button[data-scrub-target] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button[data-scrub-target] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button:hover .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button:hover .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-active="true"] .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-active="true"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-scrub-target] .Marker-Ej0eAx,
 html[data-theme="light"] [data-floating-navigation-rail-list] button:hover .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] button:hover .Marker-Ej0eAx,
 html[data-theme="light"] [data-floating-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-floating-navigation-rail-list] button[data-active="true"] .Marker-yc4AoL,
-html[data-theme="light"] [data-floating-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL {
+html[data-theme="light"] [data-floating-navigation-rail-list] button[data-active="true"] .Marker-Ej0eAx,
+html[data-theme="light"] [data-floating-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] button[data-scrub-target] .Marker-Ej0eAx {
   background-color: #C6613F !important;
 }
 
@@ -2058,24 +2090,56 @@ html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .bg-unread {
   box-shadow: 0 0 0 4px rgba(198, 97, 63, 0.16) !important;
 }
 
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-w0ICuC,
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-KBHURR,
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-LKr2My,
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-FXNvCq,
-html[data-theme="light"] .app-shell-left-panel [data-loading-indicator],
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq,
+html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_,
+html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz,
+html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] [data-loading-indicator],
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq,
-html[data-theme="light"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator] {
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_,
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz,
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx,
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator],
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx,
+html[data-theme="light"] [data-app-action-sidebar-project-row] [data-loading-indicator] {
   --cd-ring-track: rgba(24, 24, 24, 0.14);
   --cd-ring-head: rgba(28, 27, 25, 0.76);
   --cd-ring-clear: rgba(28, 27, 25, 0);
+}
+
+html[data-theme="light"] [data-cd-sb-footer="1"] button[aria-label="Update"]:hover,
+html[data-theme="light"] [data-cd-sb-footer="1"] button[aria-label*="update" i]:hover {
+  background-color: rgba(26, 25, 24, 0.06) !important;
+}
+
+html[data-theme="light"] [data-cd-sb-footer="1"] .bg-accent-solid {
+  background-color: #C6613F !important;
+  color: #FFFFFF !important;
+  border-color: rgba(26, 25, 24, 0.08) !important;
+}
+
+html[data-theme="light"] [data-cd-sb-footer="1"] button:hover .bg-accent-solid {
+  background-color: #B25232 !important;
+}
+
+html[data-theme="light"] [role="dialog"] [role="progressbar"].bg-border {
+  background-color: #E6E3DC !important;
+}
+
+html[data-theme="light"] [role="dialog"] [role="progressbar"] > .bg-accent {
+  background-color: #C6613F !important;
 }
 
 html[data-theme="light"] .ModelPickerTriggerInlineModeIcon-LE39Bb {
@@ -2428,13 +2492,19 @@ html[data-theme="light"] .thread-composer-column aside[role="status"] button:las
 }
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelLabel-rz_zsL,
-html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL {
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL,
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled [data-model-selection-label],
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] [data-model-selection-label],
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default,
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
   color: #2E2C29 !important;
   opacity: 1 !important;
 }
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerEffortText-A0zjPh,
-html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh {
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh,
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]),
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   color: #6B6760 !important;
   opacity: 1 !important;
 }

@@ -290,6 +290,7 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-input],
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-input-layout] {
   --composer-editor-min-height: 24px !important;
+  --composer-editor-single-line-height: 24px !important;
   --composer-editor-line-height: 24px !important;
   --composer-editor-padding: 0 !important;
   --min-height-composer: 24px !important;
@@ -297,6 +298,13 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   min-height: 24px !important;
   margin: 0 !important;
   padding: 0 !important;
+}
+
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-input] .ProseMirror,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-input] [contenteditable="true"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 24px !important;
 }
 
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-expansion-control] {
@@ -489,13 +497,19 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 }
 
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelLabel-rz_zsL,
-[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL {
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled [data-model-selection-label],
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] [data-model-selection-label],
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
   color: #DCDCDC !important;
   opacity: 1 !important;
 }
 
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerEffortText-A0zjPh,
-[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh {
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]),
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   color: #8E8E8E !important;
   opacity: 1 !important;
 }
@@ -558,9 +572,10 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 }
 
 .ModelPickerTriggerModelLabel-rz_zsL,
-.ModelPickerTriggerModelLabel-rz_zsL span {
-  display: inline-flex !important;
-  align-items: center !important;
+.ModelPickerTriggerModelLabel-rz_zsL span,
+.ModelPickerTriggerModelGroup-uBOG5R [data-model-selection-label],
+.ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
+  display: inline !important;
   font-size: 12px !important;
   line-height: 16px !important;
   font-weight: 500 !important;
@@ -571,7 +586,8 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 }
 
 .ModelPickerTriggerEffortText-A0zjPh,
-.ModelPickerTriggerEffortText-A0zjPh span {
+.ModelPickerTriggerEffortText-A0zjPh span,
+.ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   font-size: 12px !important;
   line-height: 16px !important;
   font-weight: 400 !important;

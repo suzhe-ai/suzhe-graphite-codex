@@ -128,7 +128,7 @@
       const sb = trackedSidebar && trackedSidebar.isConnected ? trackedSidebar : document.querySelector("aside.app-shell-left-panel");
       const nextActive = new Set();
       if (sb) {
-        const spinners = sb.querySelectorAll(".LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .animate-spin, [data-loading-indicator]");
+        const spinners = sb.querySelectorAll(".LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, .animate-spin, [data-loading-indicator]");
         for (let i = 0; i < spinners.length; i++) {
           const row = spinners[i].closest("[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]");
           if (row) nextActive.add(row);

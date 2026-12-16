@@ -370,7 +370,7 @@ html[data-cd-settings-page="1"] [data-app-shell-titlebar="true"] {
   contain: layout style paint !important;
 }
 
-aside.app-shell-left-panel button:not(.LoadingIndicator-w0ICuC):not(.LoadingIndicator-KBHURR):not(.LoadingIndicator-LKr2My):not(.LoadingIndicator-FXNvCq):not([data-loading-indicator]),
+aside.app-shell-left-panel button:not(.LoadingIndicator-w0ICuC):not(.LoadingIndicator-KBHURR):not(.LoadingIndicator-LKr2My):not(.LoadingIndicator-FXNvCq):not(.LoadingIndicator-IjpGh_):not(.LoadingIndicator-x_IkIz):not(.LoadingIndicator-eLPyAx):not([data-loading-indicator]),
 aside.app-shell-left-panel a {
   transition: none !important;
 }
@@ -657,6 +657,61 @@ aside.app-shell-left-panel a {
 [data-cd-sb-footer="1"] button:not([data-variant="outline"]):hover {
   background-color: var(--cd-surface-hover) !important;
   color: var(--cd-ink-1) !important;
+}
+
+[data-cd-sb-footer="1"] [role="progressbar"],
+[data-cd-sb-footer="1"] button[aria-label="Update"],
+[data-cd-sb-footer="1"] button[aria-label*="update" i] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+
+[data-cd-sb-footer="1"] button[aria-label="Update"]:hover,
+[data-cd-sb-footer="1"] button[aria-label*="update" i]:hover {
+  background-color: var(--cd-surface-hover) !important;
+}
+
+[data-cd-sb-footer="1"] .bg-accent-solid {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  border-radius: 9999px !important;
+  background-color: var(--cd-accent) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
+
+[data-cd-sb-footer="1"] button:hover .bg-accent-solid {
+  background-color: var(--cd-accent-hover) !important;
+}
+
+[data-cd-sb-footer="1"] .bg-accent-solid svg,
+[data-cd-sb-footer="1"] .bg-accent-solid [data-loading-indicator] {
+  color: #FFFFFF !important;
+  --indicator-color: #FFFFFF !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex-shrink: 0 !important;
 }
 
 .app-shell-left-panel button[data-variant="outline"][data-block] {

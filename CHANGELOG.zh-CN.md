@@ -2,6 +2,18 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.12] - 2026-12-15
+
+### 全面适配 OpenAI Codex `26.1212.5370.0`（单行聊天框齐平、升级按钮修复、模型标签改版与新哈希补全）
+- **单行胶囊聊天框回落 `43px` 并消除 `6px` 错位（`src/css/30-composer-and-home.css`）**：
+  - 针对新版 `.SingleLine-uamiAe` 引入的 `--composer-editor-single-line-height`（默认 `36px`）与 `.ProseMirror` 新增 `6px 0` 内边距，在单行胶囊模式下覆写为 `24px` 并清零内边距，修复聊天框被撑高至 `54px` 以及右侧语音/发送按钮偏低 `6px` 的问题（深浅双色实测 `+` / 输入文本 / 右侧按钮中心偏差均为 **`0px`**；首页大框保持原 `96px` 不受影响）。
+- **适配新版模型底栏标签 DOM 结构（`src/css/30-composer-and-home.css`、`src/css/00-tokens-and-base.css`、`src/css/60-light-theme.css`）**：
+  - 适配 Codex `26.1212.5370.0` 重构后的 `.ModelPickerTriggerModelGroup-uBOG5R` 与 `[data-model-selection-label]` 结构，恢复模型名（如 `6.3 Astra`）`500` 中等字重、思考档位 `400` 次级灰阶、`ultra / persistent` 档位高亮与禁用态对比度（深浅双色全覆盖）。
+- **彻底修复左下角升级按钮圆环溢出与侧栏转圈定位（`src/css/40-motion-and-indicators.css`、`src/css/10-titlebar-and-sidebar.css`、`src/css/60-light-theme.css`）**：
+  - 移除覆盖 `left/top: -6px` 的 `inset: auto !important` 缺陷，将自定义侧栏转圈严格收窄至会话/项目行（不再误伤侧栏底栏 `[data-cd-sb-footer="1"]` 升级进度按钮），并为底栏 `24×24` 暖陶升级圆标（待更新箭头与安装中纯白转圈，`0px` 居中偏差）及 `Installing update` 弹窗进度条补齐深浅双色专配。
+- **补齐新版迁移的 CSS Module 哈希与回归测试（`src/css/20-thread-and-typography.css`、`src/js/05-perf-engines.js`、`src/js/10-shell-and-sidebar.js`、`src/js/30-messages-and-motion.js`、`tests/theme-invariants.test.mjs`）**：
+  - 补全右侧消息导航点 `.Marker-Ej0eAx`（含 `:has()` 性能停用正则）及新 `LoadingIndicator-IjpGh_` / `x_IkIz` / `eLPyAx` 哈希；新版实机 `bench.mjs` **PASS**（6 区插入 `0–2.2 ms`、`0` 精灵、`0` blur、空载 `0.1 ms`），自动化单测扩至 **`37/37` 项全绿**。
+
 ## [6.1.11] - 2026-12-15
 
 ### 暖纸浅色 25 组底层根令牌全校准与实心主按钮前景色修复

@@ -900,6 +900,7 @@ body,
 .ViewToggleEffortLabel-mpNoee[data-maximum="true"],
 .ViewToggleEffortLabel-mpNoee[data-merged-highlight="true"],
 .ModelPickerTriggerEffortText-A0zjPh[data-reasoning-effort="ultra"],
+[data-composer-navigation-target="reasoning"][data-selected-reasoning-effort="ultra"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]),
 .FittedEffortLabel-_xAEL7[data-reasoning-effort="ultra"],
 .FittedEffort-azuwm7[data-reasoning-effort="ultra"],
 .LockedEffort-LmKfv6[data-reasoning-effort="ultra"] {
@@ -908,10 +909,20 @@ body,
 
 .ViewToggleEffortLabel-mpNoee[data-orbit="true"],
 .ModelPickerTriggerEffortText-A0zjPh[data-reasoning-effort="persistent"],
+[data-composer-navigation-target="reasoning"][data-selected-reasoning-effort="persistent"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]),
 .FittedEffortLabel-_xAEL7[data-reasoning-effort="persistent"],
 .FittedEffort-azuwm7[data-reasoning-effort="persistent"],
 .LockedEffort-LmKfv6[data-reasoning-effort="persistent"] {
   color: #E6A868 !important;
+}
+
+[role="dialog"] [role="progressbar"].bg-border {
+  background-color: #2E2E2E !important;
+  border-radius: 9999px !important;
+}
+
+[role="dialog"] [role="progressbar"] > .bg-accent {
+  background-color: var(--cd-accent) !important;
 }
 
 [data-radix-menu-content] [role="menuitem"][data-reasoning-slider="true"],
@@ -2439,7 +2450,7 @@ html[data-cd-settings-page="1"] [data-app-shell-titlebar="true"] {
   contain: layout style paint !important;
 }
 
-aside.app-shell-left-panel button:not(.LoadingIndicator-w0ICuC):not(.LoadingIndicator-KBHURR):not(.LoadingIndicator-LKr2My):not(.LoadingIndicator-FXNvCq):not([data-loading-indicator]),
+aside.app-shell-left-panel button:not(.LoadingIndicator-w0ICuC):not(.LoadingIndicator-KBHURR):not(.LoadingIndicator-LKr2My):not(.LoadingIndicator-FXNvCq):not(.LoadingIndicator-IjpGh_):not(.LoadingIndicator-x_IkIz):not(.LoadingIndicator-eLPyAx):not([data-loading-indicator]),
 aside.app-shell-left-panel a {
   transition: none !important;
 }
@@ -2728,6 +2739,61 @@ aside.app-shell-left-panel a {
   color: var(--cd-ink-1) !important;
 }
 
+[data-cd-sb-footer="1"] [role="progressbar"],
+[data-cd-sb-footer="1"] button[aria-label="Update"],
+[data-cd-sb-footer="1"] button[aria-label*="update" i] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  flex-shrink: 0 !important;
+}
+
+[data-cd-sb-footer="1"] button[aria-label="Update"]:hover,
+[data-cd-sb-footer="1"] button[aria-label*="update" i]:hover {
+  background-color: var(--cd-surface-hover) !important;
+}
+
+[data-cd-sb-footer="1"] .bg-accent-solid {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  border-radius: 9999px !important;
+  background-color: var(--cd-accent) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  position: relative !important;
+  flex-shrink: 0 !important;
+}
+
+[data-cd-sb-footer="1"] button:hover .bg-accent-solid {
+  background-color: var(--cd-accent-hover) !important;
+}
+
+[data-cd-sb-footer="1"] .bg-accent-solid svg,
+[data-cd-sb-footer="1"] .bg-accent-solid [data-loading-indicator] {
+  color: #FFFFFF !important;
+  --indicator-color: #FFFFFF !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  flex-shrink: 0 !important;
+}
+
 .app-shell-left-panel button[data-variant="outline"][data-block] {
   border-radius: 8px !important;
   border-color: transparent !important;
@@ -2820,8 +2886,11 @@ nav[aria-label="User messages"]:focus-within,
 }
 
 nav[aria-label="User messages"] .Marker-yc4AoL,
+nav[aria-label="User messages"] .Marker-Ej0eAx,
 [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL,
-[data-floating-navigation-rail-list] .Marker-yc4AoL {
+[data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx,
+[data-floating-navigation-rail-list] .Marker-yc4AoL,
+[data-floating-navigation-rail-list] .Marker-Ej0eAx {
   display: block !important;
   width: 4px !important;
   min-width: 4px !important;
@@ -2836,19 +2905,28 @@ nav[aria-label="User messages"] .Marker-yc4AoL,
 }
 
 nav[aria-label="User messages"] .Marker-yc4AoL::before,
+nav[aria-label="User messages"] .Marker-Ej0eAx::before,
 nav[aria-label="User messages"] .Marker-yc4AoL[data-bookmarked]::after,
+nav[aria-label="User messages"] .Marker-Ej0eAx[data-bookmarked]::after,
 [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL::before,
+[data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx::before,
 [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL[data-bookmarked]::after,
+[data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked]::after,
 [data-floating-navigation-rail-list] .Marker-yc4AoL::before,
-[data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked]::after {
+[data-floating-navigation-rail-list] .Marker-Ej0eAx::before,
+[data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked]::after,
+[data-floating-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked]::after {
   display: none !important;
   content: none !important;
   transition: none !important;
 }
 
 nav[aria-label="User messages"] .Marker-yc4AoL[data-bookmarked],
+nav[aria-label="User messages"] .Marker-Ej0eAx[data-bookmarked],
 [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL[data-bookmarked],
-[data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked] {
+[data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked],
+[data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked],
+[data-floating-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked] {
   width: 4px !important;
   height: 11px !important;
   min-height: 11px !important;
@@ -2857,23 +2935,38 @@ nav[aria-label="User messages"] .Marker-yc4AoL[data-bookmarked],
 }
 
 nav[aria-label="User messages"]:hover .Marker-yc4AoL,
+nav[aria-label="User messages"]:hover .Marker-Ej0eAx,
 [data-thread-user-message-navigation-rail-list]:hover .Marker-yc4AoL,
-[data-floating-navigation-rail-list]:hover .Marker-yc4AoL {
+[data-thread-user-message-navigation-rail-list]:hover .Marker-Ej0eAx,
+[data-floating-navigation-rail-list]:hover .Marker-yc4AoL,
+[data-floating-navigation-rail-list]:hover .Marker-Ej0eAx {
   background-color: rgba(255, 255, 255, 0.38) !important;
 }
 
 nav[aria-label="User messages"] button:hover .Marker-yc4AoL,
+nav[aria-label="User messages"] button:hover .Marker-Ej0eAx,
 nav[aria-label="User messages"] button[aria-current="true"] .Marker-yc4AoL,
+nav[aria-label="User messages"] button[aria-current="true"] .Marker-Ej0eAx,
 nav[aria-label="User messages"] button[data-active="true"] .Marker-yc4AoL,
+nav[aria-label="User messages"] button[data-active="true"] .Marker-Ej0eAx,
 nav[aria-label="User messages"] button[data-scrub-target] .Marker-yc4AoL,
+nav[aria-label="User messages"] button[data-scrub-target] .Marker-Ej0eAx,
 [data-thread-user-message-navigation-rail-list] button:hover .Marker-yc4AoL,
+[data-thread-user-message-navigation-rail-list] button:hover .Marker-Ej0eAx,
 [data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL,
+[data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx,
 [data-thread-user-message-navigation-rail-list] button[data-active="true"] .Marker-yc4AoL,
+[data-thread-user-message-navigation-rail-list] button[data-active="true"] .Marker-Ej0eAx,
 [data-thread-user-message-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL,
+[data-thread-user-message-navigation-rail-list] button[data-scrub-target] .Marker-Ej0eAx,
 [data-floating-navigation-rail-list] button:hover .Marker-yc4AoL,
+[data-floating-navigation-rail-list] button:hover .Marker-Ej0eAx,
 [data-floating-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL,
+[data-floating-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx,
 [data-floating-navigation-rail-list] button[data-active="true"] .Marker-yc4AoL,
-[data-floating-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL {
+[data-floating-navigation-rail-list] button[data-active="true"] .Marker-Ej0eAx,
+[data-floating-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL,
+[data-floating-navigation-rail-list] button[data-scrub-target] .Marker-Ej0eAx {
   width: 5px !important;
   min-width: 5px !important;
   max-width: 5px !important;
@@ -2884,11 +2977,17 @@ nav[aria-label="User messages"] button[data-scrub-target] .Marker-yc4AoL,
 }
 
 nav[aria-label="User messages"] button:hover .Marker-yc4AoL[data-bookmarked],
+nav[aria-label="User messages"] button:hover .Marker-Ej0eAx[data-bookmarked],
 nav[aria-label="User messages"] button[aria-current="true"] .Marker-yc4AoL[data-bookmarked],
+nav[aria-label="User messages"] button[aria-current="true"] .Marker-Ej0eAx[data-bookmarked],
 [data-thread-user-message-navigation-rail-list] button:hover .Marker-yc4AoL[data-bookmarked],
+[data-thread-user-message-navigation-rail-list] button:hover .Marker-Ej0eAx[data-bookmarked],
 [data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL[data-bookmarked],
+[data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx[data-bookmarked],
 [data-floating-navigation-rail-list] button:hover .Marker-yc4AoL[data-bookmarked],
-[data-floating-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL[data-bookmarked] {
+[data-floating-navigation-rail-list] button:hover .Marker-Ej0eAx[data-bookmarked],
+[data-floating-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL[data-bookmarked],
+[data-floating-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx[data-bookmarked] {
   width: 4px !important;
   min-width: 4px !important;
   max-width: 4px !important;
@@ -2941,7 +3040,10 @@ html[data-cd-singlebar="1"] [data-app-shell-frame][data-app-shell-trailing-sideb
 [data-virtualized-turn]:not(:last-child) .animate-ping,
 [data-virtualized-turn]:not(:last-child) .animate-bounce,
 [data-virtualized-turn]:not(:last-child) [data-shimmer-visibility-root],
-[data-virtualized-turn]:not(:last-child) .LoadingIndicator-w0ICuC::before {
+[data-virtualized-turn]:not(:last-child) .LoadingIndicator-w0ICuC::before,
+[data-virtualized-turn]:not(:last-child) .LoadingIndicator-IjpGh_::before,
+[data-virtualized-turn]:not(:last-child) .LoadingIndicator-x_IkIz::before,
+[data-virtualized-turn]:not(:last-child) .LoadingIndicator-eLPyAx::before {
   animation-play-state: paused !important;
   will-change: auto !important;
 }
@@ -4790,6 +4892,7 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-input],
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-input-layout] {
   --composer-editor-min-height: 24px !important;
+  --composer-editor-single-line-height: 24px !important;
   --composer-editor-line-height: 24px !important;
   --composer-editor-padding: 0 !important;
   --min-height-composer: 24px !important;
@@ -4797,6 +4900,13 @@ html[data-cd-home-page="1"] [data-composer-layout] {
   min-height: 24px !important;
   margin: 0 !important;
   padding: 0 !important;
+}
+
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-input] .ProseMirror,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-input] [contenteditable="true"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 24px !important;
 }
 
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-expansion-control] {
@@ -4989,13 +5099,19 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 }
 
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelLabel-rz_zsL,
-[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL {
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled [data-model-selection-label],
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] [data-model-selection-label],
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
   color: #DCDCDC !important;
   opacity: 1 !important;
 }
 
 [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerEffortText-A0zjPh,
-[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh {
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh,
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]),
+[data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   color: #8E8E8E !important;
   opacity: 1 !important;
 }
@@ -5058,9 +5174,10 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 }
 
 .ModelPickerTriggerModelLabel-rz_zsL,
-.ModelPickerTriggerModelLabel-rz_zsL span {
-  display: inline-flex !important;
-  align-items: center !important;
+.ModelPickerTriggerModelLabel-rz_zsL span,
+.ModelPickerTriggerModelGroup-uBOG5R [data-model-selection-label],
+.ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
+  display: inline !important;
   font-size: 12px !important;
   line-height: 16px !important;
   font-weight: 500 !important;
@@ -5071,7 +5188,8 @@ html[data-cd-home-page="1"] [data-composer-layout] {
 }
 
 .ModelPickerTriggerEffortText-A0zjPh,
-.ModelPickerTriggerEffortText-A0zjPh span {
+.ModelPickerTriggerEffortText-A0zjPh span,
+.ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   font-size: 12px !important;
   line-height: 16px !important;
   font-weight: 400 !important;
@@ -6138,21 +6256,30 @@ button.group\/scroll-to-bottom:active,
   }
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC,
-.app-shell-left-panel .LoadingIndicator-KBHURR,
-.app-shell-left-panel .LoadingIndicator-LKr2My,
-.app-shell-left-panel .LoadingIndicator-FXNvCq,
-.app-shell-left-panel [data-loading-indicator],
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx,
 [data-app-action-sidebar-thread-row] [data-loading-indicator],
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator] {
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator],
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx,
+[data-app-action-sidebar-project-row] [data-loading-indicator] {
   --cd-ring-track: rgba(255, 255, 255, 0.16);
   --cd-ring-head: rgba(255, 255, 255, 0.84);
   --cd-ring-clear: rgba(255, 255, 255, 0);
@@ -6169,23 +6296,16 @@ button.group\/scroll-to-bottom:active,
   flex-shrink: 0 !important;
 }
 
-.app-shell-left-panel [data-loading-indicator] > svg,
 [data-app-action-sidebar-thread-row] [data-loading-indicator] > svg,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator] > svg {
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator] > svg,
+[data-app-action-sidebar-project-row] [data-loading-indicator] > svg {
+  position: absolute !important;
+  inset: 0 !important;
   opacity: 0 !important;
   visibility: hidden !important;
+  pointer-events: none !important;
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC::before,
-.app-shell-left-panel .LoadingIndicator-w0ICuC::after,
-.app-shell-left-panel .LoadingIndicator-KBHURR::before,
-.app-shell-left-panel .LoadingIndicator-KBHURR::after,
-.app-shell-left-panel .LoadingIndicator-LKr2My::before,
-.app-shell-left-panel .LoadingIndicator-LKr2My::after,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::before,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::after,
-.app-shell-left-panel [data-loading-indicator]::before,
-.app-shell-left-panel [data-loading-indicator]::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::before,
@@ -6194,6 +6314,12 @@ button.group\/scroll-to-bottom:active,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::after,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
@@ -6204,13 +6330,36 @@ button.group\/scroll-to-bottom:active,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::after,
 [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after {
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::before,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::after {
   content: "" !important;
   position: absolute !important;
-  left: -6px !important;
   top: -6px !important;
-  inset: auto !important;
+  left: -6px !important;
+  right: auto !important;
+  bottom: auto !important;
   width: 28px !important;
   height: 28px !important;
   border: 0 !important;
@@ -6220,40 +6369,58 @@ button.group\/scroll-to-bottom:active,
   mask: radial-gradient(farthest-side, transparent calc(100% - 3.1px), #000 calc(100% - 2.6px), #000 calc(100% - 0.5px), transparent 100%) !important;
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC::after,
-.app-shell-left-panel .LoadingIndicator-KBHURR::after,
-.app-shell-left-panel .LoadingIndicator-LKr2My::after,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::after,
-.app-shell-left-panel [data-loading-indicator]::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::after,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::after,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after {
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::after,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::after {
   background: var(--cd-ring-track) !important;
   transform: scale(0.5) !important;
 }
 
-.app-shell-left-panel .LoadingIndicator-w0ICuC::before,
-.app-shell-left-panel .LoadingIndicator-KBHURR::before,
-.app-shell-left-panel .LoadingIndicator-LKr2My::before,
-.app-shell-left-panel .LoadingIndicator-FXNvCq::before,
-.app-shell-left-panel [data-loading-indicator]::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::before,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq::before,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before {
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::before,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-project-row] [data-loading-indicator]::before {
   background: conic-gradient(from 0deg, var(--cd-ring-clear) 0deg, var(--cd-ring-clear) 95deg, var(--cd-ring-head) 348deg, var(--cd-ring-clear) 360deg) !important;
   will-change: transform !important;
   animation: cd-ring-spin 1.45s linear infinite !important;
@@ -6398,8 +6565,16 @@ html[data-cd-window-hidden="1"] .LoadingIndicator-LKr2My::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-LKr2My::before,
 html[data-cd-window-hidden="1"] .LoadingIndicator-FXNvCq::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-FXNvCq::before,
-html[data-cd-window-hidden="1"] .app-shell-left-panel [data-loading-indicator]::before,
-html[data-cd-win-unfocused="1"] .app-shell-left-panel [data-loading-indicator]::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-IjpGh_::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-IjpGh_::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-x_IkIz::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-x_IkIz::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-eLPyAx::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-eLPyAx::before,
+html[data-cd-window-hidden="1"] [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+html[data-cd-win-unfocused="1"] [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+html[data-cd-window-hidden="1"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
+html[data-cd-win-unfocused="1"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
 html[data-cd-window-hidden="1"] .cd-step-spin::before,
 html[data-cd-win-unfocused="1"] .cd-step-spin::before,
 html[data-cd-window-hidden="1"] [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
@@ -6425,7 +6600,11 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-stopping="1"] butto
   .LoadingIndicator-KBHURR::before,
   .LoadingIndicator-LKr2My::before,
   .LoadingIndicator-FXNvCq::before,
-  .app-shell-left-panel [data-loading-indicator]::before,
+  .LoadingIndicator-IjpGh_::before,
+  .LoadingIndicator-x_IkIz::before,
+  .LoadingIndicator-eLPyAx::before,
+  [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
+  [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
   .cd-step-spin::before,
   [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
   [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,
@@ -7344,7 +7523,9 @@ html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-co
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"],
 html[data-theme="light"] .ModelPickerTriggerModelLabel-rz_zsL,
-html[data-theme="light"] .ModelPickerTriggerModelLabel-rz_zsL span {
+html[data-theme="light"] .ModelPickerTriggerModelLabel-rz_zsL span,
+html[data-theme="light"] .ModelPickerTriggerModelGroup-uBOG5R [data-model-selection-label],
+html[data-theme="light"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
   color: #1A1918 !important;
 }
 
@@ -7353,8 +7534,17 @@ html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-co
 }
 
 html[data-theme="light"] .ModelPickerTriggerEffortText-A0zjPh,
-html[data-theme="light"] .ModelPickerTriggerEffortText-A0zjPh span {
+html[data-theme="light"] .ModelPickerTriggerEffortText-A0zjPh span,
+html[data-theme="light"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   color: #6B6760 !important;
+}
+
+html[data-theme="light"] [data-composer-navigation-target="reasoning"][data-selected-reasoning-effort="ultra"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
+  color: #B8512E !important;
+}
+
+html[data-theme="light"] [data-composer-navigation-target="reasoning"][data-selected-reasoning-effort="persistent"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
+  color: #A86424 !important;
 }
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled,
@@ -8542,35 +8732,56 @@ html[data-theme="light"] [data-thread-user-message-navigation-tooltip-preview] .
 }
 
 html[data-theme="light"] nav[aria-label="User messages"] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL,
-html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL {
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx,
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-Ej0eAx {
   background-color: rgba(26, 25, 24, 0.16) !important;
 }
 
 html[data-theme="light"] nav[aria-label="User messages"] .Marker-yc4AoL[data-bookmarked],
+html[data-theme="light"] nav[aria-label="User messages"] .Marker-Ej0eAx[data-bookmarked],
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-yc4AoL[data-bookmarked],
-html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked] {
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked],
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-yc4AoL[data-bookmarked],
+html[data-theme="light"] [data-floating-navigation-rail-list] .Marker-Ej0eAx[data-bookmarked] {
   background-color: rgba(26, 25, 24, 0.34) !important;
 }
 
 html[data-theme="light"] nav[aria-label="User messages"]:hover .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"]:hover .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list]:hover .Marker-yc4AoL,
-html[data-theme="light"] [data-floating-navigation-rail-list]:hover .Marker-yc4AoL {
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list]:hover .Marker-Ej0eAx,
+html[data-theme="light"] [data-floating-navigation-rail-list]:hover .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list]:hover .Marker-Ej0eAx {
   background-color: rgba(26, 25, 24, 0.36) !important;
 }
 
 html[data-theme="light"] nav[aria-label="User messages"] button:hover .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button:hover .Marker-Ej0eAx,
 html[data-theme="light"] nav[aria-label="User messages"] button[aria-current="true"] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button[aria-current="true"] .Marker-Ej0eAx,
 html[data-theme="light"] nav[aria-label="User messages"] button[data-active="true"] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button[data-active="true"] .Marker-Ej0eAx,
 html[data-theme="light"] nav[aria-label="User messages"] button[data-scrub-target] .Marker-yc4AoL,
+html[data-theme="light"] nav[aria-label="User messages"] button[data-scrub-target] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button:hover .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button:hover .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-active="true"] .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-active="true"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL,
+html[data-theme="light"] [data-thread-user-message-navigation-rail-list] button[data-scrub-target] .Marker-Ej0eAx,
 html[data-theme="light"] [data-floating-navigation-rail-list] button:hover .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] button:hover .Marker-Ej0eAx,
 html[data-theme="light"] [data-floating-navigation-rail-list] button[aria-current="true"] .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] button[aria-current="true"] .Marker-Ej0eAx,
 html[data-theme="light"] [data-floating-navigation-rail-list] button[data-active="true"] .Marker-yc4AoL,
-html[data-theme="light"] [data-floating-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL {
+html[data-theme="light"] [data-floating-navigation-rail-list] button[data-active="true"] .Marker-Ej0eAx,
+html[data-theme="light"] [data-floating-navigation-rail-list] button[data-scrub-target] .Marker-yc4AoL,
+html[data-theme="light"] [data-floating-navigation-rail-list] button[data-scrub-target] .Marker-Ej0eAx {
   background-color: #C6613F !important;
 }
 
@@ -8583,24 +8794,56 @@ html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .bg-unread {
   box-shadow: 0 0 0 4px rgba(198, 97, 63, 0.16) !important;
 }
 
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-w0ICuC,
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-KBHURR,
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-LKr2My,
-html[data-theme="light"] .app-shell-left-panel .LoadingIndicator-FXNvCq,
-html[data-theme="light"] .app-shell-left-panel [data-loading-indicator],
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-FXNvCq,
+html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_,
+html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz,
+html[data-theme="light"] [data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx,
 html[data-theme="light"] [data-app-action-sidebar-thread-row] [data-loading-indicator],
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-LKr2My,
 html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-FXNvCq,
-html[data-theme="light"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator] {
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_,
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz,
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx,
+html[data-theme="light"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator],
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-LKr2My,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-FXNvCq,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz,
+html[data-theme="light"] [data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx,
+html[data-theme="light"] [data-app-action-sidebar-project-row] [data-loading-indicator] {
   --cd-ring-track: rgba(24, 24, 24, 0.14);
   --cd-ring-head: rgba(28, 27, 25, 0.76);
   --cd-ring-clear: rgba(28, 27, 25, 0);
+}
+
+html[data-theme="light"] [data-cd-sb-footer="1"] button[aria-label="Update"]:hover,
+html[data-theme="light"] [data-cd-sb-footer="1"] button[aria-label*="update" i]:hover {
+  background-color: rgba(26, 25, 24, 0.06) !important;
+}
+
+html[data-theme="light"] [data-cd-sb-footer="1"] .bg-accent-solid {
+  background-color: #C6613F !important;
+  color: #FFFFFF !important;
+  border-color: rgba(26, 25, 24, 0.08) !important;
+}
+
+html[data-theme="light"] [data-cd-sb-footer="1"] button:hover .bg-accent-solid {
+  background-color: #B25232 !important;
+}
+
+html[data-theme="light"] [role="dialog"] [role="progressbar"].bg-border {
+  background-color: #E6E3DC !important;
+}
+
+html[data-theme="light"] [role="dialog"] [role="progressbar"] > .bg-accent {
+  background-color: #C6613F !important;
 }
 
 html[data-theme="light"] .ModelPickerTriggerInlineModeIcon-LE39Bb {
@@ -8953,13 +9196,19 @@ html[data-theme="light"] .thread-composer-column aside[role="status"] button:las
 }
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelLabel-rz_zsL,
-html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL {
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelLabel-rz_zsL,
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled [data-model-selection-label],
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] [data-model-selection-label],
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default,
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span.text-default {
   color: #2E2C29 !important;
   opacity: 1 !important;
 }
 
 html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerEffortText-A0zjPh,
-html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh {
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerEffortText-A0zjPh,
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"]:disabled .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]),
+html[data-theme="light"] [data-composer-body][data-cd-comp-mode="pill"] [data-composer-navigation-target="reasoning"][aria-disabled="true"] .ModelPickerTriggerModelGroup-uBOG5R > span.truncate > span:not(.text-default):not([data-model-selection-label]) {
   color: #6B6760 !important;
   opacity: 1 !important;
 }

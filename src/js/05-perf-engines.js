@@ -113,7 +113,7 @@
     const isGlobalHasInvalidator = (sel) => {
       if (!sel) return false;
       if (/\.joined-PsQ4vh\s*>\s*(?::not\(:(?:first|last)-child\)\s+|:is\([^)]*\):not\(:(?:first|last)-child\))/i.test(sel)) return true;
-      if (/\.Marker-yc4AoL\b/.test(sel)) return true;
+      if (/\.(?:Marker-yc4AoL|Marker-Ej0eAx)\b/.test(sel)) return true;
       if (!sel.includes(":has(")) return false;
       if (/button:has\(\s*[+~]/i.test(sel)) return true;
       if (/data-content-search-turn-key\]:not\(:has\(/.test(sel)) return true;
@@ -206,7 +206,7 @@
             continue;
           }
           if (isGlobalHasInvalidator(r.selectorText)) {
-            const forceFullPark = /\.Marker-yc4AoL\b|\[data-floating-navigation-rail-list\]/.test(r.selectorText);
+            const forceFullPark = /\.(?:Marker-yc4AoL|Marker-Ej0eAx)\b|\[data-floating-navigation-rail-list\]/.test(r.selectorText);
             globalInvRecords.push({
               container,
               original: r.cssText,

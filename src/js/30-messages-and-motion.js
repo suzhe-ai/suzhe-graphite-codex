@@ -808,7 +808,7 @@
           const stAttr = (el.getAttribute("data-status") || el.getAttribute("data-step-status") || "").toLowerCase();
           const cls = String(el.className || "");
           const hasStrike = Boolean(el.querySelector(".line-through, del, s")) || cls.includes("line-through");
-          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, [data-loading-indicator]"));
+          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, [data-loading-indicator]"));
           const status = stAttr === "completed" || stAttr === "done" || hasStrike ? "completed" : stAttr === "in_progress" || hasSpin ? "in_progress" : "pending";
           out.push({ step, status });
         }

@@ -442,7 +442,7 @@
     const isGlobalHasInvalidator = (sel) => {
       if (!sel) return false;
       if (/\.joined-PsQ4vh\s*>\s*(?::not\(:(?:first|last)-child\)\s+|:is\([^)]*\):not\(:(?:first|last)-child\))/i.test(sel)) return true;
-      if (/\.Marker-yc4AoL\b/.test(sel)) return true;
+      if (/\.(?:Marker-yc4AoL|Marker-Ej0eAx)\b/.test(sel)) return true;
       if (!sel.includes(":has(")) return false;
       if (/button:has\(\s*[+~]/i.test(sel)) return true;
       if (/data-content-search-turn-key\]:not\(:has\(/.test(sel)) return true;
@@ -535,7 +535,7 @@
             continue;
           }
           if (isGlobalHasInvalidator(r.selectorText)) {
-            const forceFullPark = /\.Marker-yc4AoL\b|\[data-floating-navigation-rail-list\]/.test(r.selectorText);
+            const forceFullPark = /\.(?:Marker-yc4AoL|Marker-Ej0eAx)\b|\[data-floating-navigation-rail-list\]/.test(r.selectorText);
             globalInvRecords.push({
               container,
               original: r.cssText,
@@ -1654,7 +1654,7 @@
       const sb = trackedSidebar && trackedSidebar.isConnected ? trackedSidebar : document.querySelector("aside.app-shell-left-panel");
       const nextActive = new Set();
       if (sb) {
-        const spinners = sb.querySelectorAll(".LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .animate-spin, [data-loading-indicator]");
+        const spinners = sb.querySelectorAll(".LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, .animate-spin, [data-loading-indicator]");
         for (let i = 0; i < spinners.length; i++) {
           const row = spinners[i].closest("[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]");
           if (row) nextActive.add(row);
@@ -3989,7 +3989,7 @@
           const stAttr = (el.getAttribute("data-status") || el.getAttribute("data-step-status") || "").toLowerCase();
           const cls = String(el.className || "");
           const hasStrike = Boolean(el.querySelector(".line-through, del, s")) || cls.includes("line-through");
-          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, [data-loading-indicator]"));
+          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, [data-loading-indicator]"));
           const status = stAttr === "completed" || stAttr === "done" || hasStrike ? "completed" : stAttr === "in_progress" || hasSpin ? "in_progress" : "pending";
           out.push({ step, status });
         }
