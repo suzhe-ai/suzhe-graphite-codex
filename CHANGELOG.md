@@ -2,6 +2,13 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.1.13] - 2026-12-16
+
+### Multiline Pill Composer Expand Toggle Clearance & Coaxial Alignment (Dark & Warm Paper Light)
+- **Eliminated `-8px` Vertical Overlap Between Expand (`⤢`) & Send (`↑`) Buttons on 2-Line Composers (`src/css/30-composer-and-home.css`, `src/css/60-light-theme.css`, `tests/theme-invariants.test.mjs`)**:
+  - Scoped `[data-composer-body][data-cd-comp-mode="pill"][data-composer-expandable]` to a `minmax(76px, auto)` row with symmetric `12px` vertical slot padding and `8px` bottom action margin, turning the 2-line `-8px` collision into a crisp **`+8px`** vertical gap (`+28px` on 3 lines) while leaving single-line composers untouched at `43px` (`0px` drift).
+  - Refined `[data-composer-expand-toggle]` from `32×32` to a subtle `24×24` (`7px` radius, `14px` icon, `margin: 8px 11px 0 0`), achieving exact **`0px` horizontal coaxial alignment** with the `28×28` Send button directly beneath it across both Dark and Warm Paper Light themes, and verified seamless fullscreen expand/collapse transitions.
+
 ## [6.1.12] - 2026-12-15
 
 ### Full Compatibility Adaptation for OpenAI Codex `26.1212.5370.0` (Composer, Update Button, Model Label & New Hashes)

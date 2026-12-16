@@ -427,4 +427,7 @@ test("Codex 26.1212.5370 composer ProseMirror padding, model label, update butto
   assert.match(js, /Marker-Ej0eAx/);
   assert.match(css, /\.LoadingIndicator-IjpGh_/);
   assert.match(css, /\.LoadingIndicator-eLPyAx/);
+  assert.match(css, /\[data-composer-expandable\]\s*>\s*\[data-composer-rows\][\s\S]*?minmax\(76px,\s*auto\)/);
+  assert.match(css, /\[data-composer-expand-toggle\][\s\S]*?width:\s*24px\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-composer-body\]\[data-cd-comp-mode="pill"\]\s+\[data-composer-expand-toggle\]/);
 });

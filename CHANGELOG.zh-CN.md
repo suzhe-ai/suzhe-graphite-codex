@@ -2,6 +2,13 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.1.13] - 2026-12-16
+
+### 修复多行胶囊输入框右上角展开按钮与发送按钮碰撞（深浅双色同轴对齐）
+- **彻底消除 2 行输入时展开按钮与发送按钮 `-8px` 重叠（`src/css/30-composer-and-home.css`、`src/css/60-light-theme.css`、`tests/theme-invariants.test.mjs`）**：
+  - 仅针对 `[data-composer-body][data-cd-comp-mode="pill"][data-composer-expandable]` 多行态将文本行轨道最小高度提升至 `76px`、上下内边距调整为 `12px`、底部动作栏边距统一为 `8px`，把 2 行态 `-8px` 碰撞修复为清爽的 **`+8px`** 垂直间距（3 行态 `+28px`，单行态继续保持紧凑 `43px` 与 `0px` 居中不变）。
+  - 将 `[data-composer-expand-toggle]` 由 `32×32` 精修为 `24×24`（`7px` 圆角、`14px` 图标、`margin: 8px 11px 0 0`），与下方 `28×28` 发送按钮实现 **`0px` 横向同轴对齐**，补齐暖纸浅色悬停态并实测全屏展开/收起无缝切换。
+
 ## [6.1.12] - 2026-12-15
 
 ### 全面适配 OpenAI Codex `26.1212.5370.0`（单行聊天框齐平、升级按钮修复、模型标签改版与新哈希补全）
