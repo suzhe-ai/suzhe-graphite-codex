@@ -44,13 +44,16 @@ if (flag("--help") || flag("-h")) {
           "为本机 OpenAI Codex Desktop 无损安装 Suzhe Graphite 皮肤（零修改 app.asar，自动备份）。",
           "",
           "选项:",
-          "  --dry-run         仅演练，不写入任何文件",
-          "  --port <num>      指定本机 CDP 回环端口（默认: 保留已有配置或 9335）",
-          "  --no-shortcuts    跳过创建桌面 / 开始菜单快捷方式",
-          "  --no-autostart    跳过注册用户级开机自启守护进程",
-          "  --home <dir>      指定自定义用户主目录（用于沙箱测试）",
-          "  --lang <en|zh>    命令行输出语言（默认: en）",
-          "  -h, --help        显示此帮助信息"
+          "  --with-prompt           可选：同步安装配套全局工程协作规则至 ~/.codex/AGENTS.md（先自动备份原文件）",
+          "  --prompt-lang <zh|en>   选择配套规则语言：zh = prompts/AGENTS.md（默认），en = prompts/AGENTS.en.md",
+          "  --skip-prompt           显式跳过 AGENTS.md 安装（默认行为，不改动现有 AGENTS.md）",
+          "  --dry-run               仅演练，不写入任何文件",
+          "  --port <num>            指定本机 CDP 回环端口（默认: 保留已有配置或 9335）",
+          "  --no-shortcuts          跳过创建桌面 / 开始菜单快捷方式",
+          "  --no-autostart          跳过注册用户级开机自启守护进程",
+          "  --home <dir>            指定自定义用户主目录（用于沙箱测试）",
+          "  --lang <en|zh>          命令行输出语言（默认: en）",
+          "  -h, --help              显示此帮助信息"
         ]
       : [
           "Usage: node scripts/install.mjs [options]",
@@ -58,13 +61,16 @@ if (flag("--help") || flag("-h")) {
           "Install Suzhe Graphite for OpenAI Codex Desktop (zero app.asar edits, manifest-backed backup).",
           "",
           "Options:",
-          "  --dry-run         Preview actions without writing to disk",
-          "  --port <num>      Loopback CDP port (default: keep existing config or 9335)",
-          "  --no-shortcuts    Skip Desktop / Start Menu shortcut creation",
-          "  --no-autostart    Skip user-level autostart registration",
-          "  --home <dir>      Target a custom home directory (sandbox testing)",
-          "  --lang <en|zh>    CLI output language (default: en)",
-          "  -h, --help        Show this help message"
+          "  --with-prompt           Opt-in: also install companion cadence rules to ~/.codex/AGENTS.md (backs up existing file)",
+          "  --prompt-lang <zh|en>   Companion prompt language: zh = prompts/AGENTS.md (default), en = prompts/AGENTS.en.md",
+          "  --skip-prompt           Explicitly skip AGENTS.md installation (default behaviour; existing file untouched)",
+          "  --dry-run               Preview actions without writing to disk",
+          "  --port <num>            Loopback CDP port (default: keep existing config or 9335)",
+          "  --no-shortcuts          Skip Desktop / Start Menu shortcut creation",
+          "  --no-autostart          Skip user-level autostart registration",
+          "  --home <dir>            Target a custom home directory (sandbox testing)",
+          "  --lang <en|zh>          CLI output language (default: en)",
+          "  -h, --help              Show this help message"
         ]
     ).join("\n")
   );
@@ -81,12 +87,29 @@ if (portOpt.missing) {
   console.error("[suzhe-graphite-codex] Missing value for --port.");
   process.exit(1);
 }
+const promptLangOpt = readOption("--prompt-lang");
+const rawPromptLang = (promptLangOpt.value || "zh").toLowerCase();
+if (promptLangOpt.missing || !["zh", "zh-cn", "en"].includes(rawPromptLang)) {
+  console.error("[suzhe-graphite-codex] Invalid or missing value for --prompt-lang (expected: zh | en).");
+  process.exit(1);
+}
+const promptLang = rawPromptLang === "en" ? "en" : "zh";
+const promptRel = promptLang === "en" ? "prompts/AGENTS.en.md" : "prompts/AGENTS.md";
 
 const dryRun = flag("--dry-run");
 const noShortcuts = flag("--no-shortcuts");
 const noAutostart = flag("--no-autostart");
+const installPrompt = flag("--with-prompt") && !flag("--skip-prompt");
 const explicitHome = homeOpt.value;
 const home = path.resolve(explicitHome || os.homedir());
+const codexRootDir = path.join(home, ".codex");
+const promptSource = path.join(repoRoot, promptRel);
+const promptTarget = path.join(codexRootDir, "AGENTS.md");
+
+if (installPrompt && !fs.existsSync(promptSource)) {
+  console.error(`[suzhe-graphite-codex] Missing companion prompt file: ${promptRel}`);
+  process.exit(1);
+}
 
 const runtimeDir = path.join(home, ".codex", "suzhe-graphite");
 const userDir = path.join(runtimeDir, "user");
@@ -159,10 +182,11 @@ const writeUtf16LeBom = (filePath, text) => {
 };
 
 if (dryRun) {
+  const promptNote = installPrompt ? ` + ${promptTarget} (${promptRel})` : "";
   console.log(
     isZh
-      ? `[suzhe-graphite-codex] [dry-run] 将安装 v${pkg.version} 到 ${runtimeDir}（端口 127.0.0.1:${cdpPort}）`
-      : `[suzhe-graphite-codex] [dry-run] Would install v${pkg.version} into ${runtimeDir} (port 127.0.0.1:${cdpPort})`
+      ? `[suzhe-graphite-codex] [dry-run] 将安装 v${pkg.version} 到 ${runtimeDir}（端口 127.0.0.1:${cdpPort}${promptNote}）`
+      : `[suzhe-graphite-codex] [dry-run] Would install v${pkg.version} into ${runtimeDir} (port 127.0.0.1:${cdpPort}${promptNote})`
   );
   process.exit(0);
 }
@@ -177,6 +201,32 @@ for (const fname of ["custom.css", "custom.js", "config.json"]) {
     fs.copyFileSync(cur, path.join(backupDir, fname));
     backedUp.push(fname);
   }
+}
+
+const prevPromptInstalled = Boolean(prevMarker && prevMarker.promptInstalled === true);
+const existedPromptNow = fs.existsSync(promptTarget);
+let promptInstalled = prevPromptInstalled;
+let hadPrompt = prevPromptInstalled && typeof prevMarker.hadPrompt === "boolean" ? prevMarker.hadPrompt : false;
+let promptBackup = prevPromptInstalled && prevMarker.promptBackup ? prevMarker.promptBackup : "";
+
+if (installPrompt) {
+  if (!prevPromptInstalled) {
+    hadPrompt = existedPromptNow;
+    promptBackup = backupDir;
+    if (existedPromptNow) {
+      fs.copyFileSync(promptTarget, path.join(backupDir, "AGENTS.md"));
+      if (initialBackup !== backupDir && fs.existsSync(initialBackup) && !fs.existsSync(path.join(initialBackup, "AGENTS.md"))) {
+        try {
+          fs.copyFileSync(promptTarget, path.join(initialBackup, "AGENTS.md"));
+        } catch {}
+      }
+    }
+  } else if (existedPromptNow) {
+    fs.copyFileSync(promptTarget, path.join(backupDir, "AGENTS.md"));
+  }
+  fs.mkdirSync(codexRootDir, { recursive: true });
+  fs.copyFileSync(promptSource, promptTarget);
+  promptInstalled = true;
 }
 
 fs.copyFileSync(cssSrc, path.join(userDir, "custom.css"));
@@ -423,6 +473,9 @@ fs.writeFileSync(
       cdpPort,
       createdAt: new Date().toISOString(),
       backedUp,
+      promptInstalled: installPrompt,
+      hadPrompt,
+      promptRel: installPrompt ? promptRel : null,
       startupEntry,
       createdShortcuts
     },
@@ -441,6 +494,10 @@ fs.writeFileSync(
       installedAt: new Date().toISOString(),
       backup: backupDir,
       initialBackup,
+      promptInstalled,
+      hadPrompt,
+      promptBackup: promptBackup || null,
+      promptRel: installPrompt ? promptRel : (prevMarker && prevMarker.promptRel) || null,
       startupEntry,
       createdShortcuts
     },
@@ -452,8 +509,8 @@ fs.writeFileSync(
 
 console.log(
   isZh
-    ? `[suzhe-graphite-codex] 已安装 v${pkg.version} -> ${runtimeDir}（端口=${cdpPort}，实时注入=${liveInjected}，自启=${Boolean(startupEntry)}，快捷方式=${createdShortcuts.length}）`
-    : `[suzhe-graphite-codex] Installed v${pkg.version} -> ${runtimeDir} (port=${cdpPort}, liveInjected=${liveInjected}, autostart=${Boolean(startupEntry)}, shortcuts=${createdShortcuts.length})`
+    ? `[suzhe-graphite-codex] 已安装 v${pkg.version} -> ${runtimeDir}（端口=${cdpPort}，实时注入=${liveInjected}，自启=${Boolean(startupEntry)}，快捷方式=${createdShortcuts.length}，提示词=${installPrompt ? promptRel : "未改动"}）`
+    : `[suzhe-graphite-codex] Installed v${pkg.version} -> ${runtimeDir} (port=${cdpPort}, liveInjected=${liveInjected}, autostart=${Boolean(startupEntry)}, shortcuts=${createdShortcuts.length}, prompt=${installPrompt ? promptRel : "untouched"})`
 );
 
 if (!explicitHome && !liveInjected) {

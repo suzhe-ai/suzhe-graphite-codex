@@ -14,7 +14,8 @@
         copied: "Copied ✓",
         download: "Download .txt",
         close: "Close",
-        sendQueued: "Send pasted text"
+        sendQueued: "Send pasted text",
+        rec: "Recommended"
       },
       "zh-CN": {
         lines: "{n} 行",
@@ -24,7 +25,8 @@
         copied: "已复制 ✓",
         download: "下载 .txt",
         close: "关闭",
-        sendQueued: "发送已粘贴内容"
+        sendQueued: "发送已粘贴内容",
+        rec: "推荐"
       },
       "zh-TW": {
         lines: "{n} 行",
@@ -34,7 +36,8 @@
         copied: "已複製 ✓",
         download: "下載 .txt",
         close: "關閉",
-        sendQueued: "傳送已貼上內容"
+        sendQueued: "傳送已貼上內容",
+        rec: "推薦"
       },
       ja: {
         lines: "{n} 行",
@@ -44,7 +47,8 @@
         copied: "コピー済み ✓",
         download: ".txt を保存",
         close: "閉じる",
-        sendQueued: "貼り付け内容を送信"
+        sendQueued: "貼り付け内容を送信",
+        rec: "推奨"
       },
       ko: {
         lines: "{n}줄",
@@ -54,7 +58,8 @@
         copied: "복사됨 ✓",
         download: ".txt 다운로드",
         close: "닫기",
-        sendQueued: "붙여넣은 내용 보내기"
+        sendQueued: "붙여넣은 내용 보내기",
+        rec: "추천"
       }
     };
 
@@ -361,11 +366,83 @@
       if (el && el.getAttribute(k) !== v) el.setAttribute(k, v);
     };
 
+    const REC_PREFIX_RE =
+      /^\s*(?:\(\s*Recommended\s*\)|（\s*推荐\s*）|\(\s*推荐\s*\)|（\s*推薦\s*）|\(\s*推薦\s*\)|\(\s*推奨\s*\)|（\s*推奨\s*）|\(\s*추천\s*\))\s*/i;
+
+    const findRecLeaf = (root) => {
+      if (!root) return null;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+      let n = walker.nextNode();
+      while (n) {
+        const val = n.nodeValue || "";
+        if (val.trim()) {
+          const p = n.parentElement;
+          if (p && p.tagName !== "KBD" && !p.hasAttribute("data-shortcut-badge") && !p.classList.contains("cd-ask-rec-pill")) {
+            return REC_PREFIX_RE.test(val) ? p : null;
+          }
+        }
+        n = walker.nextNode();
+      }
+      return null;
+    };
+
+    const upgradeRequestCardOptions = (card) => {
+      if (!card || !card.querySelectorAll) return;
+      const opts = card.querySelectorAll('[role="radio"], [role="option"], [role="checkbox"], [data-request-input-option]');
+      const recLabel = tr("rec");
+      for (let i = 0; i < opts.length; i++) {
+        const opt = opts[i];
+        const existingPill = opt.querySelector(".cd-ask-rec-pill");
+        if (existingPill) {
+          if (existingPill.textContent !== recLabel) existingPill.textContent = recLabel;
+          continue;
+        }
+        const leaf = findRecLeaf(opt);
+        if (!leaf || leaf.childElementCount > 0) continue;
+        const raw = leaf.textContent || "";
+        const stripped = raw.replace(REC_PREFIX_RE, "");
+        if (!stripped || stripped === raw) continue;
+        leaf.setAttribute("data-cd-orig-rec-text", raw);
+        leaf.textContent = stripped;
+        const pill = document.createElement("span");
+        pill.className = "cd-ask-rec-pill";
+        pill.setAttribute("data-cdx-ui", "1");
+        pill.textContent = recLabel;
+        leaf.appendChild(pill);
+      }
+    };
+
+    const syncRequestCardWriteIn = (card, forceClear) => {
+      if (!card || !card.isConnected) return;
+      if (forceClear) {
+        if (card.hasAttribute("data-cd-writein-active")) card.removeAttribute("data-cd-writein-active");
+        return;
+      }
+      const inputs = card.querySelectorAll('input[type="text"], textarea');
+      let active = false;
+      const ae = document.activeElement;
+      for (let i = 0; i < inputs.length; i++) {
+        const inp = inputs[i];
+        if (inp === ae || Boolean((inp.value || "").trim())) {
+          active = true;
+          break;
+        }
+      }
+      if (active) setAttrIf(card, "data-cd-writein-active", "1");
+      else if (card.hasAttribute("data-cd-writein-active")) card.removeAttribute("data-cd-writein-active");
+    };
+
     const syncNavPreviewPopovers = () => {
+      if (_bus.gen !== window.__cdxPatchGen) return;
       const previews = document.querySelectorAll("[data-thread-user-message-navigation-tooltip-preview]");
       for (let i = 0; i < previews.length; i++) {
         const pop = previews[i].closest('[data-slot="popover-content"], [data-radix-popper-content-wrapper] > div');
         if (pop) setAttrIf(pop, "data-cd-nav-preview-pop", "1");
+      }
+      const sumPops = document.querySelectorAll('[data-pip-obstacle="thread-summary-panel-popover"]');
+      for (let i = 0; i < sumPops.length; i++) {
+        const pop = sumPops[i].closest('[data-slot="popover-content"], [data-radix-popper-content-wrapper] > div');
+        if (pop) setAttrIf(pop, "data-cd-summary-pop", "1");
       }
       const reqCards = document.querySelectorAll("[data-composer-request-card]");
       for (let i = 0; i < reqCards.length; i++) {
@@ -376,44 +453,15 @@
         );
         if (isQ) setAttrIf(card, "data-cd-ask-card", "1");
         else if (card.hasAttribute("data-cd-ask-card")) card.removeAttribute("data-cd-ask-card");
+        upgradeRequestCardOptions(card);
+        syncRequestCardWriteIn(card, false);
       }
       const menus = document.querySelectorAll("[data-radix-menu-content]");
       for (let i = 0; i < menus.length; i++) {
         const m = menus[i];
         if (m.querySelector("input")) setAttrIf(m, "data-cd-search-menu", "1");
         else if (m.hasAttribute("data-cd-search-menu")) m.removeAttribute("data-cd-search-menu");
-      }
-    };
-
-    const syncPillPopovers = () => {
-      syncNavPreviewPopovers();
-      const openMenus = document.querySelectorAll(
-        '[data-radix-menu-content][data-state="open"][data-side="top"], [data-radix-popover-content][data-state="open"][data-side="top"]'
-      );
-      if (!openMenus.length) return;
-      const pillBody = [...document.querySelectorAll('[data-composer-body][data-cd-comp-mode="pill"]')].find((b) => b.offsetWidth > 0);
-      const pillRect = pillBody ? pillBody.getBoundingClientRect() : null;
-      for (let i = 0; i < openMenus.length; i++) {
-        const m = openMenus[i];
-        const lblId = m.getAttribute("aria-labelledby");
-        const trig = lblId ? document.getElementById(lblId) : null;
-        const fromTrigger = Boolean(
-          trig &&
-            trig.closest &&
-            trig.closest(
-              '[data-composer-body][data-cd-comp-mode="pill"] [data-cd-comp-leading="1"], [data-composer-body][data-cd-comp-mode="pill"] [data-cd-comp-meta-right="1"]'
-            )
-        );
-        const isModelPickerInPill = Boolean(
-          pillRect &&
-            m.classList.contains("ModelPickerDropdownContent-BBm8p1") &&
-            m.getBoundingClientRect().left >= pillRect.left - 80
-        );
-        if (fromTrigger || isModelPickerInPill) {
-          if (m.getAttribute("data-cd-lift-pill") !== "1") m.setAttribute("data-cd-lift-pill", "1");
-        } else if (m.hasAttribute("data-cd-lift-pill")) {
-          m.removeAttribute("data-cd-lift-pill");
-        }
+        if (m.hasAttribute("data-cd-lift-pill")) m.removeAttribute("data-cd-lift-pill");
       }
     };
 
@@ -598,11 +646,30 @@
         clearStoppingMark();
       }, 6000);
     };
+    let pulseTimer = 0;
+    const pulseSendButton = (body) => {
+      if (!body || !body.isConnected) return;
+      const btn = body.querySelector(
+        'button.size-token-button-composer, button[aria-label="Send"], button[aria-label="发送"], button.bg-composer-primary'
+      );
+      if (!btn) return;
+      if (pulseTimer) window.clearTimeout(pulseTimer);
+      btn.setAttribute("data-cd-send-pulse", "1");
+      pulseTimer = window.setTimeout(() => {
+        pulseTimer = 0;
+        if (btn.isConnected) btn.removeAttribute("data-cd-send-pulse");
+      }, 160);
+    };
     const clearSendingMark = (clearOpt) => {
       if (sendTimer) {
         window.clearTimeout(sendTimer);
         sendTimer = 0;
       }
+      if (pulseTimer) {
+        window.clearTimeout(pulseTimer);
+        pulseTimer = 0;
+      }
+      document.querySelectorAll('[data-cd-send-pulse="1"]').forEach((el) => el.removeAttribute("data-cd-send-pulse"));
       document.querySelectorAll('[data-cd-sending="1"]').forEach((el) => el.removeAttribute("data-cd-sending"));
       if (clearOpt && typeof _bus.clearOptimisticBubble === "function") _bus.clearOptimisticBubble();
     };
@@ -610,8 +677,9 @@
       if (!body || !body.isConnected) return;
       clearStoppingMark();
       clearSendingMark();
+      pulseSendButton(body);
       body.setAttribute("data-cd-sending", "1");
-      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi"));
+      const inHome = Boolean(body.closest && body.closest(".HomeComposer-Qhi6gi, .StreamedComposer-cDeYiT"));
       sendTimer = window.setTimeout(() => {
         sendTimer = 0;
         if (body.isConnected) body.removeAttribute("data-cd-sending");
@@ -870,13 +938,24 @@
     _bus.flushComposerDrafts = flushAllPatchedComposers;
 
     const tagComposers = () => {
+      if (_bus.gen !== window.__cdxPatchGen) return;
       const bodies = document.querySelectorAll("[data-composer-body]");
       for (let i = 0; i < bodies.length; i++) {
         const body = bodies[i];
         const w = body.offsetWidth;
         if (w <= 0) continue;
         const pmEd = body.querySelector('[data-composer-input] .ProseMirror[contenteditable="true"], .ProseMirror[contenteditable="true"]');
-        if (pmEd) patchCodexComposer(pmEd);
+        if (pmEd) {
+          patchCodexComposer(pmEd);
+          const firstP = pmEd.querySelector("p.placeholder, p[data-placeholder]");
+          if (firstP) {
+            if (firstP.querySelector("[data-cumberbatch]")) setAttrIf(firstP, "data-cd-has-cb", "1");
+            else if (firstP.hasAttribute("data-cd-has-cb")) firstP.removeAttribute("data-cd-has-cb");
+          } else {
+            const staleCb = pmEd.querySelector('p[data-cd-has-cb="1"]');
+            if (staleCb) staleCb.removeAttribute("data-cd-has-cb");
+          }
+        }
         const inFooter = Boolean(body.closest("[data-thread-scroll-footer]"));
         const rows = body.querySelector(":scope > [data-composer-rows]");
         const expanded = body.hasAttribute("data-composer-expanded");
@@ -964,7 +1043,7 @@
         syncSendingState(body);
         renderPasteTray(body);
       }
-      syncPillPopovers();
+      syncNavPreviewPopovers();
     };
 
     const isStopActionBtn = (btn) => {
@@ -1156,17 +1235,20 @@
     const onPillTriggerDown = (ev) => {
       const t = ev.target;
       if (!t || !t.closest) return;
+      const reqCard = t.closest("[data-composer-request-card]");
+      if (reqCard) {
+        if (t.closest('[role="radio"], [role="option"], [role="checkbox"], [data-request-input-option]')) {
+          syncRequestCardWriteIn(reqCard, true);
+        } else if (t.closest('input[type="text"], textarea')) {
+          setAttrIf(reqCard, "data-cd-writein-active", "1");
+        }
+      }
       const anyCompBtn = t.closest("[data-composer-body] button:not(:disabled)");
       if (anyCompBtn && !isStopActionBtn(anyCompBtn)) flushAllPatchedComposers();
       const sendBtn = t.closest(SEND_BTN_SEL);
       if (sendBtn && !isVoiceActionBtn(sendBtn) && !isStopActionBtn(sendBtn)) {
         const body = sendBtn.closest("[data-composer-body]");
         if (body && typeof _bus.captureSendOrigin === "function") _bus.captureSendOrigin(body);
-      }
-      if (t.closest('[data-composer-body][data-cd-comp-mode="pill"] [data-cd-comp-leading="1"] button, [data-composer-body][data-cd-comp-mode="pill"] [data-cd-comp-meta-right="1"] button')) {
-        window.setTimeout(syncPillPopovers, 0);
-        window.setTimeout(syncPillPopovers, 60);
-        requestAnimationFrame(syncPillPopovers);
       }
     };
 
@@ -1175,14 +1257,37 @@
     const onComposerFocusIn = (ev) => {
       const t = ev.target;
       if (!t || !t.closest) return;
+      const reqCard = t.closest("[data-composer-request-card]");
+      if (reqCard && t.matches && t.matches('input[type="text"], textarea')) {
+        setAttrIf(reqCard, "data-cd-writein-active", "1");
+        return;
+      }
       const ed = t.closest('.ProseMirror[contenteditable="true"]');
       if (ed && !patchedComposerEditors.has(ed)) patchCodexComposer(ed);
+    };
+    const onRequestFocusOut = (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const reqCard = t.closest("[data-composer-request-card]");
+      if (reqCard && t.matches && t.matches('input[type="text"], textarea')) {
+        requestAnimationFrame(() => syncRequestCardWriteIn(reqCard, false));
+      }
+    };
+    const onRequestInput = (ev) => {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const reqCard = t.closest("[data-composer-request-card]");
+      if (reqCard && t.matches && t.matches('input[type="text"], textarea')) {
+        syncRequestCardWriteIn(reqCard, false);
+      }
     };
     document.addEventListener("paste", onPasteCapture, true);
     document.addEventListener("keydown", onKeyDownCapture, true);
     document.addEventListener("click", onClickCapture, true);
     document.addEventListener("pointerdown", onPillTriggerDown, true);
     document.addEventListener("focusin", onComposerFocusIn, { capture: true, passive: true });
+    document.addEventListener("focusout", onRequestFocusOut, { capture: true, passive: true });
+    document.addEventListener("input", onRequestInput, { capture: true, passive: true });
     window.addEventListener("pagehide", onPageHideFlush, { passive: true });
     _bus.visHandlers.push(() => {
       if (document.hidden) flushAllPatchedComposers();
@@ -1191,8 +1296,10 @@
     _bus.composerKick = tagComposers;
     _bus.popoverKick = syncNavPreviewPopovers;
     _bus.slowTicks.push(tagComposers);
-    _bus.langHandlers.push(tagComposers);
-    tagComposers();
+    _bus.langHandlers.push(() => {
+      tagComposers();
+      syncNavPreviewPopovers();
+    });
 
     onClean(() => {
       closeModal();
@@ -1201,16 +1308,24 @@
       for (const entry of [...activeComposerPatches]) unpatchComposerEntry(entry);
       window.removeEventListener("pagehide", onPageHideFlush);
       document.removeEventListener("focusin", onComposerFocusIn, true);
+      document.removeEventListener("focusout", onRequestFocusOut, true);
+      document.removeEventListener("input", onRequestInput, true);
       document.removeEventListener("paste", onPasteCapture, true);
       document.removeEventListener("keydown", onKeyDownCapture, true);
       document.removeEventListener("click", onClickCapture, true);
       document.removeEventListener("pointerdown", onPillTriggerDown, true);
-      document.querySelectorAll(".cd-paste-tray, .cd-paste-queue-send-btn").forEach((el) => el.remove());
+      document.querySelectorAll(".cd-paste-tray, .cd-paste-queue-send-btn, .cd-ask-rec-pill").forEach((el) => el.remove());
+      document.querySelectorAll("[data-cd-orig-rec-text]").forEach((el) => {
+        el.textContent = el.getAttribute("data-cd-orig-rec-text") || "";
+        el.removeAttribute("data-cd-orig-rec-text");
+      });
       document.querySelectorAll("[data-cd-lift-pill]").forEach((el) => el.removeAttribute("data-cd-lift-pill"));
-      document.querySelectorAll("[data-cd-comp-root], [data-cd-nav-preview-pop], [data-cd-ask-card], [data-cd-search-menu]").forEach((el) => {
+      document.querySelectorAll("[data-cd-comp-root], [data-cd-nav-preview-pop], [data-cd-summary-pop], [data-cd-ask-card], [data-cd-writein-active], [data-cd-search-menu]").forEach((el) => {
         el.removeAttribute("data-cd-comp-root");
         el.removeAttribute("data-cd-nav-preview-pop");
+        el.removeAttribute("data-cd-summary-pop");
         el.removeAttribute("data-cd-ask-card");
+        el.removeAttribute("data-cd-writein-active");
         el.removeAttribute("data-cd-search-menu");
       });
       document.querySelectorAll("[data-composer-body]").forEach((b) => {
@@ -1219,4 +1334,8 @@
       });
       docsByKey.clear();
     });
+
+    try {
+      tagComposers();
+    } catch {}
   })();

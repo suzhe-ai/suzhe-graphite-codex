@@ -113,7 +113,7 @@
     };
 
     const syncDivider = () => {
-      if (document.hidden) return;
+      if (document.hidden || _bus.gen !== window.__cdxPatchGen) return;
       const tid = _bus.getActiveThreadId();
       if (!tid) {
         if (!routeClearTimer) {
@@ -212,8 +212,6 @@
       }
     });
 
-    syncDivider();
-
     onClean(() => {
       if (routeClearTimer) window.clearTimeout(routeClearTimer);
       if (leaveTimer) window.clearTimeout(leaveTimer);
@@ -221,4 +219,8 @@
       seenTailByTid.clear();
       clearDivider(true);
     });
+
+    try {
+      syncDivider();
+    } catch {}
   })();

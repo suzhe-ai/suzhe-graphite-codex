@@ -31,11 +31,13 @@ if (flag("--help") || flag("-h")) {
       "Launch OpenAI Codex Desktop with loopback CDP enabled (127.0.0.1) and start Suzhe Graphite.",
       "",
       "Options:",
-      "  --port <num>    Loopback CDP port (default: config.json or 9335)",
-      "  --restart       Close any running non-CDP Codex process before launching",
-      "  --exe <path>    Override path to the Codex Desktop binary",
-      "  --home <dir>    Override home directory",
-      "  -h, --help      Show this help message"
+      "  --port <num>      Loopback CDP port (default: config.json or 9335)",
+      "  --restart         Close any running non-CDP Codex process before launching",
+      "  --force-restart   Always restart running Codex (even if CDP is active) and re-inject",
+      "  --dry-run         Print resolved executable, arguments, and proxy env as JSON without launching",
+      "  --exe <path>      Override path to the Codex Desktop binary",
+      "  --home <dir>      Override home directory",
+      "  -h, --help        Show this help message"
     ].join("\n")
   );
   process.exit(0);
@@ -57,7 +59,10 @@ if (exeOpt.missing) {
   process.exit(1);
 }
 
-const wantRestart = flag("--restart");
+const forceRestart = flag("--force-restart");
+const wantRestart = flag("--restart") || forceRestart;
+const dryRun = flag("--dry-run");
+const explicitHome = homeOpt.present;
 const home = path.resolve(homeOpt.value || os.homedir());
 const runtimeDir = path.join(home, ".codex", "suzhe-graphite");
 const daemonPath = path.join(runtimeDir, "daemon.mjs");
@@ -70,6 +75,182 @@ const daemonVbs = path.join(
   "Startup",
   "SuzheCodexGraphiteDaemon.vbs"
 );
+
+const SAFE_PROXY_RE = /^--(?:proxy-server|proxy-bypass-list|proxy-pac-url|no-proxy-server|proxy-auto-detect)(?:=[^\s"]+|="[^"]*")?$/i;
+const SAFE_PROXY_URL_RE = /^(?:https?|socks4a?|socks5h?):\/\/[^\s"'`;]+$/i;
+const SAFE_NO_PROXY_VAL_RE = /^[A-Za-z0-9.*,:\-_[\]/]+$/;
+const PROXY_URL_KEYS = ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"];
+const PROXY_BYPASS_KEYS = ["NO_PROXY", "no_proxy"];
+
+const normalizeProxyEndpointUrl = (raw) => {
+  if (typeof raw !== "string") return "";
+  let v = raw.trim().replace(/^["']|["']$/g, "");
+  if (!v) return "";
+  if (!/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(v) && /^[A-Za-z0-9.-]+:\d+$/.test(v)) {
+    v = `http://${v}`;
+  }
+  return SAFE_PROXY_URL_RE.test(v) ? v : "";
+};
+
+const normalizeNoProxyList = (raw) => {
+  if (typeof raw !== "string") return "";
+  const items = [];
+  const seen = new Set();
+  const push = (tok) => {
+    const t = String(tok || "").trim();
+    if (!t || !SAFE_NO_PROXY_VAL_RE.test(t)) return;
+    const low = t.toLowerCase();
+    if (seen.has(low)) return;
+    seen.add(low);
+    items.push(t);
+  };
+  for (const part of raw.split(/[;,]/)) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (/^<local>$/i.test(trimmed)) {
+      push("localhost");
+      push("127.0.0.1");
+      push("::1");
+      continue;
+    }
+    push(trimmed);
+  }
+  return items.join(",");
+};
+
+const ensureLoopbackBypass = (raw) => {
+  const merged = normalizeNoProxyList([raw || "", "localhost", "127.0.0.1", "::1"].filter(Boolean).join(","));
+  return merged || "localhost,127.0.0.1,::1";
+};
+
+const sanitizeProxyEnvMap = (rawObj) => {
+  const out = {};
+  if (!rawObj || typeof rawObj !== "object") return out;
+  for (const k of PROXY_URL_KEYS) {
+    const u = normalizeProxyEndpointUrl(rawObj[k]);
+    if (u) out[k] = u;
+  }
+  for (const k of PROXY_BYPASS_KEYS) {
+    const np = normalizeNoProxyList(rawObj[k]);
+    if (np) out[k] = np;
+  }
+  const anyUrl = out.HTTPS_PROXY || out.https_proxy || out.HTTP_PROXY || out.http_proxy || out.ALL_PROXY || out.all_proxy || "";
+  if (anyUrl) {
+    const httpUrl = out.HTTP_PROXY || out.http_proxy || anyUrl;
+    const httpsUrl = out.HTTPS_PROXY || out.https_proxy || anyUrl;
+    const allUrl = out.ALL_PROXY || out.all_proxy || httpsUrl;
+    const bypass = ensureLoopbackBypass(out.NO_PROXY || out.no_proxy || "");
+    out.HTTP_PROXY = httpUrl;
+    out.http_proxy = httpUrl;
+    out.HTTPS_PROXY = httpsUrl;
+    out.https_proxy = httpsUrl;
+    out.ALL_PROXY = allUrl;
+    out.all_proxy = allUrl;
+    out.NO_PROXY = bypass;
+    out.no_proxy = bypass;
+  }
+  return out;
+};
+
+const sanitizeProxyArgs = (arr) => {
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  const seen = new Set();
+  for (const item of arr) {
+    if (typeof item !== "string") continue;
+    const unquoted = item.trim().replace(/="([^"]*)"/, "=$1");
+    if (!SAFE_PROXY_RE.test(unquoted)) continue;
+    const key = unquoted.split("=")[0].toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(unquoted);
+  }
+  return out;
+};
+
+const deriveProxyEnvFromArgs = (proxyArgs) => {
+  const raw = {};
+  for (const arg of proxyArgs) {
+    const eq = arg.indexOf("=");
+    if (eq < 0) {
+      if (arg.toLowerCase() === "--no-proxy-server") return {};
+      continue;
+    }
+    const flagKey = arg.slice(0, eq).toLowerCase();
+    const val = arg.slice(eq + 1).trim();
+    if (flagKey === "--proxy-server" && val) {
+      if (val.includes("=")) {
+        for (const seg of val.split(";")) {
+          const kv = seg.split("=");
+          if (kv.length !== 2) continue;
+          const scheme = kv[0].trim().toLowerCase();
+          const url = normalizeProxyEndpointUrl(kv[1]);
+          if (!url) continue;
+          if (scheme === "http") raw.HTTP_PROXY = url;
+          else if (scheme === "https") raw.HTTPS_PROXY = url;
+          else if (scheme === "socks" || scheme === "all") raw.ALL_PROXY = url;
+        }
+      } else {
+        const url = normalizeProxyEndpointUrl(val);
+        if (url) {
+          raw.HTTP_PROXY = url;
+          raw.HTTPS_PROXY = url;
+          raw.ALL_PROXY = url;
+        }
+      }
+    } else if (flagKey === "--proxy-bypass-list" && val) {
+      const np = normalizeNoProxyList(val);
+      if (np) raw.NO_PROXY = np;
+    }
+  }
+  return sanitizeProxyEnvMap(raw);
+};
+
+const discoverWinInetProxyEnv = () => {
+  if (process.platform !== "win32" || explicitHome) return {};
+  try {
+    const ps = [
+      "$k = Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings' -ErrorAction SilentlyContinue",
+      "if ($k -and $k.ProxyEnable -eq 1 -and $k.ProxyServer) {",
+      "  ConvertTo-Json -InputObject @{ server = [string]$k.ProxyServer; bypass = [string]$k.ProxyOverride } -Compress",
+      "}"
+    ].join("\n");
+    const out = execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 3500
+    }).trim();
+    if (!out) return {};
+    const parsed = JSON.parse(out);
+    const serverStr = String((parsed && parsed.server) || "").trim();
+    if (!serverStr) return {};
+    const bypassRaw = String((parsed && parsed.bypass) || "localhost;127.0.0.1;<local>").replace(/\s+/g, "");
+    return deriveProxyEnvFromArgs([`--proxy-server=${serverStr}`, `--proxy-bypass-list=${bypassRaw}`]);
+  } catch {
+    return {};
+  }
+};
+
+const readUserConfig = () => {
+  try {
+    const p = path.join(runtimeDir, "user", "config.json");
+    if (!fs.existsSync(p)) return {};
+    return JSON.parse(fs.readFileSync(p, "utf8")) || {};
+  } catch {
+    return {};
+  }
+};
+
+const resolveCodexProxyProfile = () => {
+  const cfg = readUserConfig();
+  const proxyArgs = sanitizeProxyArgs(cfg.proxyArgs);
+  const fromArgs = deriveProxyEnvFromArgs(proxyArgs);
+  const fromProc = explicitHome ? {} : sanitizeProxyEnvMap(process.env);
+  const hasAny = Object.keys(fromProc).length > 0 || Object.keys(fromArgs).length > 0;
+  const fromWinInet = hasAny ? {} : discoverWinInetProxyEnv();
+  const proxyEnv = sanitizeProxyEnvMap({ ...fromWinInet, ...fromArgs, ...fromProc });
+  return { proxyArgs, proxyEnv };
+};
 
 const readConfiguredPort = () => {
   for (const p of [path.join(runtimeDir, "user", "config.json"), path.join(runtimeDir, "installed.json")]) {
@@ -307,23 +488,63 @@ const waitAndInject = async () => {
   return false;
 };
 
+const { proxyArgs, proxyEnv } = resolveCodexProxyProfile();
+const launchEnv = { ...process.env, ...proxyEnv };
+
+if (dryRun) {
+  let resolvedExe = exeOpt.value || process.env.CODEX_GRAPHITE_EXE || "";
+  let resolvedAlias = "";
+  let previewArgs = [`--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1", ...proxyArgs];
+  if (process.platform === "win32") {
+    const roaming = !homeOpt.present && process.env.APPDATA ? process.env.APPDATA : path.join(home, "AppData", "Roaming");
+    const officialUserDataDir = path.join(roaming, "Codex", "web", "Codex");
+    resolvedExe = findCodexExeWin();
+    resolvedAlias = findCodexAliasWin();
+    previewArgs = [`--user-data-dir=${officialUserDataDir}`, ...previewArgs];
+  } else if (process.platform === "darwin") {
+    const candidates = [resolvedExe, path.join(home, "Applications", "Codex.app"), "/Applications/Codex.app"].filter(Boolean);
+    resolvedExe = candidates.find((p) => fs.existsSync(p)) || resolvedExe;
+  } else {
+    const candidates = [resolvedExe, "/opt/Codex/codex", path.join(home, ".local", "bin", "codex"), "codex"].filter(Boolean);
+    resolvedExe = candidates.find((c) => c === "codex" || fs.existsSync(c)) || "codex";
+  }
+  console.log(
+    JSON.stringify(
+      {
+        platform: process.platform,
+        cdpPort,
+        exe: resolvedExe,
+        aliasExe: resolvedAlias,
+        args: previewArgs,
+        proxyEnv
+      },
+      null,
+      2
+    )
+  );
+  process.exit(0);
+}
+
 ensureDaemonRunning();
 
 const existing = await probeCdp(cdpPort);
 if (Array.isArray(existing)) {
   if (existing.some(isCodexPage)) {
-    await bringExistingToFront(existing);
-    if (fs.existsSync(daemonPath)) {
-      try {
-        execFileSync(process.execPath, [daemonPath, "--once", "--port", String(cdpPort), "--quiet"], { stdio: "ignore", timeout: 6000 });
-      } catch {}
+    if (!forceRestart) {
+      await bringExistingToFront(existing);
+      if (fs.existsSync(daemonPath)) {
+        try {
+          execFileSync(process.execPath, [daemonPath, "--once", "--port", String(cdpPort), "--quiet"], { stdio: "ignore", timeout: 6000 });
+        } catch {}
+      }
+      process.exit(0);
     }
-    process.exit(0);
+  } else {
+    console.error(
+      `[suzhe-graphite-codex] Port 127.0.0.1:${cdpPort} is already occupied by a non-Codex CDP service. Reinstall or launch with a free port via --port <num>.`
+    );
+    process.exit(1);
   }
-  console.error(
-    `[suzhe-graphite-codex] Port 127.0.0.1:${cdpPort} is already occupied by a non-Codex CDP service. Reinstall or launch with a free port via --port <num>.`
-  );
-  process.exit(1);
 }
 
 if (process.platform === "win32") {
@@ -332,7 +553,7 @@ if (process.platform === "win32") {
     console.error("[suzhe-graphite-codex] OpenAI Codex Desktop was not found. Pass --exe <path> or set CODEX_GRAPHITE_EXE.");
     process.exit(1);
   }
-  if (wantRestart && isNonCdpCodexRunningWin(exe)) {
+  if (forceRestart || (wantRestart && isNonCdpCodexRunningWin(exe))) {
     await stopNonCdpCodexWin(exe);
   }
   const roaming = !homeOpt.present && process.env.APPDATA ? process.env.APPDATA : path.join(home, "AppData", "Roaming");
@@ -340,9 +561,10 @@ if (process.platform === "win32") {
   const launchArgs = [
     `--user-data-dir=${officialUserDataDir}`,
     `--remote-debugging-port=${cdpPort}`,
-    "--remote-debugging-address=127.0.0.1"
+    "--remote-debugging-address=127.0.0.1",
+    ...proxyArgs
   ];
-  const launchArgsStr = `--user-data-dir="${officialUserDataDir}" --remote-debugging-port=${cdpPort} --remote-debugging-address=127.0.0.1`;
+  const launchArgsStr = [`--user-data-dir="${officialUserDataDir}"`, `--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1", ...proxyArgs].join(" ");
   const aliasExe = findCodexAliasWin();
   let launchedViaAlias = false;
   if (aliasExe) {
@@ -356,7 +578,7 @@ if (process.platform === "win32") {
           "Start-Process -FilePath $env:CDX_ALIAS -ArgumentList $env:CDX_ARGS"
         ],
         {
-          env: { ...process.env, CDX_ALIAS: aliasExe, CDX_ARGS: launchArgsStr },
+          env: { ...launchEnv, CDX_ALIAS: aliasExe, CDX_ARGS: launchArgsStr },
           stdio: "ignore"
         }
       );
@@ -364,7 +586,7 @@ if (process.platform === "win32") {
     } catch {}
   }
   if (!launchedViaAlias) {
-    const cmd = `"${exe}" ${launchArgsStr}`;
+    let startedDirect = false;
     try {
       execFileSync(
         "powershell.exe",
@@ -372,12 +594,14 @@ if (process.platform === "win32") {
           "-NoProfile",
           "-NonInteractive",
           "-Command",
-          "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $env:CDX_LAUNCH } | Out-Null"
+          "Start-Process -FilePath $env:CDX_EXE -ArgumentList $env:CDX_ARGS"
         ],
-        { env: { ...process.env, CDX_LAUNCH: cmd }, stdio: "ignore" }
+        { env: { ...launchEnv, CDX_EXE: exe, CDX_ARGS: launchArgsStr }, stdio: "ignore" }
       );
-    } catch {
-      const child = spawn(exe, launchArgs, { detached: true, stdio: "ignore" });
+      startedDirect = true;
+    } catch {}
+    if (!startedDirect) {
+      const child = spawn(exe, launchArgs, { detached: true, stdio: "ignore", env: launchEnv });
       child.on("error", () => {});
       child.unref();
     }
@@ -418,8 +642,8 @@ if (process.platform === "win32") {
   }
   const child = spawn(
     "open",
-    ["-a", appPath, "--args", `--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1"],
-    { detached: true, stdio: "ignore" }
+    ["-a", appPath, "--args", `--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1", ...proxyArgs],
+    { detached: true, stdio: "ignore", env: launchEnv }
   );
   child.on("error", () => {});
   child.unref();
@@ -434,10 +658,17 @@ if (process.platform === "win32") {
   const override = exeOpt.value || process.env.CODEX_GRAPHITE_EXE || "";
   const candidates = [override, "/opt/Codex/codex", path.join(home, ".local", "bin", "codex"), "codex"].filter(Boolean);
   const bin = candidates.find((c) => c === "codex" || fs.existsSync(c)) || "codex";
+  if (wantRestart) {
+    try {
+      execFileSync("pkill", ["-f", bin], { stdio: "ignore" });
+      await new Promise((r) => setTimeout(r, 500));
+    } catch {}
+  }
   let spawnErr = null;
-  const child = spawn(bin, [`--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1"], {
+  const child = spawn(bin, [`--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1", ...proxyArgs], {
     detached: true,
-    stdio: "ignore"
+    stdio: "ignore",
+    env: launchEnv
   });
   child.on("error", (err) => {
     spawnErr = err;

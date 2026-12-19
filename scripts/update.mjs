@@ -49,8 +49,11 @@ const MSG = isZh
         "  --json              搭配 --check 输出机器可读 JSON",
         "  --force             即使已是最新版本也重新下载校验并覆盖安装",
         "  --dry-run           下载并校验 SHA-256 后以演练模式调用安装器（零写入）",
-        "  --port <num>        透传给安装器的本机 CDP 端口",
-        "  --no-shortcuts      升级时跳过创建桌面 / 开始菜单快捷方式",
+        "  --port <num>          透传给安装器的本机 CDP 端口",
+        "  --with-prompt         升级时同步更新配套 ~/.codex/AGENTS.md（先自动备份）",
+        "  --prompt-lang <zh|en> 选择配套提示词语言（默认: zh）",
+        "  --skip-prompt         显式跳过 AGENTS.md 更新（默认行为）",
+        "  --no-shortcuts        升级时跳过创建桌面 / 开始菜单快捷方式",
         "  --no-autostart      升级时跳过注册开机自启",
         "  --lang <en|zh>      命令行输出语言（默认: en）",
         "  --home <dir>        指定自定义用户主目录（用于沙箱测试）",
@@ -88,8 +91,11 @@ const MSG = isZh
         "  --json              Print machine-readable JSON when paired with --check",
         "  --force             Re-download, verify, and reinstall even if up to date",
         "  --dry-run           Download & verify SHA-256, then run installer with --dry-run",
-        "  --port <num>        Forward loopback CDP port to installer",
-        "  --no-shortcuts      Skip Desktop / Start Menu shortcuts during install",
+        "  --port <num>          Forward loopback CDP port to installer",
+        "  --with-prompt         Opt-in: also install/update companion ~/.codex/AGENTS.md",
+        "  --prompt-lang <zh|en> Companion prompt language (default: zh)",
+        "  --skip-prompt         Explicitly skip AGENTS.md installation (default)",
+        "  --no-shortcuts        Skip Desktop / Start Menu shortcuts during install",
         "  --no-autostart      Skip autostart registration during install",
         "  --lang <en|zh>      CLI output language (default: en)",
         "  --home <dir>        Target a custom home directory (sandbox testing)",
@@ -139,6 +145,12 @@ try {
   }
   const noShortcuts = flag("--no-shortcuts");
   const noAutostart = flag("--no-autostart");
+  const withPrompt = flag("--with-prompt");
+  const skipPrompt = flag("--skip-prompt");
+  const promptLangOpt = readOption("--prompt-lang");
+  if (promptLangOpt.missing || (promptLangOpt.present && !["zh", "zh-cn", "en"].includes(promptLangOpt.value.toLowerCase()))) {
+    fail(MSG.badOpt("--prompt-lang"));
+  }
 
   const apiUrlOpt = readOption("--api-url");
   if (apiUrlOpt.missing) fail(MSG.badOpt("--api-url"));
@@ -333,7 +345,7 @@ try {
       const rel = m[1].trim().replace(/\\/g, "/");
       const hash = m[2].trim().toLowerCase();
       if (!rel || rel.startsWith("/") || rel.includes("..")) continue;
-      if (/^(theme|scripts)\/[A-Za-z0-9._/-]+$/.test(rel)) {
+      if (/^(theme|scripts|prompts)\/[A-Za-z0-9._/-]+$/.test(rel)) {
         map.push([rel, hash]);
       }
     }
@@ -448,6 +460,9 @@ try {
     if (portOpt.present) fwd.push("--port", portOpt.value);
     if (noShortcuts) fwd.push("--no-shortcuts");
     if (noAutostart) fwd.push("--no-autostart");
+    if (withPrompt) fwd.push("--with-prompt");
+    if (skipPrompt) fwd.push("--skip-prompt");
+    if (promptLangOpt.present) fwd.push("--prompt-lang", promptLangOpt.value.toLowerCase() === "en" ? "en" : "zh");
     if (cliLangOpt.present) fwd.push("--lang", isZh ? "zh" : "en");
     if (dryRun) fwd.push("--dry-run");
 

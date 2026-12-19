@@ -10,7 +10,7 @@
   <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
   <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
-  <img alt="Version 6.1.13" src="https://img.shields.io/badge/version-6.1.13-6e6e73">
+  <img alt="Version 6.2.0" src="https://img.shields.io/badge/version-6.2.0-6e6e73">
   <img alt="5 语种本地化" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="深浅双色" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="docs/compare.png" alt="OpenAI Codex 桌面端深色石墨与暖纸浅色全组件实机展示" width="100%">
-  <br><sub>OpenAI Codex 桌面端搭载 <code>suzhe-graphite-codex 6.1.13</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、白+灰精简模型底栏）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页与弹窗的全部 14 项对比度与边框校准）。</sub>
+  <br><sub>OpenAI Codex 桌面端（完整适配 <code>26.1215 / 26.1216</code>）搭载 <code>suzhe-graphite-codex 6.2.0</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、原地变形卡片 A 与纯中性单色提问卡）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页、PR Diff 与弹窗的全量对比度与边框校准）。</sub>
 </p>
 
 > [!NOTE]
@@ -55,13 +55,13 @@
 | **DOM 插入与样式重算** | **全 6 区 `0.0 – 0.4 ms`** | `body 0ms`、`sidebar 0ms`、`mainPane 0ms`、`timeline 0.3ms`、`markdown 0.4ms`、`composer 0ms`（`contain: strict` + 收编 `227` 条 `:has()`，`npm run bench` 可复现） |
 | **连续打字热路径** | **`0.03 ms` 重算 · `0.09 ms/键` JS CPU** | 无溢出 `scrollToSelection()` 短路 + 4 桶单派发 `keydown` 复接器（原生监听 `168 → 13`，`-92.3%`）+ `Target.setAutoAttach` 预注 |
 | **静态 CSS 硬门禁** | **`0` `:has()` · `0` `blur()` · `0` `.5px` 字号** | `src/css/` 共 7 个模块（构建为 `theme/custom.css`），零 `font-weight: 450`、零注释、括号严格配平、完整保留官方原生状态机 |
-| **运行时调度开销** | **`1` Observer + `1` 定时任务** | `src/js/` 共 8 个模块（`theme/custom.js` 仅 `218 KB`）挂载于单总线 `_bus`，切后台自动暂停；`0` 后台 SQLite/磁盘遥测轮询 |
-| **深浅双色与五语兼容** | **深/浅全校准 · 5 语种（`en` / `zh-CN` / `zh-TW` / `ja` / `ko`）** | 侧栏置顶/归档、点状时间轴与长粘贴防语音误触均改用结构属性选择器，完整保留 `:dir(rtl)` 右到左语言排版 |
-| **自动化质量保障** | **37 项 `node:test` · 三系统 CI** | `build:check`、`lint`（隐私、零注释、五语占位符对齐）、主题不变量、沙箱安装/卸载、Mock CDP 守护、`autoAdopt` 配置校验与 SHA-256 ZIP 升级防篡改在 Ubuntu / macOS / Windows 并行运行 |
+| **运行时调度开销** | **`1` Observer + `1` 定时任务** | `src/js/` 共 8 个模块（`theme/custom.js` `241 KB`）挂载于单总线 `_bus`，切后台自动暂停；`0` 后台 SQLite/磁盘遥测轮询 |
+| **深浅双色与五语兼容** | **深/浅全校准 · 5 语种（`en` / `zh-CN` / `zh-TW` / `ja` / `ko`）** | 侧栏置顶/归档、点状时间轴、推荐微胶囊与长粘贴防语音误触均采用结构选择器，完整保留 `:dir(rtl)` 右到左语言排版 |
+| **自动化质量保障** | **48 项 `node:test` · 三系统 CI** | `build:check`、`lint`（隐私、零注释、五语占位符对齐）、`26.1215` 哈希与零模糊不变量、沙箱安装/卸载、可选 `AGENTS.md` 字节级备份还原、代理环境变量继承、Mock CDP 守护与 SHA-256 ZIP 升级防篡改在 Ubuntu / macOS (`macos-15-intel`) / Windows 并行运行 |
 
 ## 为什么选择 suzhe-graphite-codex？
 
-| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.1.13` |
+| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.2.0` |
 |---|---|---|
 | **长会话上下滑动卡顿掉帧** | 全局 `:has()` 失效链、重复 `.joined-PsQ4vh` 后代选择器与逐帧 `oklch` 滚屏遮罩导致仅 ~86 FPS 且频繁卡顿 | **深度 Blink 性能引擎 + 分区观察器**：精准清洗全局失效分支（含懒加载样式表），加入 CSS Containment，实测提升至 **137 FPS（卡顿 -96.9%）** |
 | **左侧 640px 超长密齿时间轴** | 592 条横杠顶天立地且滚屏时持续触发 transition | **反重力同款紧凑圆点脊柱（`224×20px`）**：`4×4px` 细密圆点、`4×11px` 书签胶囊、暖陶当前点与单层 0ms 悬停预览卡 |
@@ -108,10 +108,14 @@ cd suzhe-graphite-codex
 | 命令 | 用途 |
 |---|---|
 | `node scripts/install.mjs --dry-run --lang zh` | 演练安装路径与端口，**零磁盘写入** |
+| `node scripts/install.mjs --with-prompt --lang zh` | 可选：同步安装中文 `prompts/AGENTS.md` 到 `~/.codex/AGENTS.md`（先字节级备份原文件，卸载精确还原；默认不安装） |
+| `node scripts/install.mjs --with-prompt --prompt-lang en` | 可选：同步安装英文 `prompts/AGENTS.en.md` 到 `~/.codex/AGENTS.md`（等价 `npm run install-full:en`） |
 | `node scripts/install.mjs --port 9444 --lang zh` | 指定自定义本机 CDP 端口（后续升级自动沿用） |
 | `node scripts/install.mjs --no-shortcuts --no-autostart` | 仅安装皮肤与守护脚本，不创建快捷方式与开机自启 |
 | `node scripts/daemon.mjs --no-auto-adopt` | 禁用原版裸启自动接管（也可在 `config.json` 设 `"autoAdopt": false`） |
-| `node scripts/launch-codex.mjs --restart` | 干净重启未开启 CDP 的 Codex 进程并挂载皮肤 |
+| `node scripts/launch-codex.mjs --restart` | 干净重启未开启 CDP 的 Codex 进程并挂载皮肤（自动补全本机代理环境变量与 `127.0.0.1` 回环豁免） |
+| `node scripts/launch-codex.mjs --force-restart` | 强制重启已运行的 Codex 并重新热注入皮肤 |
+| `node scripts/launch-codex.mjs --dry-run` | 以 JSON 打印解析后的可执行文件、启动参数与代理环境变量（零启动） |
 | `node scripts/launch-codex.mjs --exe "<路径>"` | 指定自定义 Codex 可执行文件路径（或设置环境变量 `CODEX_GRAPHITE_EXE`） |
 
 ## 核心工程文档
@@ -125,7 +129,7 @@ cd suzhe-graphite-codex
 | 系统平台 | 单行 `43px` 顶栏 | 开机自启与启动器 | 验证状态 |
 |---|---|---|---|
 | **Windows 11 / 10（x64 / ARM64）** | 单行 `43px` 拖动区 + 停靠三键 | 直连官方 MSIX 别名快捷方式（`chatgpt-desktop.exe`，可固定任务栏合并纯白原版图标、零二次闪退）+ 零 CPU `fs.watch` `autoAdopt` 自动兜底 + Startup 守护自启 | 实机全场景通过（`1920×1080` 1× 与 HiDPI、深浅双色）+ CI |
-| **macOS（Apple Silicon / Intel）** | 自动保留原生红绿灯安全区 | `launchctl bootstrap/load` 注册 `LaunchAgent` + `Codex.app` 启动器 | 三系统 CI（`macos-latest`）自动验证，欢迎社区提交 Retina 反馈 |
+| **macOS（Apple Silicon / Intel）** | 自动保留原生红绿灯安全区 | `launchctl bootstrap/load` 注册 `LaunchAgent` + `Codex.app` 启动器（继承代理环境） | 三系统 CI（`macos-15-intel`）自动验证，欢迎社区提交 Retina 反馈 |
 | **Linux（X11 / Wayland）** | `>= 980px` 启用单行顶栏 / 窄窗优雅回退 | XDG `~/.config/autostart/suzhe-graphite-codex.desktop` + `codex` 多路径探测 | 三系统 CI（`ubuntu-latest`）自动验证，欢迎社区反馈 |
 
 ## 架构与安全保障
@@ -145,16 +149,58 @@ node scripts/update.mjs --dry-run --lang zh  # 下载并校验 SHA-256 后演练
 node scripts/update.mjs --lang zh            # 下载、校验 SHA-256、自动备份并覆盖升级
 ```
 
-也可以直接双击 `update.bat`（Windows）或运行 `./update.sh`（macOS / Linux），支持透传 `--port`、`--no-shortcuts`、`--no-autostart`。
+也可以直接双击 `update.bat`（Windows）或运行 `./update.sh`（macOS / Linux），支持透传 `--port`、`--with-prompt`、`--prompt-lang en`、`--skip-prompt`、`--no-shortcuts`、`--no-autostart`。
 
 ## 无损卸载
 
-一键卸载开机自启、安全停止守护进程、实时还原打开中的 Codex 窗口、清理快捷方式并恢复首次安装前的原始状态：
+一键卸载开机自启、安全停止守护进程、实时还原打开中的 Codex 窗口、清理快捷方式并恢复首次安装前的原始状态（仅在安装时显式传过 `--with-prompt` 才会字节级还原或清理 `~/.codex/AGENTS.md`，默认绝不改动现有规则文件）：
 
 - **Windows**：双击 `uninstall.bat` 或运行 `node scripts/uninstall.mjs --lang zh`
 - **macOS / Linux**：运行 `./uninstall.sh` 或 `node scripts/uninstall.mjs --lang zh`
 
 如需恢复指定时间戳的升级前快照，可追加 `--backup <目录>`。
+
+## 仓库目录
+
+```text
+suzhe-graphite-codex/
+├── .github/workflows/ci.yml     三系统 GitHub Actions 工作流（Ubuntu / macOS / Windows · Node 22）
+├── src/
+│   ├── manifest.json            确定性模块拼接清单
+│   ├── css/                     7 个 CSS 源码模块（深浅双色、零 :has()、零 blur()、零 .5px 字号）
+│   └── js/                      8 个 JS 源码模块（5 语种本地化、单 Observer + 单定时器）
+├── theme/
+│   ├── custom.css               构建后设计层（随仓库提交，零依赖即装即用）
+│   ├── custom.js                构建后运行时层（随仓库提交，零依赖即装即用）
+│   └── config.recommended.json  默认推荐运行时配置
+├── prompts/
+│   ├── AGENTS.md                可选配套 Codex 全局协作规则（中文；--with-prompt）
+│   └── AGENTS.en.md             可选配套 Codex 全局协作规则（英文；--prompt-lang en）
+├── scripts/
+│   ├── build.mjs                拼接 src/ → theme/（支持 --check）
+│   ├── lint.mjs                 静态硬约束、5 语种一致性、产物同步、链接、换行符与隐私检查
+│   ├── daemon.mjs               自研零依赖本地回环 CDP 热注入与 autoAdopt 守护进程
+│   ├── launch-codex.mjs         跨平台回环启动器（代理环境变量合成、--restart / --dry-run）
+│   ├── install.mjs              自动备份、快捷方式/自启部署、可选双语 AGENTS.md 安装
+│   ├── update.mjs               手动 GitHub Release 检查与 SHA-256 校验升级器
+│   └── uninstall.mjs            基于 manifest.json 的字节级无损还原与实时清理
+├── tests/
+│   ├── lifecycle-and-cdp.test.mjs  19 项安装/卸载、AGENTS.md 还原、代理合成、CDP 与升级器单测
+│   └── theme-invariants.test.mjs   28 项 CSS/JS 视觉、动效、26.1215 哈希与性能不变量单测
+└── tools/perf/bench.mjs         6 区 DOM 插入延迟与零模糊 CDP 压测工具
+```
+
+## 交流与社区
+
+| | |
+|---|---|
+| 官网 | [suzhe.ai](https://suzhe.ai) |
+| Telegram 交流群 | [t.me/suzheaichat](https://t.me/suzheaichat) |
+| Telegram 官方频道 | [t.me/suzheaichannel](https://t.me/suzheaichannel) |
+| Telegram 联系苏哲 | [@RJ_HeatDeath](https://t.me/RJ_HeatDeath) |
+| QQ 群 | 1131825420 |
+
+欢迎提交 Issue 与 Pull Request（特别欢迎 macOS、Linux 与 4K 高分屏实机截图反馈）。
 
 ## 开源协议
 

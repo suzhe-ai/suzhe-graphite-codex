@@ -773,3 +773,212 @@ test("install.mjs enables autoAdopt by default and configures --restart on Windo
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });
+
+test("default install leaves existing ~/.codex/AGENTS.md completely untouched across install, reinstall, and uninstall", () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "cdx-prompt-safe-"));
+  try {
+    const codexDir = path.join(tmpHome, ".codex");
+    const agentsPath = path.join(codexDir, "AGENTS.md");
+    const customContent = "# My Personal Codex Rules\n\n- Keep my custom rules 100% intact.\n";
+    fs.mkdirSync(codexDir, { recursive: true });
+    fs.writeFileSync(agentsPath, customContent, "utf8");
+
+    execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "install.mjs"), "--home", tmpHome, "--no-shortcuts", "--no-autostart"],
+      { stdio: "pipe" }
+    );
+    assert.equal(fs.readFileSync(agentsPath, "utf8"), customContent);
+
+    execFileSync(process.execPath, [path.join(root, "scripts", "uninstall.mjs"), "--home", tmpHome], { stdio: "pipe" });
+    assert.equal(fs.existsSync(agentsPath), true);
+    assert.equal(fs.readFileSync(agentsPath, "utf8"), customContent);
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test("opt-in --with-prompt (zh & en) backs up existing AGENTS.md, --skip-prompt overrides, and uninstall restores byte-for-byte", () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "cdx-prompt-optin-"));
+  try {
+    const codexDir = path.join(tmpHome, ".codex");
+    const agentsPath = path.join(codexDir, "AGENTS.md");
+    const originalBytes = Buffer.from("# Existing AGENTS\n\nCustom user rule line 1.\n", "utf8");
+    fs.mkdirSync(codexDir, { recursive: true });
+    fs.writeFileSync(agentsPath, originalBytes);
+
+    execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "install.mjs"), "--home", tmpHome, "--with-prompt", "--skip-prompt"],
+      { stdio: "pipe" }
+    );
+    assert.equal(Buffer.compare(fs.readFileSync(agentsPath), originalBytes), 0, "--skip-prompt must take precedence over --with-prompt");
+
+    execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "install.mjs"), "--home", tmpHome, "--with-prompt"],
+      { stdio: "pipe" }
+    );
+    const zhExpected = fs.readFileSync(path.join(root, "prompts", "AGENTS.md"), "utf8");
+    assert.equal(fs.readFileSync(agentsPath, "utf8"), zhExpected);
+
+    execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "install.mjs"), "--home", tmpHome, "--with-prompt", "--prompt-lang", "en"],
+      { stdio: "pipe" }
+    );
+    const enExpected = fs.readFileSync(path.join(root, "prompts", "AGENTS.en.md"), "utf8");
+    assert.equal(fs.readFileSync(agentsPath, "utf8"), enExpected);
+
+    execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "install.mjs"), "--home", tmpHome],
+      { stdio: "pipe" }
+    );
+
+    execFileSync(process.execPath, [path.join(root, "scripts", "uninstall.mjs"), "--home", tmpHome], { stdio: "pipe" });
+    assert.equal(Buffer.compare(fs.readFileSync(agentsPath), originalBytes), 0, "uninstall must restore original AGENTS.md byte-for-byte");
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test("opt-in --with-prompt on clean home installs AGENTS.md and uninstall removes it cleanly", () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "cdx-prompt-clean-"));
+  try {
+    const agentsPath = path.join(tmpHome, ".codex", "AGENTS.md");
+    assert.equal(fs.existsSync(agentsPath), false);
+
+    execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "install.mjs"), "--home", tmpHome, "--with-prompt"],
+      { stdio: "pipe" }
+    );
+    assert.equal(fs.existsSync(agentsPath), true);
+
+    execFileSync(process.execPath, [path.join(root, "scripts", "uninstall.mjs"), "--home", tmpHome], { stdio: "pipe" });
+    assert.equal(fs.existsSync(agentsPath), false, "uninstall must remove AGENTS.md when none existed prior to --with-prompt");
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test("launch-codex --dry-run resolves proxyArgs from config.json into HTTP/HTTPS/ALL_PROXY and loopback NO_PROXY", () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "cdx-launch-dry-"));
+  try {
+    const userDir = path.join(tmpHome, ".codex", "suzhe-graphite", "user");
+    fs.mkdirSync(userDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(userDir, "config.json"),
+      JSON.stringify(
+        {
+          enabled: true,
+          cdpPort: 9446,
+          proxyArgs: ["--proxy-server=http://127.0.0.1:10793", "--proxy-bypass-list=<local>;*.internal"]
+        },
+        null,
+        2
+      ) + "\n",
+      "utf8"
+    );
+    const out = execFileSync(
+      process.execPath,
+      [path.join(root, "scripts", "launch-codex.mjs"), "--home", tmpHome, "--dry-run"],
+      { encoding: "utf8" }
+    );
+    const parsed = JSON.parse(out);
+    assert.equal(parsed.cdpPort, 9446);
+    assert.equal(parsed.proxyEnv.HTTP_PROXY, "http://127.0.0.1:10793");
+    assert.equal(parsed.proxyEnv.HTTPS_PROXY, "http://127.0.0.1:10793");
+    assert.equal(parsed.proxyEnv.ALL_PROXY, "http://127.0.0.1:10793");
+    assert.match(parsed.proxyEnv.NO_PROXY, /127\.0\.0\.1/);
+    assert.match(parsed.proxyEnv.NO_PROXY, /localhost/);
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test("update.mjs forwards --with-prompt --prompt-lang en and verifies prompts/ SHA-256 checksums", async () => {
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "cdx-upd-prompt-"));
+  const cssBuf = fs.readFileSync(path.join(root, "theme", "custom.css"));
+  const jsBuf = fs.readFileSync(path.join(root, "theme", "custom.js"));
+  const cfgBuf = fs.readFileSync(path.join(root, "theme", "config.recommended.json"));
+  const pkgBuf = fs.readFileSync(path.join(root, "package.json"));
+  const instBuf = fs.readFileSync(path.join(root, "scripts", "install.mjs"));
+  const uninstBuf = fs.readFileSync(path.join(root, "scripts", "uninstall.mjs"));
+  const daemonBuf = fs.readFileSync(path.join(root, "scripts", "daemon.mjs"));
+  const launchBuf = fs.readFileSync(path.join(root, "scripts", "launch-codex.mjs"));
+  const promptZhBuf = fs.readFileSync(path.join(root, "prompts", "AGENTS.md"));
+  const promptEnBuf = fs.readFileSync(path.join(root, "prompts", "AGENTS.en.md"));
+
+  const sha = (b) => crypto.createHash("sha256").update(b).digest("hex");
+  const validZip = makeStoreZip([
+    ["pkg-root/package.json", pkgBuf],
+    ["pkg-root/theme/custom.css", cssBuf],
+    ["pkg-root/theme/custom.js", jsBuf],
+    ["pkg-root/theme/config.recommended.json", cfgBuf],
+    ["pkg-root/prompts/AGENTS.md", promptZhBuf],
+    ["pkg-root/prompts/AGENTS.en.md", promptEnBuf],
+    ["pkg-root/scripts/install.mjs", instBuf],
+    ["pkg-root/scripts/uninstall.mjs", uninstBuf],
+    ["pkg-root/scripts/daemon.mjs", daemonBuf],
+    ["pkg-root/scripts/launch-codex.mjs", launchBuf]
+  ]);
+
+  const server = http.createServer((req, res) => {
+    const port = server.address().port;
+    if (req.url === "/latest") {
+      const body = [
+        "| File | Bytes | SHA-256 |",
+        "| --- | ---: | --- |",
+        `| \`theme/custom.css\` | ${cssBuf.length} | \`${sha(cssBuf)}\` |`,
+        `| \`prompts/AGENTS.en.md\` | ${promptEnBuf.length} | \`${sha(promptEnBuf)}\` |`
+      ].join("\n");
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          tag_name: "v9.9.9",
+          html_url: "https://github.com/suzhe-ai/suzhe-graphite-codex/releases/tag/v9.9.9",
+          zipball_url: `http://127.0.0.1:${port}/bundle.zip`,
+          body
+        })
+      );
+      return;
+    }
+    if (req.url === "/bundle.zip") {
+      res.writeHead(200, { "Content-Type": "application/zip", "Content-Length": String(validZip.length) });
+      res.end(validZip);
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = server.address().port;
+
+  try {
+    const { stdout } = await execFileAsync(
+      process.execPath,
+      [
+        path.join(root, "scripts", "update.mjs"),
+        "--home",
+        tmpHome,
+        "--with-prompt",
+        "--prompt-lang",
+        "en",
+        "--no-shortcuts",
+        "--no-autostart",
+        "--api-url",
+        `http://127.0.0.1:${port}/latest`
+      ],
+      { encoding: "utf8" }
+    );
+    assert.match(stdout, /Verified SHA-256 checksums for 2 artifact/);
+    const installedPrompt = fs.readFileSync(path.join(tmpHome, ".codex", "AGENTS.md"), "utf8");
+    assert.equal(installedPrompt, promptEnBuf.toString("utf8"));
+  } finally {
+    server.close();
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
+});

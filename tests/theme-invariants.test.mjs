@@ -240,6 +240,8 @@ test("all required open-source repository files exist", () => {
     "docs/PERFORMANCE.md",
     "docs/banner.png",
     "docs/compare.png",
+    "prompts/AGENTS.md",
+    "prompts/AGENTS.en.md",
     "theme/config.recommended.json",
     "install.bat",
     "uninstall.bat",
@@ -351,7 +353,9 @@ test("upgraded Codex 26.1212 UI-kit hashes and sidebar data-loading-indicator sp
   assert.match(css, /\.Popover-z3JOpa/);
   assert.match(css, /\.Tooltip-gfb6zR/);
   assert.match(css, /\[data-app-action-sidebar-thread-row\]\s+\[data-loading-indicator\]/);
-  assert.match(css, /\[data-app-action-sidebar-thread-row\]\s+\[data-loading-indicator\]\s*>\s*svg/);
+  assert.match(css, /\[data-app-action-sidebar-thread-row\]\s+\[data-loading-indicator\]\s*>\s*\*/);
+  assert.match(css, /\[class\*="not-aria-busy:"\]:not\(\[aria-busy="true"\]\)\s*>\s*\[data-loading-indicator\]/);
+  assert.match(css, /--decorative-animation-play-state:\s*paused\s*!important/);
   assert.match(css, /html\[data-theme="light"\]\s+\[data-app-action-sidebar-thread-row\]\s+\[data-loading-indicator\]/);
   assert.doesNotMatch(css, /\.app-shell-left-panel\s+\[data-loading-indicator\]/);
 });
@@ -430,4 +434,206 @@ test("Codex 26.1212.5370 composer ProseMirror padding, model label, update butto
   assert.match(css, /\[data-composer-expandable\]\s*>\s*\[data-composer-rows\][\s\S]*?minmax\(76px,\s*auto\)/);
   assert.match(css, /\[data-composer-expand-toggle\][\s\S]*?width:\s*24px\s*!important/);
   assert.match(css, /html\[data-theme="light"\]\s+\[data-composer-body\]\[data-cd-comp-mode="pill"\]\s+\[data-composer-expand-toggle\]/);
+});
+
+test("Codex 26.1215 / 26.1216 drifted UI-kit, ModelPicker effort viewport, DIL Markdown, and LoadingIndicator hashes stay covered", () => {
+  for (const token of [
+    ".Tooltip-QFtnx6",
+    ".Shortcut-BYz79x",
+    ".ShortcutLayout-poLLOP",
+    ".Modal-QZnsyI",
+    ".DialogViewport-uAqtMa",
+    ".ModalBackdrop-yB1i8f",
+    ".Popover-a2WDil",
+    ".Popover-Tdjgqb",
+    ".SegmentedControl-VTtRGq",
+    ".SegmentedControlThumb-b5xaTC",
+    ".SegmentedControlOption-lJJDm6",
+    ".Track-bMH4NQ",
+    ".Range-Vt7erK",
+    ".Fill-nKJTzJ",
+    ".Thumb-wDaaG7",
+    ".ModelPickerTriggerModelText-W2hMlT",
+    ".ModelPickerTriggerEffortViewport-Dfg4Xz",
+    ".ModelPickerTriggerEffortLabel-xGzgW7",
+    ".StreamedComposer-cDeYiT",
+    ".LoadingIndicator-xL4_Ck",
+    ".LoadingIndicator-POR5MP",
+    ".LoadingIndicator-ptsUWg",
+    ".LoadingIndicator-X5dJcw",
+    ".InlineCode-uSVqUw",
+    ".InlineCode-xh6fIz",
+    ".CodeBlock-BoDAcA",
+    ".CodeBlock-VzofHO",
+    ".CodeBlock-rQXLhG",
+    ".CodeBlock-UEg77m",
+    ".TableContainer-KGOxFd",
+    ".TableContainer-e9UiW9",
+    ".Table-DxKzo2",
+    ".Table-KPQvdL",
+    ".Table-_MHXJd",
+    ".Table-ZbSnXg"
+  ]) {
+    assert.ok(css.includes(token), `CSS missing Codex 26.1215 selector ${token}`);
+  }
+  assert.match(css, /\.ModelPickerTriggerEffortLabel-xGzgW7[\s\S]*?-webkit-mask-image:\s*none\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.Tooltip-QFtnx6/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.Modal-QZnsyI/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.Popover-a2WDil/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.ModelPickerTriggerEffortLabel-xGzgW7/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-app-action-sidebar-thread-row\]\s+\.LoadingIndicator-xL4_Ck/);
+  assert.match(js, /LoadingIndicator-xL4_Ck/);
+  assert.match(js, /StreamedComposer-cDeYiT/);
+  assert.equal(/Marker-nELatq/.test(js), false, "DIL list bullet Marker-nELatq must never be parked as a timeline rail dot");
+});
+
+test("Codex 26.1215 new :has() invalidators, TableScroller animation-timeline, and 17 glass blur surfaces are neutralized", () => {
+  for (const jsPat of [
+    "aO53eV",
+    "StreamedComposer-cDeYiT",
+    "MermaidBlock-zsG6ii",
+    "data-paragen-layer",
+    "InlineMentionFocusRing-j8iO1a",
+    "shell-yWQKe6",
+    "filterTags-NLxoNh",
+    "TableScroller-"
+  ]) {
+    assert.ok(js.includes(jsPat), `05-perf-engines.js missing Codex 26.1215 perf rule: ${jsPat}`);
+  }
+  for (const blurSel of [
+    ".voicePickerOverlay-GwLhjh",
+    ".miniSurface-co74kh",
+    ".ProviderBadge-DOCgW0",
+    ".Controls-RsEhh2",
+    ".StatePanel-gtuboJ",
+    ".Profile-rS5tzr",
+    ".overlay-Bp9c9p",
+    ".enterpriseOverlay-Fi4mBV",
+    ".softOverlay-Z3NWHE",
+    ".reply-chain-backdrop",
+    "[data-image-preview-toolbar]"
+  ]) {
+    assert.ok(css.includes(blurSel), `CSS missing Codex 26.1215 zero-blur override: ${blurSel}`);
+  }
+});
+
+test("Card A step-plan in-place morphing, check-draw animation, and tactile pending press match suzhe-graphite", () => {
+  const src30 = fs.readFileSync(path.join(root, "src", "js", "30-messages-and-motion.js"), "utf8");
+  assert.match(css, /@keyframes cd-step-card-in/);
+  assert.match(css, /@keyframes cd-epitaxy-check-draw/);
+  assert.match(css, /\.cd-step-plan-card\[data-cd-sp-enter="1"\]/);
+  assert.match(css, /\.cd-step-ic-done\[data-cd-check-draw="1"\]/);
+  assert.match(css, /\.cd-step-plan-row\[data-step-status="pending"\]:active[\s\S]*?scale\(0\.995\)/);
+  assert.doesNotMatch(src30, /card\.innerHTML\s*=\s*""/);
+  assert.match(src30, /data-cd-check-draw/);
+  assert.match(src30, /data-cd-sp-enter/);
+});
+
+test("Interactive request card aligns #242424/#FFFFFF surfaces, neutral monochrome primary CTA, .cd-ask-rec-pill, and 0ms write-in mutual exclusion", () => {
+  assert.match(css, /\[data-composer-request-card\]\s*\{[\s\S]*?background-color:\s*#242424\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-composer-request-card\]\s*\{[\s\S]*?background-color:\s*#FFFFFF\s*!important/);
+  assert.doesNotMatch(css, /html\[data-theme="light"\]\s+\[data-composer-request-card\],\s*\n[\s\S]*?background-color:\s*#F4F3EE/);
+  assert.match(css, /\[data-composer-request-card\]\s+button\[data-variant="primary"\][\s\S]*?background-color:\s*#EFEFEF\s*!important;\s*color:\s*#191919\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-composer-request-card\]\s+button\[data-variant="primary"\][\s\S]*?background-color:\s*#191919\s*!important;\s*color:\s*#FAF9F6\s*!important/);
+  assert.match(css, /\.cd-ask-rec-pill/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.cd-ask-rec-pill/);
+  assert.match(css, /\[data-composer-request-card\]\[data-cd-writein-active="1"\]/);
+  assert.match(js, /upgradeRequestCardOptions/);
+  assert.match(js, /syncRequestCardWriteIn/);
+  assert.match(js, /data-cd-writein-active/);
+});
+
+test("Selection tokens, color-scheme iframe lock, code font-variation isolation, send pulse, voice recording pill, and currency sanitizer match suzhe-graphite", () => {
+  const ciYml = fs.readFileSync(path.join(root, ".github", "workflows", "ci.yml"), "utf8");
+  assert.match(ciYml, /macos-15-intel/);
+  assert.doesNotMatch(ciYml, /macos-latest/);
+  assert.match(css, /--cd-selection:\s*rgba\(37,\s*125,\s*224,\s*0\.35\)/);
+  assert.match(css, /--cd-selection:\s*rgba\(37,\s*125,\s*224,\s*0\.20\)/);
+  assert.match(css, /--cd-diff-add:\s*#32D74B/);
+  assert.match(css, /--cd-diff-add:\s*#1E9E3C/);
+  assert.match(css, /html:not\(\[data-theme="light"\]\)\s+iframe:not\(\.scheme-normal\)[\s\S]*?color-scheme:\s*dark\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+iframe:not\(\.scheme-normal\)[\s\S]*?color-scheme:\s*light\s*!important/);
+  assert.match(css, /code,\s*pre,\s*kbd,\s*samp\s*\{\s*font-variation-settings:\s*normal\s*!important;\s*\}/);
+  assert.match(css, /button\[data-cd-send-pulse="1"\]/);
+  assert.match(css, /\[data-dictation-recording-controls\]/);
+  assert.match(css, /\[data-codex-diff-view\]/);
+  assert.match(css, /\.cd-compact-receipt/);
+  assert.match(js, /pulseSendButton/);
+  assert.match(js, /sanitizeEscapedCurrencyCodes/);
+  assert.match(js, /data-cd-raw-code/);
+});
+
+test("React 19 ViewTransition zero-snapshot fast-path, nested CSS placeholder, Summary titlebar isolation, and swipe-page scoping stay intact", () => {
+  assert.match(js, /viewTransitionsBypassed/);
+  assert.match(js, /platformRulesParked/);
+  assert.match(js, /document\.startViewTransition\s*=\s*function/);
+  assert.match(js, /if\s*\(\s*origStartVT\s*\)\s*document\.startViewTransition\s*=\s*origStartVT/);
+  assert.doesNotMatch(js, /swapTo\(rec,\s*PLACEHOLDER\)/);
+  assert.match(js, /data-codex-history-swipe-page/);
+  assert.match(js, /syncTimelineRoots/);
+  assert.match(js, /pendingTimelineRoots/);
+  assert.match(js, /data-cd-summary-open/);
+  assert.match(js, /--cd-summary-w/);
+  assert.match(css, /view-transition-name:\s*none\s*!important/);
+  assert.match(css, /webview\.opacity-0[\s\S]*?content-visibility:\s*hidden\s*!important/);
+  assert.match(css, /html\[data-cd-singlebar="1"\]\[data-cd-summary-open="1"\]\s+\[data-app-shell-titlebar="true"\]\s+\[data-app-shell-main-titlebar="true"\]/);
+  assert.match(css, /html\[data-cd-singlebar="1"\]\s+\[data-app-shell-titlebar="true"\]\s*>\s*div\.border-s\s+h2[\s\S]*?padding-inline-end:\s*148px\s*!important/);
+  assert.doesNotMatch(css, /html\[data-cd-home-page="1"\]\s+\[data-composer-layout\]/);
+  assert.doesNotMatch(css, /\[data-cd-lift-pill="1"\]\[data-side="top"\]/);
+  assert.doesNotMatch(css, /\.Lenses-zy6Jjg[\s\S]{0,120}?display:\s*none/);
+  assert.doesNotMatch(css, /\.Particles-P4KylU[\s\S]{0,120}?display:\s*none/);
+  assert.match(css, /\.Lenses-zy6Jjg\s*\{[\s\S]*?fill:\s*#F5F5F5\s*!important/);
+  assert.match(css, /\[data-lock-reason="desktop"\]\s+\.Root-MhaajB\[data-locked="true"\]\s+\.Thumb-hwJ5wX[\s\S]*?margin-inline:\s*0\s*!important/);
+  assert.match(css, /\[data-app-shell-fade="true"\]/);
+  assert.match(css, /\[data-transcript-key="turn-diff"\]\s*>\s*div/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-transcript-key="turn-diff"\]\s*>\s*div/);
+  assert.match(css, /aside\[data-pip-obstacle="thread-summary-panel"\][\s\S]*?--page-font-scale:\s*1\s*!important/);
+  assert.match(css, /\[data-summary-panel-variant="summary"\]\s+section,\s*\[data-summary-panel-variant="summary"\]\s+article\s*\{[\s\S]*?background-color:\s*transparent\s*!important/);
+  assert.match(css, /\[data-slot="thread-summary-panel-item-button"\]/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-summary-panel-variant="summary"\]\s+\[data-slot="thread-summary-panel-item-button"\]:hover::before/);
+  assert.match(js, /data-cd-summary-pop/);
+  assert.match(css, /\[data-slot="popover-content"\]\[data-cd-summary-pop="1"\]\[data-state="open"\]\s*>\s*div/);
+  assert.match(css, /\[data-pip-obstacle="thread-summary-panel-popover"\]\s*>\s*\[data-summary-panel-variant="summary"\]/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-pip-obstacle="thread-summary-panel-popover"\]\s+\[data-summary-panel-variant="summary"\]\s+header/);
+  assert.match(css, /\[data-app-shell-tab-row="true"\]\s+\.group\\\/tab\s*>\s*span\[aria-hidden="true"\]:not\(\.bg-secondary-ghost-hover\)/);
+  assert.match(css, /\[data-app-shell-tab-row="true"\]\s+\[role="tab"\]\[aria-selected="false"\]/);
+  assert.match(css, /\[class\*="annotationTheme-"\]/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[class\*="annotationTheme-"\]/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-transcript-key="turn-diff"\]\s+\.group\\\/turn-diff-header\s+button:not\(\.inset-0\)\.border-default/);
+  assert.match(js, /syncMenubarRows/);
+  assert.match(js, /pickVisible\("aside\.app-shell-left-panel"\)/);
+  assert.match(css, /\[data-composer-placement="home"\]\s+\.HomeComposer-Qhi6gi\s+\[data-composer-layout\]/);
+  assert.match(css, /\[data-composer-rail-item\]:not\(\[data-composer-utility-rail\]\):not\(\[data-composer-rail-item="exiting"\]\)/);
+  assert.match(css, /\[data-composer-utility-rail\]\s+button/);
+  assert.match(css, /--suggestion-menu-header-background:\s*var\(--cd-surface-3\)\s*!important/);
+  assert.match(css, /\.unified-search-dialog\s+\.resize[\s\S]*?resize:\s*none\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.messaging-root[\s\S]*?--color-background-primary:\s*#FAF9F6\s*!important/);
+  assert.match(css, /\.header-HP_UoL\.h-36/);
+  assert.match(css, /\.TickRail-KLjYfZ\s*\{[\s\S]*?width:\s*100%\s*!important[\s\S]*?overflow:\s*hidden\s*!important/);
+  assert.match(css, /\.Thumb-hwJ5wX\.SingleTick-Fqwjxi\[data-joining="true"\]/);
+  assert.match(css, /html\[data-theme="light"\]\s+\.Lenses-zy6Jjg\s*\{[\s\S]*?fill:\s*#FFFFFF\s*!important/);
+  assert.match(css, /@keyframes\s+cd-popover-in/);
+  assert.match(js, /eventBody-W4_R3X:has\\\(/);
+  assert.doesNotMatch(js, /\|cumberbatch\|/);
+  assert.match(css, /grid-template-rows:\s*auto minmax\(44px,\s*auto\) 28px\s*!important/);
+  assert.match(css, /\[data-composer-navigation-target="add-context"\][\s\S]*?left:\s*8px\s*!important[\s\S]*?bottom:\s*36px\s*!important/);
+  assert.match(css, /\[data-cd-comp-leading="1"\][\s\S]*?margin:\s*0 3px 0 0\s*!important/);
+  assert.match(css, /\[data-placeholder\]::before\s*\{[\s\S]*?padding-left:\s*0\s*!important/);
+  assert.match(css, /p\[data-cd-has-cb="1"\]::before/);
+  assert.match(css, /button\.ClearableSelectorTriggerClearButton-ptXjVD/);
+  assert.match(js, /data-cd-has-cb/);
+  assert.match(js, /Array\.isArray\(roEntries\)\s*&&\s*w\s*>\s*0\s*&&\s*w\s*!==\s*prevW\s*&&\s*typeof\s*_bus\.composerKick\s*===\s*"function"/);
+  for (const modFile of [
+    "05-perf-engines.js",
+    "10-shell-and-sidebar.js",
+    "20-composer-and-paste.js",
+    "30-messages-and-motion.js",
+    "50-new-divider.js",
+    "60-usage-rail.js"
+  ]) {
+    const modSrc = fs.readFileSync(path.join(root, "src", "js", modFile), "utf8");
+    const cleanIdx = modSrc.lastIndexOf("onClean(");
+    const tryIdx = modSrc.lastIndexOf("try {");
+    assert.ok(cleanIdx > 0 && tryIdx > cleanIdx, `${modFile} must register onClean before initial sync kick`);
+  }
 });

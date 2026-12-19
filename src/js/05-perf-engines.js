@@ -17,9 +17,59 @@
       typingListenersGated: 0,
       txEventsCoalesced: 0,
       scrollSelSkipped: 0,
-      heightAnimsSkipped: 0
+      heightAnimsSkipped: 0,
+      viewTransitionsBypassed: 0,
+      getAnimsBypassed: 0,
+      platformRulesParked: 0
     });
     window.__cdSelOpt = perfStats;
+
+    const origStartVT = typeof document.startViewTransition === "function" ? document.startViewTransition : null;
+    if (origStartVT) {
+      document.startViewTransition = function (arg) {
+        perfStats.viewTransitionsBypassed++;
+        if (arg && typeof arg === "object" && typeof arg.update === "function") {
+          throw new DOMException("Skipped", "InvalidStateError");
+        }
+        if (typeof arg === "function") {
+          let p;
+          try {
+            p = Promise.resolve(arg());
+          } catch (err) {
+            p = Promise.reject(err);
+          }
+          p.catch(() => {});
+          return {
+            updateCallbackDone: p,
+            ready: p,
+            finished: p,
+            skipTransition() {},
+            types: new Set()
+          };
+        }
+        return origStartVT.apply(this, arguments);
+      };
+    }
+
+    const origElGetAnimations = Element.prototype.getAnimations;
+    if (typeof origElGetAnimations === "function") {
+      Element.prototype.getAnimations = function (opts) {
+        if (
+          (!opts || !opts.subtree) &&
+          this &&
+          this.classList &&
+          (this.classList.contains("region-l0nj51") ||
+            this.hasAttribute("data-turn-activity-window") ||
+            this.hasAttribute("data-radix-menu-content") ||
+            this.hasAttribute("data-radix-popover-content") ||
+            this.hasAttribute("data-radix-tooltip-content"))
+        ) {
+          perfStats.getAnimsBypassed++;
+          return [];
+        }
+        return origElGetAnimations.apply(this, arguments);
+      };
+    }
 
     const hasFocusVisibleHas = (sel) => {
       let from = 0;
@@ -57,7 +107,7 @@
     const forcedColorsActive = Boolean(window.matchMedia && window.matchMedia("(forced-colors: active)").matches);
     let mode = "keyboard";
 
-    const stripBareButtonHas = (rule) => {
+    const stripBareButtonHas = (rule, container) => {
       const sel = rule.selectorText || "";
       if (!/button:has\(\s*[+~]/i.test(sel)) return null;
       let rewritten = sel;
@@ -88,16 +138,16 @@
         return `${rewritten} { ${rule.style.cssText} }`;
       }
       const kept = splitTop(rewritten).filter((s) => s && !/button:has\(\s*[+~]/i.test(s));
-      if (!kept.length) return PLACEHOLDER;
+      if (!kept.length) return getPlaceholder(container);
       return `${kept.join(", ")} { ${rule.style.cssText} }`;
     };
 
-    const stripJoinedDescendant = (rule) => {
+    const stripJoinedDescendant = (rule, container) => {
       const sel = rule.selectorText || "";
       const joinedRe = /\.joined-PsQ4vh\s*>\s*(?::not\(:(?:first|last)-child\)\s+|:is\([^)]*\):not\(:(?:first|last)-child\))/i;
       if (!joinedRe.test(sel)) return null;
       const kept = splitTop(sel).filter((s) => s && !joinedRe.test(s));
-      if (!kept.length) return PLACEHOLDER;
+      if (!kept.length) return getPlaceholder(container);
       return `${kept.join(", ")} { ${rule.style.cssText} }`;
     };
 
@@ -118,26 +168,26 @@
       if (/button:has\(\s*[+~]/i.test(sel)) return true;
       if (/data-content-search-turn-key\]:not\(:has\(/.test(sel)) return true;
       if (/fallbackDragRegion-Sk6O8b:has\(/.test(sel)) return true;
-      if (/group\\\/thread-scroll-layout\):has\(/.test(sel)) return true;
+      if (/group\\\/thread-scroll-layout\)?:has\(/.test(sel)) return true;
       if (/:has\(\[data-compact-status-slot-clearance\]\)/.test(sel)) return true;
       if (/data-thread-floating-chat-actions\]\)\s+\.thread-scroll-container/.test(sel)) return true;
       if (/data-thread-scroll-footer[^\]]*\]:focus-within/.test(sel)) return true;
       if (/\[data-app-shell-workspace\]:has\(\[data-app-shell-rail-header-divider\]/.test(sel)) return true;
       if (/\[data-app-shell-main-pane\]:has\(\[data-pip-obstacle/.test(sel)) return true;
-      if (/\.opening-fBPUlY(?::has\(|\s+:has\()|data-chatgpt-agent-turn-start/.test(sel)) return true;
+      if (/\.opening-(?:fBPUlY|aO53eV)(?::has\(|\s+:has\()|data-chatgpt-agent-turn-start/.test(sel)) return true;
       if (/\.toolbar-R3pcIh:has\(button\)\s*~\s*div\s+\.thread-scroll-container/.test(sel)) return true;
-      if (/^:has\(div:not\(\[role="group"\]\)\)/.test(sel.trim())) return true;
+      if (/^(?:[^\s,{]+)?(?::not\()?:has\(div:not\(\[role="group"\]\)\)/.test(sel.trim())) return true;
       if (/^&:has\(\s*>\s*:not\(:empty\)\s*\)$/.test(sel.trim())) return true;
       if (/^&:has\(:active\)$/.test(sel.trim())) return true;
       if (/\.ViewControls-Qvy4rg:has\(\s*>\s*\.HeaderShortcuts-bZb9rG/.test(sel)) return true;
       if (/\.PendingHomeComposer-IU69SR:not\(:has\(/.test(sel)) return true;
-      if (/data-flight-|Passengers-|adjustmentImage-|markerContainer-|data-d-component|data-d-stream-run|mapboxgl-|popcorn-/.test(sel)) return true;
+      if (/data-flight-|Passengers-|adjustmentImage-|markerContainer-|data-d-component|data-d-stream-run|data-d-container=|data-d-dividers|data-d-marker|Content-pbFzlL:has\(|mapboxgl-|popcorn-/.test(sel)) return true;
       if (/^body:has\(\.business-nudge-card\)/i.test(sel.trim())) return true;
       if (/space-preview-paper:has\(\s*>\s*div\[inert\]\)/i.test(sel)) return true;
-      if (/^&:not\(:has\(button:active\)\)$/i.test(sel.trim())) return true;
+      if (/^&:not\(:has\(button:active\)\)$/i.test(sel.trim()) || /SelectControl-HYlymt.*:not\(:has\(button:active\)\)/.test(sel)) return true;
       if (/:has\(\.composer-question-open\)|:has\(\[data-composer-expand-toggle\]\)|:has\(\[data-composer-expandable\]\)/.test(sel)) return true;
       if (/transcriptContent-l_FOQD:has\(\[data-thread-reading-passage\]\)/.test(sel)) return true;
-      if (/footer-A8ZvKV:has\(\[data-thread-composer-backdrop\]/.test(sel)) return true;
+      if (/footer-A8ZvKV:has\(\[(?:data-thread-composer-backdrop|data-thread-footer-player)\]/.test(sel)) return true;
       if (/printDocument-v_w5Ax/.test(sel)) return true;
       if (/group-has-\\\[\\:disabled\\\]/.test(sel)) return true;
       if (/has-\\\[\\\[data-thread-focus-mode\\\]\\\]/.test(sel)) return true;
@@ -145,7 +195,7 @@
       if (/ComposerLayoutBody-uBBf1A:has\(/.test(sel)) return true;
       if (/(?:DefaultSurface-CzJdYN|HomeDefaultSurface-TqUksh)[^:]*\[data-composer-layout="single-line"\]:has\(/.test(sel)) return true;
       if (/^:where\(\.messaging-root\)/.test(sel.trim())) return true;
-      if (/MultilineInput-YBUsW7[^:]*:not\([^)]*\):has\(/.test(sel)) return true;
+      if (/\.MultilineInput-YBUsW7\b.*:has\(/.test(sel)) return true;
       if (/FooterActions-YmzKe5:has\(\[data-dictation-button\]\)/.test(sel)) return true;
       if (/composerHorizontalRules-ykRxKL.*\.ProseMirror.*:has\(/.test(sel)) return true;
       if (/(?:attached-uA8vni|rail-HBgXIR|item-pgg3ON)/.test(sel)) return true;
@@ -155,6 +205,33 @@
       if (/\[data-virtualized-turn\]:has\(\.exiting-UaExOD/.test(sel)) return true;
       if (/\.Material-oi9n4Q\[data-avatar-overlay-material-variant=/.test(sel)) return true;
       if (/\.label-Dy1QlV:has\(\s*>\s*\[data-viewer-header-collapsed\]\)/.test(sel)) return true;
+      if (/\.StreamedComposer-cDeYiT:not\(:has\(/.test(sel)) return true;
+      if (/\.(?:MermaidBlock-zsG6ii|MermaidWideBlock-RqYZqT)|data-paragen-layer/.test(sel)) return true;
+      if (/\.InlineMentionFocusRing-j8iO1a/.test(sel)) return true;
+      if (/\.shell-yWQKe6.*:has\(\.(?:navigation-AqGYXP|viewControls-ty6WO3):empty\)|\.filterTags-NLxoNh:has\(\s*>\s*:empty\)/.test(sel)) return true;
+      if (/\.has-\\\[(?:\\>div\\:empty|\\>span\\:empty|\\>\\:first-child\\:empty|\\>\\:nth-child\\\(2\\\)\\:empty|\\\[data-markdown-text-style)/.test(sel)) return true;
+      if (
+        /shopping-product|vto-product|bank-verification|contact-setup|email-shortcut|paired-messaging|slack-approval|realtime-voice-thread|shop-overlay|homepage-takeover|sites-project-mention|home-composer-centered|home-composer-thread-row|DockedFooter-|sweptChevron-|outgoing-cTXAGH|hoverActions-JZ2s9O|row-_z4Vo0|divider-nxTXf9|interactive-JJMtbj|editor-jMsqTn|content-mUPWP6|shell-yWQKe6|portal-USoYOs|pane-sTypMG|header-LjJHnp|ProseMirror-selectednode|compactMessageBubble-|feedCard-|previewSpace-|Root-MhaajB\[data-css-animations="true"\]:has|Container-qxn8NG|data-business-pricing|data-orbit-|message-bubble|SingleLineFooter-|ComposerModeSurface-|CompactInput-|data-fit-line|paused-v43S9o|data-d-image-loading|data-d-progressive-settled|LoadingSurface-|Trigger-j_CzXe|eventBody-W4_R3X:has\(|PagePanels-WnO_fz|PageContent-kBHDbu|PageDocument-xcjcX8|PageTemplateThumbnail-vNCuLD|data-composer-surface-variant="inline"|toolbarButton-QocCA7|toolbarContents-ul3XSD:has\(|data-inspector-field-label|sections-k_RIHc\s*>|footer-F4J4X0:has\(|browseApps-HVmN6s\s+:has\(|data-facepile-avatar|spaceMembers-djoYzo:has\(|flatHome-cqAotE\s+\[data-sticky\]|standalone-WBQC54\s+\[data-sticky\]/.test(
+          sel
+        )
+      ) {
+        return true;
+      }
+      if (
+        /(?:\.|\\:)(?:group-has-|group-not-has-|peer-has-|peer-not-has-|has-data-\[|not-has-data-\[|has-aria-\[|not-has-aria-\[|has-checked[:\\]|not-has-checked[:\\]|has-disabled[:\\]|not-has-disabled[:\\]|group-\\\[[^\s,{]*\\:has\\\()/.test(
+          sel
+        )
+      ) {
+        return true;
+      }
+      if (
+        /(?:(?:\.|\\:)(?:has|not-has)-\\\[|\.\\\[\\&[^\s,{]*\\:has\\\()/.test(sel) &&
+        !sel.includes("not-has-\\[button\\]\\:hidden") &&
+        !sel.includes("data-app-shell-workspace-layout-toggle") &&
+        !/(?:\.|\\:)(?:has|not-has)-\\\[\\>svg/.test(sel)
+      ) {
+        return true;
+      }
       return false;
     };
 
@@ -164,10 +241,50 @@
           (document.body && document.body.dir === "rtl")
       );
 
+    const curWinType = (_rootEl && _rootEl.getAttribute("data-codex-window-type")) || "";
+    const curCodexOs = (_rootEl && _rootEl.getAttribute("data-codex-os")) || "";
+
+    const isDeadPlatformBranch = (part) => {
+      if (!part) return false;
+      if (
+        curWinType === "electron" &&
+        /\[data-codex-window-type="(?:browser|extension)"\]/.test(part) &&
+        !part.includes('[data-codex-window-type="electron"]')
+      ) {
+        return true;
+      }
+      if (
+        curCodexOs === "win32" &&
+        /\[data-codex-os="(?:darwin|linux)"\]/.test(part) &&
+        !part.includes('[data-codex-os="win32"]')
+      ) {
+        return true;
+      }
+      if (
+        curCodexOs === "darwin" &&
+        /\[data-codex-os="(?:win32|linux)"\]/.test(part) &&
+        !part.includes('[data-codex-os="darwin"]')
+      ) {
+        return true;
+      }
+      return false;
+    };
+
     const isUnusedDirOrForced = (sel) => {
       if (!sel) return false;
       if (!isRtlDocument() && sel.includes(":dir(rtl)")) return true;
       if (!forcedColorsActive && /forced-colors/i.test(sel)) return true;
+      if (
+        (curWinType === "electron" && (sel.includes('"browser"') || sel.includes('"extension"'))) ||
+        (curCodexOs === "win32" && (sel.includes('"darwin"') || sel.includes('"linux"'))) ||
+        (curCodexOs === "darwin" && (sel.includes('"win32"') || sel.includes('"linux"')))
+      ) {
+        const parts = splitTop(sel);
+        if (parts.length > 0 && parts.every(isDeadPlatformBranch)) {
+          perfStats.platformRulesParked++;
+          return true;
+        }
+      }
       return false;
     };
 
@@ -176,7 +293,7 @@
       const txt = (r.style && r.style.cssText) || "";
       const raw = r.cssText || "";
       if (!txt.includes("animation-timeline") && !raw.includes("animation-timeline")) return false;
-      return /vertical-scroll-fade-mask|horizontal-scroll-fade-mask|loading-shimmer-mask|FadeListDecoration-|LoadingResultsShimmer-/.test(sel);
+      return /vertical-scroll-fade-mask|horizontal-scroll-fade-mask|loading-shimmer-mask|FadeListDecoration-|LoadingResultsShimmer-|TableScroller-/.test(sel);
     };
 
     const hasBackdropBlur = (r) => {
@@ -212,7 +329,10 @@
               original: r.cssText,
               replacement: forceFullPark
                 ? getPlaceholder(container)
-                : stripBareButtonHas(r) || stripJoinedDescendant(r) || stripKnownSafeHasBranch(r) || getPlaceholder(container),
+                : stripBareButtonHas(r, container) ||
+                  stripJoinedDescendant(r, container) ||
+                  stripKnownSafeHasBranch(r) ||
+                  getPlaceholder(container),
               rule: r,
               parked: false
             });
@@ -480,15 +600,14 @@
       if (!rules) return;
       for (let i = 0; i < rules.length; i++) {
         const rule = rules[i];
-        if (!rule.selectorText) {
-          if (rule.cssRules && rule.cssRules.length) collectOpt(rule, items);
-          continue;
+        const hasChildren = Boolean(rule.cssRules && rule.cssRules.length);
+        if (rule.selectorText && !hasChildren) {
+          const sel = rule.selectorText;
+          if (!sel.includes("&") && /:is\(/i.test(sel) && !/:is\(\s*:where\(/i.test(sel) && !sel.includes(":has(") && !hasFocusVisibleHas(sel)) {
+            items.push([container, rule]);
+          }
         }
-        if (rule.cssRules && rule.cssRules.length) continue;
-        const sel = rule.selectorText;
-        if (/:is\(/i.test(sel) && !sel.includes(":has(") && !hasFocusVisibleHas(sel)) {
-          items.push([container, rule]);
-        }
+        if (hasChildren) collectOpt(rule, items);
       }
     };
 
@@ -650,21 +769,21 @@
         let rtlParked = 0;
         for (let i = 0; i < rtlRecords.length; i++) {
           const rec = rtlRecords[i];
-          if (!rec.parked && swapTo(rec, PLACEHOLDER)) rec.parked = true;
+          if (!rec.parked && swapTo(rec, getPlaceholder(rec.container))) rec.parked = true;
           if (rec.parked) rtlParked++;
         }
         perfStats.rtlRulesParked = rtlParked;
         let gParked = 0;
         for (let i = 0; i < globalInvRecords.length; i++) {
           const rec = globalInvRecords[i];
-          if (!rec.parked && swapTo(rec, rec.replacement || PLACEHOLDER)) rec.parked = true;
+          if (!rec.parked && swapTo(rec, rec.replacement || getPlaceholder(rec.container))) rec.parked = true;
           if (rec.parked) gParked++;
         }
         perfStats.globalInvalidatorsParked = gParked;
         let tlParked = 0;
         for (let i = 0; i < animTlRecords.length; i++) {
           const rec = animTlRecords[i];
-          if (!rec.parked && swapTo(rec, PLACEHOLDER)) rec.parked = true;
+          if (!rec.parked && swapTo(rec, getPlaceholder(rec.container))) rec.parked = true;
           if (rec.parked) tlParked++;
         }
         perfStats.animTimelineParked = tlParked;
@@ -1079,15 +1198,12 @@
       };
     }
 
-    scanSheets();
-    setMode("pointer");
-    markAsyncImages(document);
-
     window.addEventListener("keydown", onKey, true);
     window.addEventListener("pointerdown", onPointer, { capture: true, passive: true });
     _bus.styleHandlers.push(scanSheets);
     _bus.visHandlers.push(scanSheets);
     _bus.slowTicks.push(() => {
+      if (_bus.gen !== window.__cdxPatchGen) return;
       if (typeof _bus.isInteractionQuiet === "function" && _bus.isInteractionQuiet()) return;
       scanSheets();
     });
@@ -1101,12 +1217,6 @@
       }
       scanSheets();
     };
-    perfBootTimers.push(
-      window.setTimeout(runBootScan, 280),
-      window.setTimeout(runBootScan, 900),
-      window.setTimeout(runBootScan, 2000),
-      window.setTimeout(runBootScan, 3500)
-    );
 
     onClean(() => {
       for (let i = 0; i < perfBootTimers.length; i++) window.clearTimeout(perfBootTimers[i]);
@@ -1137,6 +1247,8 @@
       lastPlainEv = null;
       try {
         delete window.__cdxIsPlainKey;
+        if (origStartVT) document.startViewTransition = origStartVT;
+        if (typeof origElGetAnimations === "function") Element.prototype.getAnimations = origElGetAnimations;
         Document.prototype.querySelector = origDocQS;
         Element.prototype.querySelector = origElQS;
         if (typeof origElAnimate === "function") Element.prototype.animate = origElAnimate;
@@ -1193,4 +1305,16 @@
         delete window.__cdSelOpt;
       } catch {}
     });
+
+    try {
+      scanSheets();
+      setMode("pointer");
+      markAsyncImages(document);
+    } catch {}
+    perfBootTimers.push(
+      window.setTimeout(runBootScan, 280),
+      window.setTimeout(runBootScan, 900),
+      window.setTimeout(runBootScan, 2000),
+      window.setTimeout(runBootScan, 3500)
+    );
   })();

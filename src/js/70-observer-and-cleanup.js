@@ -16,6 +16,7 @@
     let dLang = false;
     let dPop = false;
     const pendingImgRoots = new Set();
+    const pendingTimelineRoots = new Set();
     let rafId = 0;
     let scrollDeferTimer = 0;
     let scrollQuietUntil = 0;
@@ -218,12 +219,20 @@
       if (document.hidden || _bus.gen !== window.__cdxPatchGen) return;
       if (dPop) {
         dPop = false;
-        if (typeof _bus.popoverKick === "function") _bus.popoverKick();
+        if (typeof _bus.popoverKick === "function") {
+          try {
+            _bus.popoverKick();
+          } catch {}
+        }
       }
       if (dCompUrgent) {
         dCompUrgent = false;
         dComp = false;
-        if (typeof _bus.composerKick === "function") _bus.composerKick();
+        if (typeof _bus.composerKick === "function") {
+          try {
+            _bus.composerKick();
+          } catch {}
+        }
       }
       const now = performance.now();
       const quietUntil = scrollQuietUntil > typingQuietUntil ? scrollQuietUntil : typingQuietUntil;
@@ -243,32 +252,65 @@
       }
       if (dShell) {
         dShell = false;
-        if (typeof _bus.shellKick === "function") _bus.shellKick();
+        if (typeof _bus.shellKick === "function") {
+          try {
+            _bus.shellKick();
+          } catch {}
+        }
       }
       if (dComp) {
         dComp = false;
-        if (typeof _bus.composerKick === "function") _bus.composerKick();
+        if (typeof _bus.composerKick === "function") {
+          try {
+            _bus.composerKick();
+          } catch {}
+        }
       }
       if (dMsg) {
         dMsg = false;
-        if (typeof _bus.messageKick === "function") _bus.messageKick();
+        if (typeof _bus.messageKick === "function") {
+          try {
+            _bus.messageKick();
+          } catch {}
+        }
+      }
+      if (pendingTimelineRoots.size > 0) {
+        const tRoots = [...pendingTimelineRoots];
+        pendingTimelineRoots.clear();
+        if (typeof _bus.syncTimelineRoots === "function") {
+          try {
+            _bus.syncTimelineRoots(tRoots);
+          } catch {}
+        }
       }
       if (pendingImgRoots.size > 0) {
         const roots = [...pendingImgRoots];
         pendingImgRoots.clear();
         if (typeof _bus.markAsyncImages === "function") {
           for (let i = 0; i < roots.length; i++) {
-            if (roots[i] && roots[i].isConnected) _bus.markAsyncImages(roots[i]);
+            if (roots[i] && roots[i].isConnected) {
+              try {
+                _bus.markAsyncImages(roots[i]);
+              } catch {}
+            }
           }
         }
       }
       if (dDiv) {
         dDiv = false;
-        if (typeof _bus.dividerKick === "function") _bus.dividerKick();
+        if (typeof _bus.dividerKick === "function") {
+          try {
+            _bus.dividerKick();
+          } catch {}
+        }
       }
       if (dRail) {
         dRail = false;
-        if (typeof _bus.railKick === "function") _bus.railKick();
+        if (typeof _bus.railKick === "function") {
+          try {
+            _bus.railKick();
+          } catch {}
+        }
       }
       if (dStyle) {
         scheduleStyleFlush(220);
@@ -414,10 +456,17 @@
           if ((rec.addedNodes && rec.addedNodes.length) || (rec.removedNodes && rec.removedNodes.length)) {
             const z = classifyZone(el);
             if (z === Z_TIMELINE || z === Z_PROSE) {
+              if (rec.addedNodes && rec.addedNodes.length) {
+                for (let k = 0; k < rec.addedNodes.length; k++) {
+                  const n = rec.addedNodes[k];
+                  if (n && n.nodeType === 1) pendingTimelineRoots.add(n);
+                }
+              }
               dMsg = true;
               dirtyAfterScroll = true;
-            } else if (z === Z_SIDEBAR) {
+            } else if (z === Z_SIDEBAR || z === Z_SHELL) {
               dShell = true;
+              dComp = true;
               dirtyAfterScroll = true;
             }
           }
@@ -478,7 +527,7 @@
               n.hasAttribute("data-composer-request-card") ||
               (n.firstElementChild &&
                 n.querySelector &&
-                n.querySelector("[data-radix-menu-content], [data-thread-user-message-navigation-tooltip-preview], [data-composer-request-card]"))
+                n.querySelector('[data-radix-menu-content], [data-thread-user-message-navigation-tooltip-preview], [data-composer-request-card], [data-pip-obstacle="thread-summary-panel-popover"]'))
             ) {
               dPop = true;
               queuePopMicro();
@@ -492,22 +541,18 @@
             for (let k = 0; k < rec.addedNodes.length; k++) {
               const n = rec.addedNodes[k];
               if (n.nodeType !== 1) continue;
+              pendingTimelineRoots.add(n);
+              any = true;
               if (n.tagName === "IMG" || (n.firstElementChild && n.getElementsByTagName("img").length > 0)) {
                 pendingImgRoots.add(n);
-                any = true;
               }
               if (
                 (n.hasAttribute && n.hasAttribute("data-user-message-bubble")) ||
                 (n.firstElementChild && n.querySelector && n.querySelector('[data-user-message-bubble="true"]'))
               ) {
                 dMsg = true;
-                any = true;
               }
             }
-          }
-          if (rec.type === "attributes" && rec.attributeName === "aria-expanded") {
-            dMsg = true;
-            any = true;
           }
           continue;
         }
@@ -516,10 +561,11 @@
             for (let k = 0; k < rec.addedNodes.length; k++) {
               const n = rec.addedNodes[k];
               if (n.nodeType === 1) {
+                pendingTimelineRoots.add(n);
+                any = true;
                 const tag = n.tagName;
                 if (tag === "IMG" || (n.firstElementChild && n.getElementsByTagName("img").length > 0)) {
                   pendingImgRoots.add(n);
-                  any = true;
                 }
               }
             }
@@ -594,6 +640,8 @@
           "data-app-action-sidebar-thread-active",
           "data-open",
           "data-state",
+          "data-status",
+          "data-step-status",
           "data-theme",
           "lang",
           "data-composer-expanded",
@@ -618,7 +666,7 @@
       if (!t || !t.closest) return;
       if (
         !t.closest(
-          ".app-shell-left-panel a, .app-shell-left-panel button, [data-app-action-sidebar-thread-row], [data-thread-summary-panel-toggle], [data-app-shell-titlebar] button, [data-settings-panel-slug], [data-composer-expansion-control] button, [data-app-shell-sidebar-trigger]"
+          '.app-shell-left-panel a, .app-shell-left-panel button, [data-app-action-sidebar-thread-row], [data-thread-summary-panel-toggle], [data-app-shell-titlebar] button, [data-app-shell-tab-row] button, [data-settings-panel-slug], [data-composer-expansion-control] button, [data-app-shell-sidebar-trigger], [data-transcript-key="turn-diff"] button'
         )
       ) {
         return;
@@ -627,28 +675,7 @@
       if (navT2) window.clearTimeout(navT2);
       if (navT3) window.clearTimeout(navT3);
       _bus.markNavQuiet(450);
-      const isSidebarThreadRow = Boolean(t.closest("[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]"));
-      scrollQuietUntil = isSidebarThreadRow ? performance.now() + 280 : 0;
-      const ensureComposerPill = () => {
-        const pane = _bus.getActiveMainPane() || _bus.getActivePage();
-        const body = pane && pane.querySelector ? pane.querySelector("[data-composer-body]") : null;
-        if (!body || !body.hasAttribute("data-cd-comp-mode")) {
-          if (document.hidden) {
-            if (typeof _bus.composerKick === "function") _bus.composerKick();
-          } else {
-            dComp = true;
-            dShell = true;
-            scheduleFlush();
-          }
-        }
-      };
-      if (isSidebarThreadRow) {
-        navT2 = window.setTimeout(() => {
-          navT2 = 0;
-          ensureComposerPill();
-        }, 220);
-        return;
-      }
+      scrollQuietUntil = 0;
       const kickAll = () => {
         if (document.hidden) {
           if (typeof _bus.shellKick === "function") _bus.shellKick();
@@ -659,14 +686,16 @@
         dShell = dComp = dMsg = dDiv = dRail = dPop = true;
         scheduleFlush();
       };
+      dShell = dComp = true;
+      scheduleFlush();
       navT1 = window.setTimeout(() => {
         navT1 = 0;
         kickAll();
-      }, 150);
+      }, 90);
       navT2 = window.setTimeout(() => {
         navT2 = 0;
-        ensureComposerPill();
-      }, 450);
+        kickAll();
+      }, 260);
     };
     const onVisWake = () => {
       if (document.hidden || _bus.gen !== window.__cdxPatchGen) return;
@@ -759,6 +788,7 @@
         rafId = 0;
       }
       pendingImgRoots.clear();
+      pendingTimelineRoots.clear();
       try {
         rootObserver.disconnect();
       } catch {}

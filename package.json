@@ -1,7 +1,7 @@
 {
   "name": "suzhe-graphite-codex",
-  "version": "6.1.13",
-  "description": "Suzhe Graphite — listed-company neutral graphite visual, motion, 100% Antigravity typography, Settings & Home polish, and Blink performance engine for OpenAI Codex Desktop. Zero app.asar edits, loopback CDP hot-injector, RTL/forced-colors/animation-timeline/backdrop-blur & :has() invalidator parking, scroll-quiet observer, paintFirst sidebar switch, native Codex status machine preservation, Card A step-plan & interactive request cards, Antigravity-aligned right footer, 5-part iMessage FLIP, Smart Paste TXT cards, and One Dark & Warm Paper syntax tokens.",
+  "version": "6.2.0",
+  "description": "Suzhe Graphite — listed-company neutral graphite visual, motion, 100% Antigravity typography, Settings & Home polish, and Blink performance engine for OpenAI Codex Desktop (26.1215 / 26.1216 ready). Zero app.asar edits, loopback CDP hot-injector, proxy env inheritance, opt-in bilingual AGENTS.md cadence rules, RTL/forced-colors/animation-timeline/backdrop-blur & :has() invalidator parking, scroll-quiet observer, paintFirst sidebar switch, Card A in-place step-plan & neutral monochrome request cards, 5-part iMessage FLIP, Smart Paste TXT cards, and One Dark & Warm Paper syntax tokens.",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Suzhe AI (https://suzhe.ai)",
@@ -36,7 +36,10 @@
     "cleanup": "node scripts/daemon.mjs --cleanup",
     "daemon": "node scripts/daemon.mjs",
     "launch": "node scripts/launch-codex.mjs",
+    "relaunch-skin": "node scripts/launch-codex.mjs --restart",
     "install-skin": "node scripts/install.mjs",
+    "install-full": "node scripts/install.mjs --with-prompt",
+    "install-full:en": "node scripts/install.mjs --with-prompt --prompt-lang en",
     "uninstall-skin": "node scripts/uninstall.mjs",
     "update": "node scripts/update.mjs",
     "update:check": "node scripts/update.mjs --check"

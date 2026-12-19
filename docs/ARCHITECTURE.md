@@ -6,8 +6,9 @@
 
 ```text
 User Launches "Codex (Graphite)"
-  └─> scripts/launch-codex.mjs
+  └─> scripts/launch-codex.mjs (--restart / --force-restart / --dry-run)
         ├─ Verifies loopback CDP port is either free or already serving Codex (app://-/index.html)
+        ├─ Synthesizes validated HTTP_PROXY / HTTPS_PROXY / ALL_PROXY / NO_PROXY (loopback-exempt) from env, config.json proxyArgs, or WinInet
         ├─ Ensures scripts/daemon.mjs --keep-alive is running (with PID-commandline safety check)
         └─ Starts Codex Desktop with --remote-debugging-port=<port> --remote-debugging-address=127.0.0.1
 
@@ -40,14 +41,14 @@ Running `npm run build` deterministically concatenates the modular sources into 
 | `00-bus.js` | Shared `_bus` dispatcher, `__cdxPatchGen` hot-reload generation mutex, OS/locale detection, filename sanitizer, and `onClean(...)` registry |
 | `05-perf-engines.js` | Blink selector optimizer (`:is()` bloom expansion, safe `:has()` & `.joined-PsQ4vh` pruning, pointer-mode `:has(:focus-visible)` parking, lossless `backdrop-filter` restore on uninstall) |
 | `10-shell-and-sidebar.js` | Single-row `43px` title bar detection, sidebar footer tagging, `paintFirst` 2-frame thread switching, 8px drag threshold, cold-reload boot self-heal |
-| `20-composer-and-paste.js` | Live container-width Pill/Expanded mode controller (`< 620px` & `data-composer-expanded="true"` auto-exit), zero-spinner optimistic Send handoff, 0ms three-state Stop cancelling ring, multi-locale Voice guard, lossless long-paste `.txt` tray & preview modal |
-| `30-messages-and-motion.js` | Frame-1 optimistic send bubble + iMessage bubble launch physics, long-bubble auto-fold & `.txt` doc cards (preserving media/mentions), live Card A step-plan mirror (`data-cd-plan-replaced`), viewport scroll tracker with detached-node pruning |
+| `20-composer-and-paste.js` | Live container-width Pill/Expanded mode controller (`< 620px` & `data-composer-expanded="true"` auto-exit), zero-spinner optimistic Send handoff + `150ms` tactile pulse, 0ms three-state Stop cancelling ring, request-card `.cd-ask-rec-pill` & `0ms` custom write-in mutual exclusion, multi-locale Voice guard, lossless long-paste `.txt` tray & preview modal |
+| `30-messages-and-motion.js` | Frame-1 optimistic send bubble + iMessage bubble launch physics, long-bubble auto-fold & `.txt` doc cards, in-place Card A step-plan morphing (`cd-epitaxy-check-draw`), lossless `\$100` inline-code currency sanitizer, `/compact` turn receipt styling, viewport scroll tracker |
 | `50-new-divider.js` | Zero-height floating wave `New` unread divider across thread switches (`1600ms` hydration window) and window wakes (`>= 1s`) |
 | `60-usage-rail.js` | Legacy v3 rail DOM cleanup hook (`removeLegacyRail`) ensuring clean migration for upgraders |
 | `70-observer-and-cleanup.js` | Single zoned `MutationObserver` (`Z_SKIP`/`Z_PROSE`/`Z_TIMELINE`/`Z_SIDEBAR`/`Z_COMPOSER`/`Z_SHELL`), scroll-quiet deferral, single hidden-paused `4000ms` fallback interval, and idempotent `window.__cdxSelfClean()` |
 
 ## 3. Transactional Install, Update & Rollback
 
-- **First-install snapshot preservation**: `scripts/install.mjs` records `initialBackup` on first install and preserves it across subsequent upgrades while also writing timestamped per-upgrade snapshots under `~/.codex/suzhe-graphite/backups/`.
-- **Clean uninstall order**: `scripts/uninstall.mjs` unloads OS autostart first (`launchctl bootout`/`unload` on macOS, Startup `.vbs` on Windows, XDG `.desktop` on Linux), safely terminates only verified `daemon.mjs` PIDs, invokes `--cleanup` on live Codex windows, removes shortcuts, and restores `initialBackup` (or any explicit `--backup <dir>`).
-- **Verified manual updater**: `scripts/update.mjs` never runs in the background. When invoked manually, it enforces `api.github.com`/`github.com` allowlists, extracts safely with zip-slip/symlink checks, validates SHA-256 checksums from Release notes, and forwards `--port` / `--no-shortcuts` / `--no-autostart` to the downloaded installer.
+- **First-install snapshot & opt-in prompt preservation**: `scripts/install.mjs` records `initialBackup` on first install and preserves it across subsequent upgrades while writing timestamped per-upgrade snapshots under `~/.codex/suzhe-graphite/backups/`. `~/.codex/AGENTS.md` is untouched by default; passing `--with-prompt` (`--prompt-lang zh|en`) backs up any pre-existing `AGENTS.md` byte-for-byte before installing `prompts/AGENTS*.md`.
+- **Clean uninstall order**: `scripts/uninstall.mjs` unloads OS autostart first (`launchctl bootout`/`unload` on macOS, Startup `.vbs` on Windows, XDG `.desktop` on Linux), safely terminates only verified `daemon.mjs` PIDs, invokes `--cleanup` on live Codex windows, removes shortcuts, restores `initialBackup` (including byte-exact `AGENTS.md` restoration when `promptInstalled` was recorded), and cleans runtime files.
+- **Verified manual updater**: `scripts/update.mjs` never runs in the background. When invoked manually, it enforces `api.github.com`/`github.com` allowlists, extracts safely with zip-slip/symlink checks, validates SHA-256 checksums across `theme/`, `scripts/`, and `prompts/`, and forwards `--port` / `--with-prompt` / `--prompt-lang` / `--skip-prompt` / `--no-shortcuts` / `--no-autostart` to the downloaded installer.

@@ -979,6 +979,113 @@ const isAutoAdoptActive = () =>
   Boolean(currentBundle && currentBundle.enabled !== false) &&
   !(currentBundle && currentBundle.config && currentBundle.config.autoAdopt === false);
 
+const SAFE_PROXY_URL_RE = /^(?:https?|socks4a?|socks5h?):\/\/[^\s"'`;]+$/i;
+const SAFE_NO_PROXY_VAL_RE = /^[A-Za-z0-9.*,:\-_[\]/]+$/;
+const PROXY_URL_KEYS = ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"];
+const PROXY_BYPASS_KEYS = ["NO_PROXY", "no_proxy"];
+
+const normalizeProxyEndpointUrl = (raw) => {
+  if (typeof raw !== "string") return "";
+  let v = raw.trim().replace(/^["']|["']$/g, "");
+  if (!v) return "";
+  if (!/^[A-Za-z][A-Za-z0-9+.-]*:\/\//.test(v) && /^[A-Za-z0-9.-]+:\d+$/.test(v)) {
+    v = `http://${v}`;
+  }
+  return SAFE_PROXY_URL_RE.test(v) ? v : "";
+};
+
+const normalizeNoProxyList = (raw) => {
+  if (typeof raw !== "string") return "";
+  const items = [];
+  const seen = new Set();
+  const push = (tok) => {
+    const t = String(tok || "").trim();
+    if (!t || !SAFE_NO_PROXY_VAL_RE.test(t)) return;
+    const low = t.toLowerCase();
+    if (seen.has(low)) return;
+    seen.add(low);
+    items.push(t);
+  };
+  for (const part of raw.split(/[;,]/)) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    if (/^<local>$/i.test(trimmed)) {
+      push("localhost");
+      push("127.0.0.1");
+      push("::1");
+      continue;
+    }
+    push(trimmed);
+  }
+  return items.join(",");
+};
+
+const sanitizeProxyEnvMap = (rawObj) => {
+  const out = {};
+  if (!rawObj || typeof rawObj !== "object") return out;
+  for (const k of PROXY_URL_KEYS) {
+    const u = normalizeProxyEndpointUrl(rawObj[k]);
+    if (u) out[k] = u;
+  }
+  for (const k of PROXY_BYPASS_KEYS) {
+    const np = normalizeNoProxyList(rawObj[k]);
+    if (np) out[k] = np;
+  }
+  const anyUrl = out.HTTPS_PROXY || out.https_proxy || out.HTTP_PROXY || out.http_proxy || out.ALL_PROXY || out.all_proxy || "";
+  if (anyUrl) {
+    const httpUrl = out.HTTP_PROXY || out.http_proxy || anyUrl;
+    const httpsUrl = out.HTTPS_PROXY || out.https_proxy || anyUrl;
+    const allUrl = out.ALL_PROXY || out.all_proxy || httpsUrl;
+    const bypass = normalizeNoProxyList([out.NO_PROXY || out.no_proxy || "", "localhost", "127.0.0.1", "::1"].filter(Boolean).join(",")) || "localhost,127.0.0.1,::1";
+    out.HTTP_PROXY = httpUrl;
+    out.http_proxy = httpUrl;
+    out.HTTPS_PROXY = httpsUrl;
+    out.https_proxy = httpsUrl;
+    out.ALL_PROXY = allUrl;
+    out.all_proxy = allUrl;
+    out.NO_PROXY = bypass;
+    out.no_proxy = bypass;
+  }
+  return out;
+};
+
+const buildAdoptLaunchEnv = async () => {
+  const fromProc = homeOpt.present ? {} : sanitizeProxyEnvMap(process.env);
+  if (Object.keys(fromProc).length > 0 || process.platform !== "win32" || homeOpt.present) {
+    return { ...process.env, ...fromProc };
+  }
+  try {
+    const ps = [
+      "$k = Get-ItemProperty 'HKCU:\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings' -ErrorAction SilentlyContinue",
+      "if ($k -and $k.ProxyEnable -eq 1 -and $k.ProxyServer) {",
+      "  ConvertTo-Json -InputObject @{ server = [string]$k.ProxyServer; bypass = [string]$k.ProxyOverride } -Compress",
+      "}"
+    ].join("\n");
+    const { stdout } = await execFileAsync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", ps], {
+      encoding: "utf8",
+      timeout: 3000,
+      windowsHide: true
+    });
+    const rawOut = String(stdout || "").trim();
+    if (!rawOut) return { ...process.env };
+    const parsed = JSON.parse(rawOut);
+    const serverUrl = normalizeProxyEndpointUrl(parsed && parsed.server);
+    if (!serverUrl) return { ...process.env };
+    const bypass = normalizeNoProxyList(String((parsed && parsed.bypass) || "localhost;127.0.0.1;<local>").replace(/\s+/g, ""));
+    return {
+      ...process.env,
+      ...sanitizeProxyEnvMap({
+        HTTP_PROXY: serverUrl,
+        HTTPS_PROXY: serverUrl,
+        ALL_PROXY: serverUrl,
+        NO_PROXY: bypass
+      })
+    };
+  } catch {
+    return { ...process.env };
+  }
+};
+
 const getOfficialCodexUserDataDirWin = () => {
   const roaming = !homeOpt.present && process.env.APPDATA ? process.env.APPDATA : path.join(home, "AppData", "Roaming");
   return path.join(roaming, "Codex", "web", "Codex");
@@ -1037,6 +1144,7 @@ const parsePosixEtimeSec = (raw) => {
 const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
   const aliasExe = findCodexAliasWin();
   const launchArgs = buildWinCdpArgs();
+  const adoptEnv = await buildAdoptLaunchEnv();
   const skipList = [...skipPids].filter((n) => Number.isInteger(n) && n > 0).join(",");
   const psScript = [
     "$ErrorActionPreference = 'SilentlyContinue'",
@@ -1073,14 +1181,18 @@ const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
     "    exit 0",
     "  } catch {}",
     "}",
-    "Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ('\"' + $exe + '\" ' + $env:CDX_ARGS) } | Out-Null",
+    "try {",
+    "  Start-Process -FilePath $exe -ArgumentList $env:CDX_ARGS",
+    "} catch {",
+    "  Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = ('\"' + $exe + '\" ' + $env:CDX_ARGS) } | Out-Null",
+    "}",
     "ConvertTo-Json -Compress -InputObject @{ action = 'adopted'; pid = $pidVal; ageSec = $age; wasVisible = $wasVisible }"
   ].join("\n");
   try {
     const { stdout } = await execFileAsync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", psScript], {
       encoding: "utf8",
       env: {
-        ...process.env,
+        ...adoptEnv,
         CDX_ALIAS: aliasExe,
         CDX_ARGS: launchArgs,
         CDX_MAX_AGE: String(maxAgeSec),
@@ -1134,6 +1246,7 @@ const findBareCodexProcess = async () => {
 
 const stopAndRelaunchWithCdp = async (exePath) => {
   const launchArgs = [`--remote-debugging-port=${cdpPort}`, "--remote-debugging-address=127.0.0.1"];
+  const adoptEnv = await buildAdoptLaunchEnv();
   if (process.platform === "darwin") {
     const appPath = exePath && fs.existsSync(exePath) ? exePath : "/Applications/Codex.app";
     await execFileAsync("osascript", ["-e", 'tell application "Codex" to quit'], { timeout: 4000 }).catch(() => {});
@@ -1142,7 +1255,7 @@ const stopAndRelaunchWithCdp = async (exePath) => {
       const check = await findBareCodexProcess();
       if (check.status === "none") break;
     }
-    const child = spawn("open", ["-a", appPath, "--args", ...launchArgs], { detached: true, stdio: "ignore" });
+    const child = spawn("open", ["-a", appPath, "--args", ...launchArgs], { detached: true, stdio: "ignore", env: adoptEnv });
     child.on("error", () => {});
     child.unref();
     return;
@@ -1152,7 +1265,7 @@ const stopAndRelaunchWithCdp = async (exePath) => {
     try {
       await execFileAsync("pkill", ["-f", exePath], { timeout: 3000 }).catch(() => {});
       await sleep(400);
-      const child = spawn(exePath, launchArgs, { detached: true, stdio: "ignore" });
+      const child = spawn(exePath, launchArgs, { detached: true, stdio: "ignore", env: adoptEnv });
       child.on("error", () => {});
       child.unref();
     } catch {}

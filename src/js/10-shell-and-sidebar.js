@@ -1,8 +1,11 @@
   (function initShellAndSidebar() {
     let sidebarRO = null;
+    let summaryRO = null;
     let menubarRow = null;
     let trackedSidebar = null;
+    let trackedSummary = null;
     let lastSidebarW = 0;
+    let lastSummaryW = 0;
     let optTimer = 0;
     let pressingRow = null;
     let pressingPointerId = null;
@@ -52,20 +55,38 @@
       clearOptOnly();
     };
 
-    const findMenubarRow = () => {
-      const mb = document.querySelector('[data-app-shell-frame] [role="menubar"]');
-      if (!mb) return null;
-      let el = mb.parentElement;
-      const frame = document.querySelector("[data-app-shell-frame]");
-      while (el && el.parentElement && el.parentElement !== frame) {
-        el = el.parentElement;
+    const pickVisible = (sel) => {
+      const list = document.querySelectorAll(sel);
+      for (let i = 0; i < list.length; i++) {
+        if (_bus.isAttrVisible(list[i])) return list[i];
       }
-      return el && el.parentElement === frame ? el : null;
+      return list[0] || null;
+    };
+
+    const syncMenubarRows = () => {
+      const mbs = document.querySelectorAll('[data-app-shell-frame] [role="menubar"]');
+      let activeRow = null;
+      for (let i = 0; i < mbs.length; i++) {
+        const mb = mbs[i];
+        const frame = mb.closest("[data-app-shell-frame]");
+        if (!frame) continue;
+        let el = mb.parentElement;
+        while (el && el.parentElement && el.parentElement !== frame) {
+          el = el.parentElement;
+        }
+        if (el && el.parentElement === frame) {
+          if (el.getAttribute("data-cd-menubar-row") !== "1") {
+            el.setAttribute("data-cd-menubar-row", "1");
+          }
+          if (!activeRow || _bus.isAttrVisible(mb)) activeRow = el;
+        }
+      }
+      return activeRow;
     };
 
     const syncSidebarWidth = (roEntries) => {
-      const sb = trackedSidebar && trackedSidebar.isConnected ? trackedSidebar : document.querySelector("aside.app-shell-left-panel");
-      const frame = document.querySelector("[data-app-shell-frame]");
+      const sb = trackedSidebar && trackedSidebar.isConnected && _bus.isAttrVisible(trackedSidebar) ? trackedSidebar : pickVisible("aside.app-shell-left-panel");
+      const frame = pickVisible("[data-app-shell-frame]");
       const isClosed = frame && frame.getAttribute("data-app-shell-sidebar-open") === "false";
       if (isClosed) {
         if (_rootEl.getAttribute("data-app-shell-sidebar-closed") !== "1") _rootEl.setAttribute("data-app-shell-sidebar-closed", "1");
@@ -74,8 +95,11 @@
       }
       let w = lastSidebarW;
       if (Array.isArray(roEntries) && roEntries[0] && roEntries[0].contentRect) {
-        w = Math.round(roEntries[0].contentRect.width);
-        if (w >= 160 && w <= 480) lastSidebarW = w;
+        const rw = Math.round(roEntries[0].contentRect.width);
+        if (rw >= 160 && rw <= 480) {
+          w = rw;
+          lastSidebarW = rw;
+        }
       } else if (!w && sb) {
         w = sb.offsetWidth || 260;
         if (w >= 160 && w <= 480) lastSidebarW = w;
@@ -83,13 +107,52 @@
       if (!w) w = 260;
       if (w >= 160 && w <= 480) {
         const val = w + "px";
-        if (menubarRow && menubarRow.isConnected && menubarRow.style.getPropertyValue("--cd-sidebar-w") !== val) {
-          menubarRow.style.setProperty("--cd-sidebar-w", val);
+        const rows = document.querySelectorAll('[data-cd-menubar-row="1"]');
+        for (let i = 0; i < rows.length; i++) {
+          if (rows[i].style.getPropertyValue("--cd-sidebar-w") !== val) {
+            rows[i].style.setProperty("--cd-sidebar-w", val);
+          }
         }
         const mainPanes = document.querySelectorAll('[data-app-shell-main-pane="true"]');
         for (let i = 0; i < mainPanes.length; i++) {
           if (mainPanes[i].style.getPropertyValue("--cd-sidebar-w") !== val) {
             mainPanes[i].style.setProperty("--cd-sidebar-w", val);
+          }
+        }
+      }
+    };
+
+    const syncSummaryWidth = (roEntries) => {
+      const sumEl =
+        (trackedSummary && trackedSummary.isConnected && _bus.isAttrVisible(trackedSummary) ? trackedSummary : null) ||
+        pickVisible('aside[data-pip-obstacle="thread-summary-panel"]') ||
+        pickVisible('[data-app-shell-titlebar="true"] > div.border-s');
+      let w = 0;
+      if (Array.isArray(roEntries) && roEntries[0] && roEntries[0].contentRect) {
+        w = Math.round(roEntries[0].contentRect.width);
+      } else if (sumEl && _bus.isAttrVisible(sumEl)) {
+        w = Math.round(sumEl.getBoundingClientRect().width || sumEl.offsetWidth || 0);
+      }
+      const tbs = document.querySelectorAll('[data-app-shell-titlebar="true"]');
+      if (w >= 120) {
+        lastSummaryW = w;
+        const val = w + "px";
+        if (_rootEl.getAttribute("data-cd-summary-open") !== "1") {
+          _rootEl.setAttribute("data-cd-summary-open", "1");
+        }
+        for (let i = 0; i < tbs.length; i++) {
+          if (tbs[i].style.getPropertyValue("--cd-summary-w") !== val) {
+            tbs[i].style.setProperty("--cd-summary-w", val);
+          }
+        }
+      } else {
+        lastSummaryW = 0;
+        if (_rootEl.hasAttribute("data-cd-summary-open")) {
+          _rootEl.removeAttribute("data-cd-summary-open");
+        }
+        for (let i = 0; i < tbs.length; i++) {
+          if (tbs[i].style.getPropertyValue("--cd-summary-w")) {
+            tbs[i].style.removeProperty("--cd-summary-w");
           }
         }
       }
@@ -128,7 +191,7 @@
       const sb = trackedSidebar && trackedSidebar.isConnected ? trackedSidebar : document.querySelector("aside.app-shell-left-panel");
       const nextActive = new Set();
       if (sb) {
-        const spinners = sb.querySelectorAll(".LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, .animate-spin, [data-loading-indicator]");
+        const spinners = sb.querySelectorAll(".LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, .LoadingIndicator-xL4_Ck, .LoadingIndicator-POR5MP, .LoadingIndicator-ptsUWg, .LoadingIndicator-X5dJcw, .animate-spin, [data-loading-indicator]");
         for (let i = 0; i < spinners.length; i++) {
           const row = spinners[i].closest("[data-app-action-sidebar-thread-row], [data-sidebar-archive-chatgpt-id]");
           if (row) nextActive.add(row);
@@ -147,19 +210,16 @@
     };
 
     const syncShell = () => {
+      if (_bus.gen !== window.__cdxPatchGen) return;
       const os = _rootEl.getAttribute("data-codex-os") || _rootEl.getAttribute("data-cd-os") || "";
-      const row = findMenubarRow();
-      if (row && row !== menubarRow) {
-        if (menubarRow && menubarRow.isConnected) menubarRow.removeAttribute("data-cd-menubar-row");
-        menubarRow = row;
-        menubarRow.setAttribute("data-cd-menubar-row", "1");
-      }
+      const row = syncMenubarRows();
+      if (row) menubarRow = row;
       const wantSingle = (os === "win32" || os === "win") && Boolean(menubarRow) && window.innerWidth >= 980;
       const wantAttr = wantSingle ? "1" : "0";
       if (_rootEl.getAttribute("data-cd-singlebar") !== wantAttr) {
         _rootEl.setAttribute("data-cd-singlebar", wantAttr);
       }
-      const sb = document.querySelector("aside.app-shell-left-panel");
+      const sb = pickVisible("aside.app-shell-left-panel");
       if (sb && sb !== trackedSidebar) {
         if (sidebarRO) sidebarRO.disconnect();
         trackedSidebar = sb;
@@ -169,6 +229,21 @@
         }
       }
       syncSidebarWidth();
+      const sumPanel =
+        pickVisible('aside[data-pip-obstacle="thread-summary-panel"]') ||
+        pickVisible('[data-app-shell-titlebar="true"] > div.border-s');
+      if (sumPanel !== trackedSummary) {
+        if (summaryRO) {
+          summaryRO.disconnect();
+          summaryRO = null;
+        }
+        trackedSummary = sumPanel || null;
+        if (trackedSummary && typeof ResizeObserver === "function") {
+          summaryRO = new ResizeObserver(syncSummaryWidth);
+          summaryRO.observe(trackedSummary);
+        }
+      }
+      syncSummaryWidth();
       syncSidebarFooter();
       syncSidebarSpinRows();
 
@@ -181,12 +256,22 @@
       }
 
       const activePage = _bus.getActivePage();
-      const isHome = !isSettings && Boolean(
+      const hasThreadSurface = Boolean(
         activePage &&
-          ((activePage.getAttribute && activePage.getAttribute("data-rail-home-surface") === "home") ||
-            (activePage.querySelector &&
-              activePage.querySelector('.HomeComposer-Qhi6gi, [style*="--vt-splash-screen-headline"], [data-home-feed-viewport], .dream-home')))
+          activePage.querySelector &&
+          activePage.querySelector("[data-app-action-timeline-scroll], [data-thread-scroll-footer], [data-virtualized-turn]")
       );
+      const homeMarker =
+        !isSettings && !hasThreadSurface && activePage && activePage.querySelector
+          ? activePage.querySelector('.HomeComposer-Qhi6gi, .StreamedComposer-cDeYiT, [style*="--vt-splash-screen-headline"], [data-home-feed-viewport], .dream-home')
+          : null;
+      const isHome =
+        !isSettings &&
+        !hasThreadSurface &&
+        Boolean(
+          (activePage && activePage.getAttribute && activePage.getAttribute("data-rail-home-surface") === "home") ||
+            (homeMarker && (typeof _bus.isAttrVisible === "function" ? _bus.isAttrVisible(homeMarker) : true))
+        );
       if (isHome) {
         if (_rootEl.getAttribute("data-cd-home-page") !== "1") _rootEl.setAttribute("data-cd-home-page", "1");
       } else if (_rootEl.hasAttribute("data-cd-home-page")) {
@@ -369,10 +454,17 @@
       if (resizeTimer) return;
       resizeTimer = window.setTimeout(() => {
         resizeTimer = 0;
+        if (_bus.gen !== window.__cdxPatchGen) return;
         const frame = document.querySelector("[data-app-shell-frame]");
         if (!frame || frame.getAttribute("data-app-shell-sidebar-open") !== "false") lastSidebarW = 0;
-        syncShell();
-        if (typeof _bus.composerKick === "function") _bus.composerKick();
+        try {
+          syncShell();
+        } catch {}
+        if (typeof _bus.composerKick === "function") {
+          try {
+            _bus.composerKick();
+          } catch {}
+        }
       }, 80);
     };
 
@@ -387,22 +479,23 @@
 
     _bus.shellKick = syncShell;
     _bus.slowTicks.push(syncShell);
-    syncShell();
     const bootSync = () => {
-      syncShell();
-      if (typeof _bus.composerKick === "function") _bus.composerKick();
+      if (_bus.gen !== window.__cdxPatchGen) return;
+      try {
+        syncShell();
+      } catch {}
+      if (typeof _bus.composerKick === "function") {
+        try {
+          _bus.composerKick();
+        } catch {}
+      }
     };
-    const bootTimers = [
-      window.setTimeout(bootSync, 160),
-      window.setTimeout(bootSync, 550),
-      window.setTimeout(bootSync, 1400),
-      window.setTimeout(bootSync, 2600),
-      window.setTimeout(bootSync, 4000)
-    ];
+    const bootTimers = [];
 
     onClean(() => {
       for (let i = 0; i < bootTimers.length; i++) window.clearTimeout(bootTimers[i]);
       if (sidebarRO) sidebarRO.disconnect();
+      if (summaryRO) summaryRO.disconnect();
       if (resizeTimer) window.clearTimeout(resizeTimer);
       spinMarkedRows.clear();
       clearOptState();
@@ -418,7 +511,9 @@
         el.style.removeProperty("--cd-sidebar-w");
       });
       document.querySelectorAll('[data-app-shell-main-pane="true"]').forEach((mp) => mp.style.removeProperty("--cd-sidebar-w"));
+      document.querySelectorAll('[data-app-shell-titlebar="true"]').forEach((tb) => tb.style.removeProperty("--cd-summary-w"));
       _rootEl.removeAttribute("data-cd-singlebar");
+      _rootEl.removeAttribute("data-cd-summary-open");
       _rootEl.removeAttribute("data-cd-home-page");
       _rootEl.removeAttribute("data-cd-settings-page");
       _rootEl.removeAttribute("data-app-shell-sidebar-closed");
@@ -428,4 +523,15 @@
         el.removeAttribute("data-cd-sb-footer");
       });
     });
+
+    try {
+      syncShell();
+    } catch {}
+    bootTimers.push(
+      window.setTimeout(bootSync, 160),
+      window.setTimeout(bootSync, 550),
+      window.setTimeout(bootSync, 1400),
+      window.setTimeout(bootSync, 2600),
+      window.setTimeout(bootSync, 4000)
+    );
   })();

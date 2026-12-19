@@ -12,9 +12,12 @@ Hierarchy is created strictly through opaque lightness steps — zero translucen
 | **Sidebar / Recessed** (`--cd-surface-1`) | `#1F1F1F` | `#F2F0EA` | Left navigation panel, Settings sidebar, modal preview pane |
 | **Dialog / Panel** (`--cd-surface-2`) | `#222222` | `#ECE9E1` | Modals, command menu, search dialog |
 | **Elevated Control** (`--cd-surface-3`) | `#303030` | `#FFFFFF` | Floating pill composer, dropdown menus, popovers |
-| **Card Surface** (`--cd-surface-card`) | `#202020` | `#F4F3EE` | Step-plan cards, Cloud artifact cards, Queued Messages |
+| **Interactive Request Card** | `#242424` | `#FFFFFF` | Structured question cards (`[data-composer-request-card]`) with monochrome `#EFEFEF`/`#191919` primary CTAs |
+| **Card Surface** (`--cd-surface-card`) | `#202020` | `#F4F3EE` | Card A step-plan cards, Cloud artifact cards, Queued Messages |
 | **User Bubble** (`--cd-surface-bubble`) | `#252525` | `#F0EEE7` | Borderless user prompt bubbles |
-| **Code Block** (`--cd-surface-code`) | `#1E1E1E` | `#F4F2EC` | Unified single-surface code blocks & output |
+| **Code & Diff Surface** (`--cd-surface-code`) | `#1F1F1F` | `#F4F2EC` | Unified single-surface code blocks, inline PR/Diff cards & terminal output |
+| **Selection Highlight** (`--cd-selection`) | `rgba(37, 125, 224, 0.35)` | `rgba(37, 125, 224, 0.20)` | Cross-repo crisp blue text selection matching `suzhe-graphite` |
+| **Diff Add / Del** (`--cd-diff-add` / `--cd-diff-del`) | `#32D74B` / `#FF4D6A` | `#1E9E3C` / `#CD2054` | High-legibility inline PR/Diff review additions & deletions |
 | **Primary Accent** (`--cd-accent`) | `#C6613F` / `#D97757` | `#C6613F` / `#B25232` | Terracotta Send CTA, active switches, Fast Mode lightning, unread dot, timeline active dot |
 | **Stop Action** | `#EC5653` | `#DC3C3D` | Crisp squircle Stop button (`■`) |
 
@@ -39,5 +42,5 @@ On 96 DPI (`1×`) Windows monitors, Chromium silently degrades DirectWrite LCD s
 
 - **240Hz FLIP Bubble Launch**: Sent user messages glide from the composer's live bounding box with a spring curve (`430ms`), while up to 4 preceding turns smoothly glide upward to make room.
 - **Native Codex Status Machine Preservation**: Codex's official status icons (`[data-activity-icon-slot]`, `.icon-cTqExe`, `.pulsing-dot`) and shimmer masks remain intact, with symmetric Dark (`#8C8C8C → #F5F5F5`) and Warm Paper Light (`#7C7870 → #1A1918`) shimmer contrast calibration and automatic background pause when hidden/unfocused.
-- **2× Supersampled Comet Ring**: Sidebar active loaders and Card A in-progress steps render a `28×28px` conic-gradient arc scaled down via `scale(0.5)` to eliminate 1× aliasing.
-- **Window Visibility & Accessibility**: Background/unfocused windows pause infinite animations cleanly without freezing modal entry opacity (`opacity: 1` guaranteed on hidden-window dialogs), and `@media (prefers-reduced-motion: reduce)` disables all decorative motion.
+- **2× Supersampled Comet Ring & Card A In-Place Check-Draw**: Sidebar active loaders and Card A in-progress steps render a `28×28px` conic-gradient arc scaled down via `scale(0.5)` to eliminate 1× aliasing; Card A morphs rows in place without DOM wipes and plays a `180ms` `cd-epitaxy-check-draw` spring when a step transitions to `completed`.
+- **Window Visibility, Color-Scheme & Accessibility**: Background/unfocused windows pause infinite animations cleanly without freezing modal entry opacity (`opacity: 1` guaranteed on hidden-window dialogs), `iframe` embeds lock `color-scheme: dark|light` to prevent white scrollbars, and `@media (prefers-reduced-motion: reduce)` disables all decorative motion.

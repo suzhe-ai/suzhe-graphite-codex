@@ -85,6 +85,7 @@ const userDir = path.join(runtimeDir, "user");
 const daemonTarget = path.join(runtimeDir, "daemon.mjs");
 const pidFile = path.join(runtimeDir, "daemon.pid");
 const markerFile = path.join(runtimeDir, "installed.json");
+const promptTarget = path.join(home, ".codex", "AGENTS.md");
 
 const readInstalledPort = () => {
   for (const p of [markerFile, path.join(userDir, "config.json")]) {
@@ -251,9 +252,11 @@ if (!explicitHome) {
 if (fs.existsSync(markerFile)) fs.rmSync(markerFile, { force: true });
 
 let restoredCount = 0;
+let manifestForPrompt = null;
 if (backupDirToRestore && fs.existsSync(path.join(backupDirToRestore, "manifest.json"))) {
   try {
     const mf = JSON.parse(fs.readFileSync(path.join(backupDirToRestore, "manifest.json"), "utf8")) || {};
+    manifestForPrompt = mf;
     if (Array.isArray(mf.backedUp) && mf.backedUp.length) {
       fs.mkdirSync(userDir, { recursive: true });
       for (const f of mf.backedUp) {
@@ -272,6 +275,26 @@ if (backupDirToRestore && fs.existsSync(path.join(backupDirToRestore, "manifest.
 } else {
   for (const f of ["custom.css", "custom.js", "config.json"]) {
     fs.rmSync(path.join(userDir, f), { force: true });
+  }
+}
+
+const wasPromptInstalled =
+  marker.promptInstalled === true || Boolean(manifestForPrompt && manifestForPrompt.promptInstalled === true);
+if (wasPromptInstalled) {
+  const promptBakDir =
+    (backupOpt.present && backupDirToRestore) ||
+    (marker.promptBackup && fs.existsSync(marker.promptBackup) ? marker.promptBackup : backupDirToRestore);
+  const savedPrompt = promptBakDir ? path.join(promptBakDir, "AGENTS.md") : "";
+  const hadPromptBefore =
+    typeof marker.hadPrompt === "boolean"
+      ? marker.hadPrompt
+      : Boolean(manifestForPrompt && manifestForPrompt.hadPrompt === true);
+  if (savedPrompt && fs.existsSync(savedPrompt)) {
+    fs.mkdirSync(path.dirname(promptTarget), { recursive: true });
+    fs.copyFileSync(savedPrompt, promptTarget);
+    restoredCount++;
+  } else if (!hadPromptBefore && fs.existsSync(promptTarget)) {
+    fs.rmSync(promptTarget, { force: true });
   }
 }
 

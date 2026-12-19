@@ -5,6 +5,14 @@
       window.__cdxSelfClean();
     } catch {}
   }
+  if (Array.isArray(window.__cdxCleanupFns)) {
+    while (window.__cdxCleanupFns.length) {
+      const fn = window.__cdxCleanupFns.pop();
+      try {
+        fn();
+      } catch {}
+    }
+  }
   document.querySelectorAll(".cd-dot-ind, [data-cd-instant-loading]").forEach((el) => el.remove());
   document.querySelectorAll('[data-cd-native-ic="1"]').forEach((el) => el.removeAttribute("data-cd-native-ic"));
   document.querySelectorAll('[data-cd-dot-host="1"], [data-cd-status-wrap="1"], [data-cd-status-row="1"]').forEach((el) => {
@@ -34,6 +42,7 @@
   const onClean = (fn) => {
     if (typeof fn === "function") _bus.cleanups.push(fn);
   };
+  window.__cdxCleanupFns = _bus.cleanups;
 
   const _rootEl = document.documentElement;
   const _platRaw =
@@ -116,6 +125,9 @@
     const pages = document.querySelectorAll('[data-app-shell-active-page="true"]');
     const visPage = _pickVisibleNode(pages);
     if (visPage) return visPage;
+    const swipePages = document.querySelectorAll("[data-codex-history-swipe-page]");
+    const visSwipe = _pickVisibleNode(swipePages);
+    if (visSwipe) return visSwipe;
     const tbs = document.querySelectorAll('[data-app-shell-titlebar="true"]');
     const visTb = _pickVisibleNode(tbs);
     if (visTb) {
@@ -147,12 +159,18 @@
       }
       w = pane ? pane.offsetWidth : window.innerWidth;
     }
+    const prevW = _lastOddW;
     if (w > 0) _lastOddW = w;
     const isOdd = (w & 1) === 1;
     if (isOdd) {
       if (_rootEl.getAttribute("data-cd-odd-w") !== "1") _rootEl.setAttribute("data-cd-odd-w", "1");
     } else if (_rootEl.hasAttribute("data-cd-odd-w")) {
       _rootEl.removeAttribute("data-cd-odd-w");
+    }
+    if (Array.isArray(roEntries) && w > 0 && w !== prevW && typeof _bus.composerKick === "function") {
+      try {
+        _bus.composerKick();
+      } catch {}
     }
   };
   _bus.syncOddWidth = _syncOddWidth;
@@ -325,4 +343,7 @@
     _rootEl.removeAttribute("data-cd-codex-graphite");
     _rootEl.removeAttribute("data-cd-window-hidden");
     _rootEl.removeAttribute("data-cd-win-unfocused");
+    try {
+      delete window.__cdxCleanupFns;
+    } catch {}
   });

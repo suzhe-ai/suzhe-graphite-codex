@@ -5,10 +5,13 @@
       if (_rootEl.hasAttribute("data-cd-rail-pad")) _rootEl.removeAttribute("data-cd-rail-pad");
     };
 
-    removeLegacyRail();
     _bus.railKick = removeLegacyRail;
 
     onClean(() => {
       removeLegacyRail();
     });
+
+    try {
+      removeLegacyRail();
+    } catch {}
   })();

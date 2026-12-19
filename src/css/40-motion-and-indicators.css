@@ -158,6 +158,60 @@
   }
 }
 
+@keyframes cd-step-card-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cd-dock-card-reveal {
+  0% {
+    opacity: 0.32;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cd-epitaxy-check-draw {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes cd-send-btn-pulse {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes cd-stop-btn-in {
+  0% {
+    opacity: 0.65;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-KBHURR,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-LKr2My,
@@ -165,6 +219,10 @@
 [data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-xL4_Ck,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-POR5MP,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-ptsUWg,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-X5dJcw,
 [data-app-action-sidebar-thread-row] [data-loading-indicator],
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR,
@@ -173,6 +231,10 @@
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-xL4_Ck,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-POR5MP,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-ptsUWg,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-X5dJcw,
 [data-sidebar-archive-chatgpt-id] [data-loading-indicator],
 [data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC,
 [data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR,
@@ -181,6 +243,10 @@
 [data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_,
 [data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz,
 [data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx,
+[data-app-action-sidebar-project-row] .LoadingIndicator-xL4_Ck,
+[data-app-action-sidebar-project-row] .LoadingIndicator-POR5MP,
+[data-app-action-sidebar-project-row] .LoadingIndicator-ptsUWg,
+[data-app-action-sidebar-project-row] .LoadingIndicator-X5dJcw,
 [data-app-action-sidebar-project-row] [data-loading-indicator] {
   --cd-ring-track: rgba(255, 255, 255, 0.16);
   --cd-ring-head: rgba(255, 255, 255, 0.84);
@@ -198,14 +264,17 @@
   flex-shrink: 0 !important;
 }
 
-[data-app-action-sidebar-thread-row] [data-loading-indicator] > svg,
-[data-sidebar-archive-chatgpt-id] [data-loading-indicator] > svg,
-[data-app-action-sidebar-project-row] [data-loading-indicator] > svg {
-  position: absolute !important;
-  inset: 0 !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
+[data-app-action-sidebar-thread-row] [data-loading-indicator] > *,
+[data-sidebar-archive-chatgpt-id] [data-loading-indicator] > *,
+[data-app-action-sidebar-project-row] [data-loading-indicator] > * {
+  display: none !important;
+  animation: none !important;
+}
+
+[class*="not-aria-busy:"]:not([aria-busy="true"]) > [data-loading-indicator],
+[data-loading-indicator][hidden],
+[data-loading-indicator].hidden {
+  display: none !important;
 }
 
 [data-app-action-sidebar-thread-row] .LoadingIndicator-w0ICuC::before,
@@ -222,6 +291,14 @@
 [data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-xL4_Ck::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-xL4_Ck::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-POR5MP::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-POR5MP::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-ptsUWg::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-ptsUWg::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-X5dJcw::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-X5dJcw::after,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
@@ -238,6 +315,14 @@
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-xL4_Ck::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-xL4_Ck::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-POR5MP::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-POR5MP::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-ptsUWg::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-ptsUWg::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-X5dJcw::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-X5dJcw::after,
 [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
 [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after,
 [data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::before,
@@ -254,6 +339,14 @@
 [data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::after,
 [data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::before,
 [data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-xL4_Ck::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-xL4_Ck::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-POR5MP::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-POR5MP::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-ptsUWg::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-ptsUWg::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-X5dJcw::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-X5dJcw::after,
 [data-app-action-sidebar-project-row] [data-loading-indicator]::before,
 [data-app-action-sidebar-project-row] [data-loading-indicator]::after {
   content: "" !important;
@@ -278,6 +371,10 @@
 [data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::after,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-xL4_Ck::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-POR5MP::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-ptsUWg::after,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-X5dJcw::after,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::after,
@@ -286,6 +383,10 @@
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::after,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-xL4_Ck::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-POR5MP::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-ptsUWg::after,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-X5dJcw::after,
 [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::after,
 [data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::after,
 [data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::after,
@@ -294,6 +395,10 @@
 [data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::after,
 [data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::after,
 [data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-xL4_Ck::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-POR5MP::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-ptsUWg::after,
+[data-app-action-sidebar-project-row] .LoadingIndicator-X5dJcw::after,
 [data-app-action-sidebar-project-row] [data-loading-indicator]::after {
   background: var(--cd-ring-track) !important;
   transform: scale(0.5) !important;
@@ -306,6 +411,10 @@
 [data-app-action-sidebar-thread-row] .LoadingIndicator-IjpGh_::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-x_IkIz::before,
 [data-app-action-sidebar-thread-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-xL4_Ck::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-POR5MP::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-ptsUWg::before,
+[data-app-action-sidebar-thread-row] .LoadingIndicator-X5dJcw::before,
 [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-w0ICuC::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-KBHURR::before,
@@ -314,6 +423,10 @@
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-IjpGh_::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-x_IkIz::before,
 [data-sidebar-archive-chatgpt-id] .LoadingIndicator-eLPyAx::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-xL4_Ck::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-POR5MP::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-ptsUWg::before,
+[data-sidebar-archive-chatgpt-id] .LoadingIndicator-X5dJcw::before,
 [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
 [data-app-action-sidebar-project-row] .LoadingIndicator-w0ICuC::before,
 [data-app-action-sidebar-project-row] .LoadingIndicator-KBHURR::before,
@@ -322,6 +435,10 @@
 [data-app-action-sidebar-project-row] .LoadingIndicator-IjpGh_::before,
 [data-app-action-sidebar-project-row] .LoadingIndicator-x_IkIz::before,
 [data-app-action-sidebar-project-row] .LoadingIndicator-eLPyAx::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-xL4_Ck::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-POR5MP::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-ptsUWg::before,
+[data-app-action-sidebar-project-row] .LoadingIndicator-X5dJcw::before,
 [data-app-action-sidebar-project-row] [data-loading-indicator]::before {
   background: conic-gradient(from 0deg, var(--cd-ring-clear) 0deg, var(--cd-ring-clear) 95deg, var(--cd-ring-head) 348deg, var(--cd-ring-clear) 360deg) !important;
   will-change: transform !important;
@@ -433,6 +550,11 @@
   color: #9A9A9A !important;
 }
 
+html[data-cd-window-hidden="1"],
+html[data-cd-win-unfocused="1"] {
+  --decorative-animation-play-state: paused !important;
+}
+
 html[data-cd-window-hidden="1"] [data-shimmer-visibility-root],
 html[data-cd-win-unfocused="1"] [data-shimmer-visibility-root],
 html[data-cd-window-hidden="1"] .loading-shimmer,
@@ -453,6 +575,8 @@ html[data-cd-window-hidden="1"] .TintedMask-okl5cz::before,
 html[data-cd-win-unfocused="1"] .TintedMask-okl5cz::before,
 html[data-cd-window-hidden="1"] .animate-spin,
 html[data-cd-win-unfocused="1"] .animate-spin,
+html[data-cd-window-hidden="1"] [class*="animate-spin"],
+html[data-cd-win-unfocused="1"] [class*="animate-spin"],
 html[data-cd-window-hidden="1"] .animate-pulse,
 html[data-cd-win-unfocused="1"] .animate-pulse,
 html[data-cd-window-hidden="1"] .animate-ping,
@@ -473,10 +597,20 @@ html[data-cd-window-hidden="1"] .LoadingIndicator-x_IkIz::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-x_IkIz::before,
 html[data-cd-window-hidden="1"] .LoadingIndicator-eLPyAx::before,
 html[data-cd-win-unfocused="1"] .LoadingIndicator-eLPyAx::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-xL4_Ck::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-xL4_Ck::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-POR5MP::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-POR5MP::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-ptsUWg::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-ptsUWg::before,
+html[data-cd-window-hidden="1"] .LoadingIndicator-X5dJcw::before,
+html[data-cd-win-unfocused="1"] .LoadingIndicator-X5dJcw::before,
 html[data-cd-window-hidden="1"] [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 html[data-cd-win-unfocused="1"] [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
 html[data-cd-window-hidden="1"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
 html[data-cd-win-unfocused="1"] [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
+html[data-cd-window-hidden="1"] [data-app-action-sidebar-project-row] [data-loading-indicator]::before,
+html[data-cd-win-unfocused="1"] [data-app-action-sidebar-project-row] [data-loading-indicator]::before,
 html[data-cd-window-hidden="1"] .cd-step-spin::before,
 html[data-cd-win-unfocused="1"] .cd-step-spin::before,
 html[data-cd-window-hidden="1"] [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
@@ -505,18 +639,29 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-stopping="1"] butto
   .LoadingIndicator-IjpGh_::before,
   .LoadingIndicator-x_IkIz::before,
   .LoadingIndicator-eLPyAx::before,
+  .LoadingIndicator-xL4_Ck::before,
+  .LoadingIndicator-POR5MP::before,
+  .LoadingIndicator-ptsUWg::before,
+  .LoadingIndicator-X5dJcw::before,
   [data-app-action-sidebar-thread-row] [data-loading-indicator]::before,
   [data-sidebar-archive-chatgpt-id] [data-loading-indicator]::before,
   .cd-step-spin::before,
+  .cd-step-plan-card[data-cd-sp-enter="1"],
+  .cd-step-ic-done[data-cd-check-draw="1"],
+  [data-composer-request-card],
   [data-composer-body] button.size-token-button-composer[aria-busy="true"]::after,
   [data-composer-body][data-cd-sending="1"] button.size-token-button-composer::after,
   [data-composer-body] button[aria-label*="stop" i]:disabled::after,
   [data-composer-body][data-cd-stopping="1"] button::before,
+  [data-composer-body] button[data-cd-send-pulse="1"],
+  [data-radix-menu-content][data-state="open"],
+  [data-radix-popover-content][data-state="open"],
   [role="dialog"],
   .codex-dialog,
   .Modal-jjEbVG,
   .Modal-U4s2EL,
   .Modal-W9wYjS,
+  .Modal-QZnsyI,
   .settings-dialog,
   .cd-txt-modal,
   .codex-dialog-overlay,
@@ -524,6 +669,7 @@ html[data-cd-win-unfocused="1"] [data-composer-body][data-cd-stopping="1"] butto
   .ModalBackdrop-pe1l3v,
   .ModalBackdrop-yCJ6FA,
   .ModalBackdrop-Gf_Ouc,
+  .ModalBackdrop-yB1i8f,
   [data-state="open"][data-radix-dialog-overlay] {
     animation: none !important;
     will-change: auto !important;

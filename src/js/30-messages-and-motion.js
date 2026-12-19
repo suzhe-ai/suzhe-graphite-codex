@@ -19,11 +19,11 @@
     };
 
     const I18N = {
-      en: { more: "Show more", less: "Show less", expand: "Expand", collapse: "Collapse", copy: "Copy", copied: "Copied ✓", dl: "Download .txt", lines: "{n} lines", insert: "+ Insert" },
-      "zh-CN": { more: "展开全文", less: "收起", expand: "展开全文", collapse: "收起", copy: "复制", copied: "已复制 ✓", dl: "下载 .txt", lines: "{n} 行", insert: "+ 填入对话框" },
-      "zh-TW": { more: "展開全文", less: "收合", expand: "展開全文", collapse: "收合", copy: "複製", copied: "已複製 ✓", dl: "下載 .txt", lines: "{n} 行", insert: "+ 填入對話框" },
-      ja: { more: "もっと見る", less: "折りたたむ", expand: "全文を表示", collapse: "折りたたむ", copy: "コピー", copied: "コピー済み ✓", dl: ".txt 保存", lines: "{n} 行", insert: "+ 入力欄へ" },
-      ko: { more: "더 보기", less: "접기", expand: "전체 보기", collapse: "접기", copy: "복사", copied: "복사됨 ✓", dl: ".txt 저장", lines: "{n}줄", insert: "+ 입력창에 넣기" }
+      en: { more: "Show more", less: "Show less", expand: "Expand", collapse: "Collapse", copy: "Copy", copied: "Copied ✓", dl: "Download .txt", lines: "{n} lines", insert: "+ Insert", compacted: "Compacted conversation" },
+      "zh-CN": { more: "展开全文", less: "收起", expand: "展开全文", collapse: "收起", copy: "复制", copied: "已复制 ✓", dl: "下载 .txt", lines: "{n} 行", insert: "+ 填入对话框", compacted: "已压缩会话上下文" },
+      "zh-TW": { more: "展開全文", less: "收合", expand: "展開全文", collapse: "收合", copy: "複製", copied: "已複製 ✓", dl: "下載 .txt", lines: "{n} 行", insert: "+ 填入對話框", compacted: "已壓縮會話上下文" },
+      ja: { more: "もっと見る", less: "折りたたむ", expand: "全文を表示", collapse: "折りたたむ", copy: "コピー", copied: "コピー済み ✓", dl: ".txt 保存", lines: "{n} 行", insert: "+ 入力欄へ", compacted: "会話を圧縮しました" },
+      ko: { more: "더 보기", less: "접기", expand: "전체 보기", collapse: "접기", copy: "복사", copied: "복사됨 ✓", dl: ".txt 저장", lines: "{n}줄", insert: "+ 입력창에 넣기", compacted: "대화 컨텍스트 압축됨" }
     };
 
     const tr = (k, n) => {
@@ -341,7 +341,7 @@
       if (typeof _bus.clearNewDivider === "function") _bus.clearNewDivider();
       const isHome =
         _rootEl.getAttribute("data-cd-home-page") === "1" ||
-        Boolean(scope && scope.closest && scope.closest(".HomeComposer-Qhi6gi"));
+        Boolean(scope && scope.closest && scope.closest(".HomeComposer-Qhi6gi, .StreamedComposer-cDeYiT"));
       if (!isHome) {
         const sendToken = now;
         const cleanText = typeof payloadText === "string" ? payloadText.trim() : "";
@@ -808,7 +808,7 @@
           const stAttr = (el.getAttribute("data-status") || el.getAttribute("data-step-status") || "").toLowerCase();
           const cls = String(el.className || "");
           const hasStrike = Boolean(el.querySelector(".line-through, del, s")) || cls.includes("line-through");
-          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, [data-loading-indicator]"));
+          const hasSpin = Boolean(el.querySelector(".animate-spin, .LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, .LoadingIndicator-xL4_Ck, .LoadingIndicator-POR5MP, .LoadingIndicator-ptsUWg, .LoadingIndicator-X5dJcw, [data-loading-indicator]"));
           const status = stAttr === "completed" || stAttr === "done" || hasStrike ? "completed" : stAttr === "in_progress" || hasSpin ? "in_progress" : "pending";
           out.push({ step, status });
         }
@@ -817,23 +817,15 @@
       return null;
     };
 
-    let lastPlanPortal = null;
-    let lastPlanSnap = "";
     const syncStepPlanCard = (page) => {
       if (!page || !page.querySelector) return;
       const portal = page.querySelector("[data-above-composer-progress-content]");
       const existing = page.querySelector(".cd-step-plan-card[data-cdx-ui='1']");
       if (!portal || !portal.childElementCount) {
-        lastPlanPortal = null;
-        lastPlanSnap = "";
         if (existing) existing.remove();
         if (portal && portal.hasAttribute("data-cd-plan-replaced")) portal.removeAttribute("data-cd-plan-replaced");
         return;
       }
-      const snap = portal.childElementCount + ":" + (portal.textContent || "").length;
-      if (portal === lastPlanPortal && snap === lastPlanSnap && existing) return;
-      lastPlanPortal = portal;
-      lastPlanSnap = snap;
       const footer = page.querySelector("[data-thread-scroll-footer]");
       const plan = extractPlanFromPortal(portal);
       if (!plan || !footer) {
@@ -856,32 +848,83 @@
         card.className = "cd-step-plan-card";
         card.setAttribute("data-cdx-ui", "1");
         card.style.marginBottom = "8px";
+        if (!reduceMotion.matches && !switchPane) {
+          card.setAttribute("data-cd-sp-enter", "1");
+          const cRef = card;
+          armTimer(() => {
+            if (cRef.isConnected) cRef.removeAttribute("data-cd-sp-enter");
+          }, 240);
+        }
         host.parentElement.insertBefore(card, host);
       }
       if (card.getAttribute("data-cd-plan-sig") === sig) return;
       card.setAttribute("data-cd-plan-sig", sig);
-      card.innerHTML = "";
+      const prevRows = [...card.querySelectorAll(":scope > .cd-step-plan-row")];
+      while (prevRows.length > plan.length) {
+        const extra = prevRows.pop();
+        if (extra) extra.remove();
+      }
       for (let i = 0; i < plan.length; i++) {
         const st = plan[i];
         const status = st.status === "completed" ? "completed" : st.status === "in_progress" ? "in_progress" : "pending";
-        const row = document.createElement("div");
-        row.className = "cd-step-plan-row";
-        row.setAttribute("data-step-status", status);
-        const ic = document.createElement("span");
-        ic.className = "cd-step-ic " + (status === "completed" ? "cd-step-ic-done" : status === "in_progress" ? "cd-step-spin" : "cd-step-ic-pending");
-        ic.setAttribute("aria-hidden", "true");
-        const lbl = document.createElement("span");
-        lbl.className = "cd-step-label";
-        lbl.textContent = String(st.step || "");
-        row.append(ic, lbl);
-        if (status === "pending") {
-          const pill = document.createElement("span");
-          pill.className = "cd-step-insert-pill";
-          pill.textContent = tr("insert");
-          row.appendChild(pill);
-          row.addEventListener("click", () => fillComposerWithText(String(st.step || "")));
+        const stepText = String(st.step || "");
+        const icCls = "cd-step-ic " + (status === "completed" ? "cd-step-ic-done" : status === "in_progress" ? "cd-step-spin" : "cd-step-ic-pending");
+        let row = prevRows[i];
+        if (row) {
+          const prevStatus = row.getAttribute("data-step-status") || "";
+          if (prevStatus !== status) row.setAttribute("data-step-status", status);
+          if (row.getAttribute("data-step-text") !== stepText) row.setAttribute("data-step-text", stepText);
+          const ic = row.querySelector(":scope > .cd-step-ic");
+          if (ic) {
+            if (ic.className !== icCls) ic.className = icCls;
+            if (prevStatus && prevStatus !== "completed" && status === "completed" && !reduceMotion.matches) {
+              ic.setAttribute("data-cd-check-draw", "1");
+              armTimer(() => {
+                if (ic.isConnected) ic.removeAttribute("data-cd-check-draw");
+              }, 220);
+            }
+          }
+          const lbl = row.querySelector(":scope > .cd-step-label");
+          if (lbl && lbl.textContent !== stepText) lbl.textContent = stepText;
+          let pill = row.querySelector(":scope > .cd-step-insert-pill");
+          if (status === "pending") {
+            const insTxt = tr("insert");
+            if (!pill) {
+              pill = document.createElement("span");
+              pill.className = "cd-step-insert-pill";
+              pill.textContent = insTxt;
+              row.appendChild(pill);
+            } else if (pill.textContent !== insTxt) {
+              pill.textContent = insTxt;
+            }
+          } else if (pill) {
+            pill.remove();
+          }
+        } else {
+          row = document.createElement("div");
+          row.className = "cd-step-plan-row";
+          row.setAttribute("data-step-status", status);
+          row.setAttribute("data-step-text", stepText);
+          const ic = document.createElement("span");
+          ic.className = icCls;
+          ic.setAttribute("aria-hidden", "true");
+          const lbl = document.createElement("span");
+          lbl.className = "cd-step-label";
+          lbl.textContent = stepText;
+          row.append(ic, lbl);
+          if (status === "pending") {
+            const pill = document.createElement("span");
+            pill.className = "cd-step-insert-pill";
+            pill.textContent = tr("insert");
+            row.appendChild(pill);
+          }
+          row.addEventListener("click", () => {
+            if (row.getAttribute("data-step-status") === "pending") {
+              fillComposerWithText(row.getAttribute("data-step-text") || "");
+            }
+          });
+          card.appendChild(row);
         }
-        card.appendChild(row);
       }
     };
 
@@ -897,12 +940,82 @@
     };
     _bus.syncExpRailBtn = syncExpRailBtn;
 
-    const syncExpandedRails = (scope) => {
-      const btns = scope.querySelectorAll('[data-turn-disclosure-button][aria-expanded="true"]');
-      for (let i = 0; i < btns.length; i++) syncExpRailBtn(btns[i]);
-      const closed = scope.querySelectorAll('[data-turn-disclosure-button][aria-expanded="false"]');
-      for (let i = 0; i < closed.length; i++) syncExpRailBtn(closed[i]);
+    const seenInlineCodes = new WeakMap();
+    const SHELL_OR_REGEX_RE = /[{}();|[\]^*+?=]|(?:^|\s)(?:awk|sed|grep|rg|perl|echo|printf|export)\b/;
+    const ESCAPED_CURRENCY_RE = /\\\$(?=\d)/;
+    const PURE_CURRENCY_SPAN_RE =
+      /^[~≈+-]?\\\$\d[\d,]*(?:\.\d+)?(?:\s*[kKmMbBtT%a-zA-Z/-]+)?(?:\s*(?:[-–—~→/]|to)\s*[~≈+-]?\\?\$?\d[\d,]*(?:\.\d+)?(?:\s*[kKmMbBtT%a-zA-Z/-]+)?)?$/;
+
+    const sanitizeOneInlineCode = (c) => {
+      if (!c || c.childElementCount > 0) return;
+      const txt = c.textContent || "";
+      if (seenInlineCodes.get(c) === txt) return;
+      seenInlineCodes.set(c, txt);
+      if (txt.length < 3 || txt.length > 64 || !ESCAPED_CURRENCY_RE.test(txt)) return;
+      if (c.hasAttribute("data-language") || c.classList.contains("CodeContent-ybJ8Tl")) return;
+      if (c.closest("pre, [data-code-block], .CodeSurface-UAMd1A")) return;
+      const trimmed = txt.trim();
+      if (SHELL_OR_REGEX_RE.test(trimmed) || !PURE_CURRENCY_SPAN_RE.test(trimmed)) return;
+      if (!c.hasAttribute("data-cd-raw-code")) c.setAttribute("data-cd-raw-code", txt);
+      const cleaned = txt.replace(/\\\$(?=\d)/g, () => "$");
+      c.textContent = cleaned;
+      seenInlineCodes.set(c, cleaned);
     };
+
+    const sanitizeEscapedCurrencyCodes = (scope) => {
+      if (!scope) return;
+      if (scope.tagName === "CODE") {
+        sanitizeOneInlineCode(scope);
+        return;
+      }
+      if (!scope.querySelectorAll) return;
+      const inAnswer = Boolean(
+        scope.closest &&
+          scope.closest('[data-turn-response="answer"], [data-local-conversation-final-assistant="true"], [data-markdown-text-style="assistant-message"]')
+      );
+      const codes = scope.querySelectorAll(
+        inAnswer
+          ? "code"
+          : '[data-turn-response="answer"] code, [data-local-conversation-final-assistant="true"] code, [data-markdown-text-style="assistant-message"] code'
+      );
+      for (let i = 0; i < codes.length; i++) sanitizeOneInlineCode(codes[i]);
+    };
+
+    const syncCompactReceipts = (scope) => {
+      if (!scope) return;
+      if (scope.matches && scope.matches("[data-turn-compact-item], [data-compact-turn-receipt]")) {
+        if (!scope.classList.contains("cd-compact-receipt")) scope.classList.add("cd-compact-receipt");
+      }
+      if (!scope.querySelectorAll) return;
+      const nodes = scope.querySelectorAll("[data-turn-compact-item], [data-compact-turn-receipt]");
+      for (let i = 0; i < nodes.length; i++) {
+        if (!nodes[i].classList.contains("cd-compact-receipt")) {
+          nodes[i].classList.add("cd-compact-receipt");
+        }
+      }
+    };
+
+    const syncExpandedRails = (scope) => {
+      if (!scope) return;
+      if (scope.hasAttribute && scope.hasAttribute("data-turn-disclosure-button")) {
+        syncExpRailBtn(scope);
+      }
+      if (!scope.querySelectorAll) return;
+      const btns = scope.querySelectorAll("[data-turn-disclosure-button]");
+      for (let i = 0; i < btns.length; i++) syncExpRailBtn(btns[i]);
+    };
+
+    const syncTimelineRoots = (roots) => {
+      if (!roots || !roots.length) return;
+      for (let i = 0; i < roots.length; i++) {
+        const r = roots[i];
+        if (!r || !r.isConnected) continue;
+        sanitizeEscapedCurrencyCodes(r);
+        syncCompactReceipts(r);
+        syncExpandedRails(r);
+      }
+    };
+    _bus.syncTimelineRoots = syncTimelineRoots;
 
     const bindViewportTracker = (vp) => {
       if (!vp || boundViewports.has(vp)) return;
@@ -1031,6 +1144,7 @@
     };
 
     const syncMessages = () => {
+      if (_bus.gen !== window.__cdxPatchGen) return;
       for (const [k, detach] of boundViewports) {
         if (!k.isConnected) {
           detach();
@@ -1152,7 +1266,11 @@
         }
       }
 
-      syncExpandedRails(page);
+      if (!vpHydrated) {
+        sanitizeEscapedCurrencyCodes(page);
+        syncCompactReceipts(page);
+        syncExpandedRails(page);
+      }
       syncStepPlanCard(page);
     };
 
@@ -1182,14 +1300,10 @@
         const bDl = card.querySelector('[data-cd-doc-act="dl"]');
         if (bDl) bDl.textContent = tr("dl");
       });
+      document.querySelectorAll(".cd-step-insert-pill").forEach((pill) => {
+        pill.textContent = tr("insert");
+      });
     });
-
-    const initPage = _bus.getActivePage();
-    if (initPage && initPage.querySelectorAll) {
-      initPage.querySelectorAll('[data-user-message-bubble="true"]').forEach((b) => animatedBubbles.add(b));
-      initPage.querySelectorAll('[data-turn-response="answer"], [data-local-conversation-final-assistant="true"]').forEach((a) => animatedAnswers.add(a));
-    }
-    syncMessages();
 
     onClean(() => {
       endSwitch();
@@ -1224,5 +1338,19 @@
       });
       document.querySelectorAll('[data-cd-exp-rail="1"]').forEach((el) => el.removeAttribute("data-cd-exp-rail"));
       document.querySelectorAll('[data-cd-plan-replaced="1"]').forEach((el) => el.removeAttribute("data-cd-plan-replaced"));
+      document.querySelectorAll("[data-cd-raw-code]").forEach((el) => {
+        el.textContent = el.getAttribute("data-cd-raw-code") || "";
+        el.removeAttribute("data-cd-raw-code");
+      });
+      document.querySelectorAll(".cd-compact-receipt").forEach((el) => el.classList.remove("cd-compact-receipt"));
     });
+
+    try {
+      const initPage = _bus.getActivePage();
+      if (initPage && initPage.querySelectorAll) {
+        initPage.querySelectorAll('[data-user-message-bubble="true"]').forEach((b) => animatedBubbles.add(b));
+        initPage.querySelectorAll('[data-turn-response="answer"], [data-local-conversation-final-assistant="true"]').forEach((a) => animatedAnswers.add(a));
+      }
+      syncMessages();
+    } catch {}
   })();

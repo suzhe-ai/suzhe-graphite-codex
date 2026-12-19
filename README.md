@@ -10,7 +10,7 @@
   <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
   <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
-  <img alt="Version 6.1.13" src="https://img.shields.io/badge/version-6.1.13-6e6e73">
+  <img alt="Version 6.2.0" src="https://img.shields.io/badge/version-6.2.0-6e6e73">
   <img alt="5 Locales" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="Dark & Light" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="docs/compare.png" alt="Dark Graphite and Warm Paper Light parity in OpenAI Codex Desktop" width="100%">
-  <br><sub>OpenAI Codex Desktop with <code>suzhe-graphite-codex 6.1.13</code> — Left: Dark Graphite (<code>#191919</code> canvas, single-row 43px titlebar, 765px floating pill composer, compact dot timeline rail, clean white+gray model footer). Right: Warm Paper Light (<code>#FAF9F6</code> canvas, full 14-point contrast &amp; border calibration across Chat, Home Work, Settings, and modals).</sub>
+  <br><sub>OpenAI Codex Desktop (<code>26.1215 / 26.1216</code> ready) with <code>suzhe-graphite-codex 6.2.0</code> — Left: Dark Graphite (<code>#191919</code> canvas, single-row 43px titlebar, 765px floating pill composer, compact dot timeline rail, in-place Card A step plan &amp; monochrome request cards). Right: Warm Paper Light (<code>#FAF9F6</code> canvas, full contrast &amp; border calibration across Chat, Home Work, Settings, PR Diffs, and modals).</sub>
 </p>
 
 > [!NOTE]
@@ -55,13 +55,13 @@ Benchmarked on Windows 11 (`1920×1080`, 1× scale, 240Hz display) on a real 592
 | **DOM insertion & style recalc** | **`0.0 – 0.4 ms` across all 6 zones** | `body 0ms`, `sidebar 0ms`, `mainPane 0ms`, `timeline 0.3ms`, `markdown 0.4ms`, `composer 0ms` via `contain: strict` + `227` `:has()` parked (`npm run bench`) |
 | **Composer typing hot path** | **`0.03 ms` recalc · `0.09 ms/key` JS CPU** | Non-overflow `scrollToSelection()` bypass + 4-bucket single-dispatcher `keydown` multiplexer (`168 → 13` listeners, `-92.3%`) + `Target.setAutoAttach` preboot |
 | **Hard static CSS gates** | **`0` `:has()` · `0` `blur()` · `0` `.5px` font-size** | `7` modules in `src/css/` (`theme/custom.css`), zero `font-weight: 450`, zero comments, balanced braces, native Codex status machine intact |
-| **Runtime scheduling footprint** | **`1` Observer + `1` Timer** | `8` modules in `src/js/` (`theme/custom.js`, `218 KB`) on one shared `_bus` dispatcher; pauses when hidden; `0` background SQLite/disk reads |
-| **Dual-theme & multi-locale parity** | **Dark &amp; Light · 5 locales (`en` / `zh-CN` / `zh-TW` / `ja` / `ko`)** | Structural DOM selectors (`data-*`, `role`) protect non-English sidebar actions, timeline rail, voice guard, and RTL (`:dir(rtl)`) |
-| **Automated verification** | **37 `node:test` cases · 3-OS CI** | `build:check`, `lint` (privacy, zero-comment, L10n placeholder parity), theme invariants, sandbox install/uninstall, mock CDP daemon, autoAdopt config checks, and end-to-end SHA-256 ZIP updater tests on `ubuntu-latest`, `macos-latest`, and `windows-latest` |
+| **Runtime scheduling footprint** | **`1` Observer + `1` Timer** | `8` modules in `src/js/` (`theme/custom.js`, `241 KB`) on one shared `_bus` dispatcher; pauses when hidden; `0` background SQLite/disk reads |
+| **Dual-theme & multi-locale parity** | **Dark &amp; Light · 5 locales (`en` / `zh-CN` / `zh-TW` / `ja` / `ko`)** | Structural DOM selectors (`data-*`, `role`) protect non-English sidebar actions, timeline rail, `.cd-ask-rec-pill`, voice guard, and RTL (`:dir(rtl)`) |
+| **Automated verification** | **48 `node:test` cases · 3-OS CI** | `build:check`, `lint` (privacy, zero-comment, L10n placeholder parity), `26.1215` hash &amp; zero-blur invariants, sandbox install/uninstall, opt-in `AGENTS.md` byte-exact rollback, proxy env inheritance, mock CDP daemon, and SHA-256 ZIP updater tests on `ubuntu-latest`, `macos-15-intel`, and `windows-latest` |
 
 ## Why suzhe-graphite-codex?
 
-| Pain Point | Stock Codex Desktop | `suzhe-graphite-codex 6.1.13` |
+| Pain Point | Stock Codex Desktop | `suzhe-graphite-codex 6.2.0` |
 |---|---|---|
 | **Scroll stutter on long threads** | Global `:has()` rules, duplicate `.joined-PsQ4vh` invalidators, and scroll-driven `oklch` fade masks drop FPS to ~86 with 30+ hitches | **Blink perf engine + zoned observer**: strips global invalidators (including lazy-loaded Settings/Plugins sheets), adds CSS containment, lifts scroll to **137 FPS (`-96.9%` stutters)** |
 | **Towering 640px timeline comb** | 592 wide horizontal bars span the full thread height and trigger per-marker transitions | **Antigravity compact dot rail (`224×20px`)**: crisp `4×4px` circular dots, `4×11px` bookmarked capsules, warm terracotta active dot, single-layer hover preview |
@@ -108,11 +108,15 @@ cd suzhe-graphite-codex
 | Command | Description |
 |---|---|
 | `node scripts/install.mjs --dry-run` | Preview target directory and port with **zero disk writes** |
+| `node scripts/install.mjs --with-prompt` | Opt-in: also install Chinese `prompts/AGENTS.md` to `~/.codex/AGENTS.md` (byte-exact backup &amp; rollback; untouched by default) |
+| `node scripts/install.mjs --with-prompt --prompt-lang en` | Opt-in: also install English `prompts/AGENTS.en.md` to `~/.codex/AGENTS.md` (`npm run install-full:en`) |
 | `node scripts/install.mjs --port 9444` | Use a custom loopback CDP port (persisted across upgrades) |
 | `node scripts/install.mjs --no-shortcuts --no-autostart` | Install theme &amp; daemon without Desktop shortcuts or OS autostart |
 | `node scripts/install.mjs --lang zh` | Chinese CLI output (supported on all scripts) |
 | `node scripts/daemon.mjs --no-auto-adopt` | Run daemon without automatic bare-launch adoption (or set `"autoAdopt": false` in `config.json`) |
-| `node scripts/launch-codex.mjs --restart` | Cleanly restart a non-CDP Codex process with loopback CDP enabled |
+| `node scripts/launch-codex.mjs --restart` | Cleanly restart a non-CDP Codex process with loopback CDP &amp; inherited proxy env |
+| `node scripts/launch-codex.mjs --force-restart` | Force-restart running Codex and re-inject Graphite |
+| `node scripts/launch-codex.mjs --dry-run` | Print resolved executable, arguments, and synthesized proxy env as JSON without launching |
 | `node scripts/launch-codex.mjs --exe "<path>"` | Point to a custom Codex Desktop binary path (or set `CODEX_GRAPHITE_EXE`) |
 
 ## Core Engineering Details
@@ -126,7 +130,7 @@ cd suzhe-graphite-codex
 | Platform | Single-Row `43px` Titlebar | Autostart &amp; Launcher | Verification Status |
 |---|---|---|---|
 | **Windows 11 / 10 (x64 &amp; ARM64)** | Unified `43px` drag row + docked window controls | Direct pinnable MSIX alias shortcut (`chatgpt-desktop.exe`, preserving official white GPT taskbar icon with zero relaunch flash) + zero-CPU `fs.watch` `autoAdopt` fallback + Startup daemon | Verified live (`1920×1080` 1× &amp; HiDPI, Dark &amp; Light) + CI |
-| **macOS (Apple Silicon &amp; Intel)** | Native traffic-light safe area preserved | `launchctl bootstrap/load` LaunchAgent (`ai.suzhe.codex-graphite.plist`) + `Codex.app` launcher | Automated 3-OS CI (`macos-latest`) — community Retina reports welcome |
+| **macOS (Apple Silicon &amp; Intel)** | Native traffic-light safe area preserved | `launchctl bootstrap/load` LaunchAgent (`ai.suzhe.codex-graphite.plist`) + `Codex.app` launcher (proxy-aware) | Automated 3-OS CI (`macos-15-intel`) — community Retina reports welcome |
 | **Linux (X11 &amp; Wayland)** | Unified `43px` row (`>= 980px`) / graceful fallback | XDG `~/.config/autostart/suzhe-graphite-codex.desktop` + `codex` binary search | Automated 3-OS CI (`ubuntu-latest`) — community reports welcome |
 
 ## Architecture & Safety
@@ -146,16 +150,58 @@ node scripts/update.mjs --dry-run      # Download & verify SHA-256, zero writes
 node scripts/update.mjs                # Download, verify SHA-256, back up & upgrade
 ```
 
-Or double-click `update.bat` (Windows) / run `./update.sh` (macOS &amp; Linux). Pass `--port`, `--no-shortcuts`, or `--no-autostart` to forward custom flags to the upgraded installer.
+Or double-click `update.bat` (Windows) / run `./update.sh` (macOS &amp; Linux). Pass `--port`, `--with-prompt`, `--prompt-lang en`, `--skip-prompt`, `--no-shortcuts`, or `--no-autostart` to forward custom flags to the upgraded installer.
 
 ## Uninstall
 
-To stop the daemon, unregister OS autostart, remove shortcuts, clean live Codex windows, and restore your original pre-Graphite state:
+To stop the daemon, unregister OS autostart, remove shortcuts, clean live Codex windows, and restore your original pre-Graphite state (`~/.codex/AGENTS.md` is restored/removed **only** if `--with-prompt` was explicitly used during installation):
 
 - **Windows**: Double-click `uninstall.bat` or run `node scripts/uninstall.mjs`
 - **macOS / Linux**: Run `./uninstall.sh` or `node scripts/uninstall.mjs`
 
 You can also restore any specific timestamped backup snapshot via `node scripts/uninstall.mjs --backup <dir>`.
+
+## Repository Layout
+
+```text
+suzhe-graphite-codex/
+├── .github/workflows/ci.yml     3-OS GitHub Actions workflow (Ubuntu, macOS, Windows · Node 22)
+├── src/
+│   ├── manifest.json            Deterministic module concatenation order
+│   ├── css/                     7 CSS source modules (Dark & Light, 0 :has(), 0 blur(), 0 .5px font-size)
+│   └── js/                      8 JS source modules (5-locale L10n, 1 Observer + 1 Timer)
+├── theme/
+│   ├── custom.css               Built design layer (committed for zero-dep ZIP installs)
+│   ├── custom.js                Built runtime layer (committed for zero-dep ZIP installs)
+│   └── config.recommended.json  Recommended runtime configuration
+├── prompts/
+│   ├── AGENTS.md                Opt-in Codex engineering cadence rules (Chinese; --with-prompt)
+│   └── AGENTS.en.md             Opt-in Codex engineering cadence rules (English; --prompt-lang en)
+├── scripts/
+│   ├── build.mjs                Concatenates src/ → theme/ (supports --check)
+│   ├── lint.mjs                 Static invariants, 5-locale parity, build sync, link, EOL & privacy gate
+│   ├── daemon.mjs               Standalone zero-dependency loopback CDP & autoAdopt daemon
+│   ├── launch-codex.mjs         Cross-platform loopback launcher (proxy env synthesis, --restart / --dry-run)
+│   ├── install.mjs              Auto-backup, shortcut/autostart setup, opt-in bilingual AGENTS.md install
+│   ├── update.mjs               Manual GitHub Release checker & SHA-256 verified updater
+│   └── uninstall.mjs            Manifest-driven byte-exact restore & live unload
+├── tests/
+│   ├── lifecycle-and-cdp.test.mjs  19 installer, AGENTS.md rollback, proxy synthesis, CDP & updater tests
+│   └── theme-invariants.test.mjs   28 CSS/JS visual, motion, 26.1215 hash & perf invariant tests
+└── tools/perf/bench.mjs         6-zone DOM insertion latency & zero-blur CDP benchmark
+```
+
+## Community
+
+| | |
+|---|---|
+| Website | [suzhe.ai](https://suzhe.ai) |
+| Telegram group | [t.me/suzheaichat](https://t.me/suzheaichat) |
+| Telegram channel | [t.me/suzheaichannel](https://t.me/suzheaichannel) |
+| Contact Suzhe on Telegram | [@RJ_HeatDeath](https://t.me/RJ_HeatDeath) |
+| QQ group | 1131825420 |
+
+Issues and pull requests (especially macOS, Linux, and 4K/HiDPI screenshot reports) are welcome.
 
 ## License
 
