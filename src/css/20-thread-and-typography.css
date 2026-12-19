@@ -155,8 +155,8 @@ nav[aria-label="User messages"] button[aria-current="true"] .Marker-Ej0eAx[data-
 }
 
 [data-app-shell-fade="true"] {
-  left: 0 !important;
-  right: 14px !important;
+  inset-inline-start: 0 !important;
+  inset-inline-end: 14px !important;
   height: 22px !important;
   border-radius: 0 !important;
   pointer-events: none !important;

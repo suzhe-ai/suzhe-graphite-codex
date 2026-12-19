@@ -362,6 +362,7 @@ body [role="option"]:active {
 html,
 body,
 [data-app-action-timeline-scroll],
+.thread-scroll-container,
 [data-app-action-sidebar-scroll],
 .Navigation-bibgtK,
 [data-sidebar-navigation-root],
@@ -386,6 +387,7 @@ body,
 }
 
 [data-app-action-timeline-scroll]::-webkit-scrollbar,
+.thread-scroll-container::-webkit-scrollbar,
 [data-app-action-sidebar-scroll]::-webkit-scrollbar,
 .Navigation-bibgtK::-webkit-scrollbar,
 [data-sidebar-navigation-root]::-webkit-scrollbar,
@@ -410,6 +412,7 @@ body,
 }
 
 [data-app-action-timeline-scroll]::-webkit-scrollbar-track,
+.thread-scroll-container::-webkit-scrollbar-track,
 [data-app-action-sidebar-scroll]::-webkit-scrollbar-track,
 .Navigation-bibgtK::-webkit-scrollbar-track,
 [data-sidebar-navigation-root]::-webkit-scrollbar-track,
@@ -433,6 +436,7 @@ body,
 }
 
 [data-app-action-timeline-scroll]::-webkit-scrollbar-button,
+.thread-scroll-container::-webkit-scrollbar-button,
 [data-app-action-sidebar-scroll]::-webkit-scrollbar-button,
 .Navigation-bibgtK::-webkit-scrollbar-button,
 [data-sidebar-navigation-root]::-webkit-scrollbar-button,
@@ -480,6 +484,7 @@ body,
 }
 
 [data-app-action-timeline-scroll]::-webkit-scrollbar-thumb,
+.thread-scroll-container::-webkit-scrollbar-thumb,
 [data-composer-body]::-webkit-scrollbar-thumb,
 [role="menu"]::-webkit-scrollbar-thumb,
 [data-radix-menu-content]::-webkit-scrollbar-thumb,
@@ -499,6 +504,7 @@ body,
 }
 
 [data-app-action-timeline-scroll]::-webkit-scrollbar-thumb:hover,
+.thread-scroll-container::-webkit-scrollbar-thumb:hover,
 [data-app-action-sidebar-scroll]::-webkit-scrollbar-thumb:hover,
 .Navigation-bibgtK::-webkit-scrollbar-thumb:hover,
 [data-sidebar-navigation-root]::-webkit-scrollbar-thumb:hover,
@@ -519,6 +525,19 @@ body,
 .settings-dialog-content::-webkit-scrollbar-thumb:hover,
 .cd-txt-modal-pre::-webkit-scrollbar-thumb:hover {
   background-color: rgba(255, 255, 255, 0.28) !important;
+}
+
+[data-app-action-timeline-scroll]::-webkit-scrollbar,
+.thread-scroll-container::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+[data-app-action-timeline-scroll]::-webkit-scrollbar-thumb,
+.thread-scroll-container::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 999px;
 }
 
 [data-codex-window-type="electron"] .backdrop-blur,

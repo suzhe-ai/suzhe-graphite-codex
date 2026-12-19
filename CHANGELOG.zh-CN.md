@@ -2,6 +2,15 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.2.1] - 2026-12-19
+
+### 修复对话滚动条底端被底栏渐隐截断并优化悬浮呼吸边距（深浅双色）
+- **彻底消除底栏与渐隐遮罩对右侧滚动条底端 `114px` 的覆盖截断（`src/css/30-composer-and-home.css`、`src/css/60-light-theme.css`、`src/css/20-thread-and-typography.css`）**：
+  - 将 `.footer-A8ZvKV` 锁定透明，并把 `[data-thread-scroll-footer]` 的全宽纯色底替换为右侧让出 `14px` 轨道的裁切填充（`background-size: calc(100% - 14px) 100%`，兼容 `html[dir="rtl"]` `background-position: 100% 0`），同步覆盖深色石墨（`#191919`）与暖纸浅色（`#FAF9F6`）。
+  - 将 `[data-thread-scroll-footer]::before`（底端 `22px` 渐隐）与 `[data-app-shell-fade="true"]`（顶端 `22px` 渐隐）统一改为逻辑属性 `inset-inline-start: 0; inset-inline-end: 14px`，在保持中段滚动文字平滑渐隐与输入框背后零透字的同时，确保滚动条滑块从顶到底端完整贯通、`0px` 遮挡。
+- **右侧分栏悬浮呼吸距与自动化回归门禁（`src/css/00-tokens-and-base.css`、`src/css/60-light-theme.css`、`tests/theme-invariants.test.mjs`）**：
+  - 为 `[data-app-action-timeline-scroll]` 与 `.thread-scroll-container` 升级 `10px` 滚动轨道配合滑块 `border: 2px solid transparent; background-clip: content-box;`，在保持视觉 `6px` 细圆角胶囊与 `10px` 顺手热区的同时，与右侧 `Summary` 分隔线及窗口底边各留出 `2px` 呼吸距；自动化 `node:test` 套件同步扩充至 **49 项全绿**。
+
 ## [6.2.0] - 2026-12-19
 
 ### 全面适配 OpenAI Codex `26.1215` / `26.1216` 并 1:1 对齐反重力 `suzhe-graphite v1.7.15` 旗舰工艺

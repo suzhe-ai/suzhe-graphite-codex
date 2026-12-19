@@ -2,6 +2,15 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.2.1] - 2026-12-19
+
+### Thread Scrollbar Unoccluded Lane & Inset Breathing Room (Dark & Warm Paper Light)
+- **Eliminated Bottom `114px` Scrollbar Cutoff & Fade Occlusion (`src/css/30-composer-and-home.css`, `src/css/60-light-theme.css`, `src/css/20-thread-and-typography.css`)**:
+  - Locked `.footer-A8ZvKV` transparent and replaced the full-width solid fill on `[data-thread-scroll-footer]` with a right-clipped `linear-gradient` (`background-size: calc(100% - 14px) 100%`, with `html[dir="rtl"]` `background-position: 100% 0`), matching both Dark Graphite (`#191919`) and Warm Paper Light (`#FAF9F6`) without painting over the scrollbar track.
+  - Shifted `[data-thread-scroll-footer]::before` (`22px` bottom fade) and `[data-app-shell-fade="true"]` (`22px` top fade) to logical `inset-inline-start: 0; inset-inline-end: 14px`, preserving smooth mid-scroll transcript fade and zero behind-composer bleed-through while keeping the scrollbar thumb `100%` unoccluded down to its bottom cap (`y=834..1029` uniform RGB verified in both themes).
+- **Floating `2px` Scrollbar Breathing Margin & Regression Gate (`src/css/00-tokens-and-base.css`, `src/css/60-light-theme.css`, `tests/theme-invariants.test.mjs`)**:
+  - Upgraded `[data-app-action-timeline-scroll]` and `.thread-scroll-container` scrollbars to a `10px` track with `border: 2px solid transparent; background-clip: content-box;` on the thumb, preserving the crisp `6px` pill while separating it cleanly `2px` clear of the right `Summary` divider and bottom viewport edge, and expanded the automated `node:test` suite to **49 passing tests**.
+
 ## [6.2.0] - 2026-12-19
 
 ### OpenAI Codex `26.1215` / `26.1216` Full Compatibility & 1:1 `suzhe-graphite v1.7.15` Flagship Parity

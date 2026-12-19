@@ -637,3 +637,13 @@ test("React 19 ViewTransition zero-snapshot fast-path, nested CSS placeholder, S
     assert.ok(cleanIdx > 0 && tryIdx > cleanIdx, `${modFile} must register onClean before initial sync kick`);
   }
 });
+
+test("thread scroll footer and fades preserve unoccluded scrollbar lane with inset thumb breathing room", () => {
+  assert.match(css, /\.footer-A8ZvKV\s*\{[^}]*background-color:\s*transparent\s*!important[^}]*background-image:\s*none\s*!important/);
+  assert.match(css, /\[data-thread-scroll-footer\]\s*\{[^}]*background-color:\s*transparent\s*!important[^}]*background-size:\s*calc\(100% - 14px\)\s+100%\s*!important/);
+  assert.match(css, /\[data-thread-scroll-footer\]::before\s*\{[^}]*inset-inline-start:\s*0\s*!important[^}]*inset-inline-end:\s*14px\s*!important/);
+  assert.match(css, /\[data-app-shell-fade="true"\]\s*\{[^}]*inset-inline-end:\s*14px\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[data-app-action-timeline-scroll\]\s+\[data-thread-scroll-footer\],\s*html\[data-theme="light"\]\s+\.footer-A8ZvKV\s*>\s*\[data-thread-scroll-footer\]\s*\{[^}]*background-color:\s*transparent\s*!important[^}]*linear-gradient\(#FAF9F6,\s*#FAF9F6\)\s*!important/);
+  assert.match(css, /\[data-app-action-timeline-scroll\]::-webkit-scrollbar,\s*\.thread-scroll-container::-webkit-scrollbar\s*\{[^}]*width:\s*10px/);
+  assert.match(css, /\[data-app-action-timeline-scroll\]::-webkit-scrollbar-thumb,\s*\.thread-scroll-container::-webkit-scrollbar-thumb\s*\{[^}]*border:\s*2px solid transparent;[^}]*background-clip:\s*content-box/);
+});

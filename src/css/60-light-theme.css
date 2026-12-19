@@ -168,7 +168,8 @@ html[data-theme="light"] [data-app-shell-fade="true"] {
 
 html[data-theme="light"] [data-app-action-timeline-scroll] [data-thread-scroll-footer],
 html[data-theme="light"] .footer-A8ZvKV > [data-thread-scroll-footer] {
-  background-color: #FAF9F6 !important;
+  background-color: transparent !important;
+  background-image: linear-gradient(#FAF9F6, #FAF9F6) !important;
 }
 
 html[data-theme="light"] [data-app-action-timeline-scroll] [data-thread-scroll-footer]::before,
@@ -202,6 +203,7 @@ html[data-theme="light"] .ModelList-I4a0SH:hover::-webkit-scrollbar-thumb {
 }
 
 html[data-theme="light"] [data-app-action-timeline-scroll]::-webkit-scrollbar-thumb,
+html[data-theme="light"] .thread-scroll-container::-webkit-scrollbar-thumb,
 html[data-theme="light"] [data-composer-body]::-webkit-scrollbar-thumb,
 html[data-theme="light"] [role="menu"]::-webkit-scrollbar-thumb,
 html[data-theme="light"] [data-radix-menu-content]::-webkit-scrollbar-thumb,
@@ -224,6 +226,7 @@ html[data-theme="light"] .cd-txt-modal-pre::-webkit-scrollbar-thumb {
 }
 
 html[data-theme="light"] [data-app-action-timeline-scroll]::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] .thread-scroll-container::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] [data-app-action-sidebar-scroll]::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .Navigation-bibgtK::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] [data-sidebar-navigation-root]::-webkit-scrollbar-thumb:hover,
