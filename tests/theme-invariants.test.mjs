@@ -4,6 +4,8 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
+import { SCROLLBAR_AUDIT_EXPR, collectBenchWarnings } from "../tools/perf/bench.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -644,6 +646,304 @@ test("thread scroll footer and fades preserve unoccluded scrollbar lane with ins
   assert.match(css, /\[data-thread-scroll-footer\]::before\s*\{[^}]*inset-inline-start:\s*0\s*!important[^}]*inset-inline-end:\s*14px\s*!important/);
   assert.match(css, /\[data-app-shell-fade="true"\]\s*\{[^}]*inset-inline-end:\s*14px\s*!important/);
   assert.match(css, /html\[data-theme="light"\]\s+\[data-app-action-timeline-scroll\]\s+\[data-thread-scroll-footer\],\s*html\[data-theme="light"\]\s+\.footer-A8ZvKV\s*>\s*\[data-thread-scroll-footer\]\s*\{[^}]*background-color:\s*transparent\s*!important[^}]*linear-gradient\(#FAF9F6,\s*#FAF9F6\)\s*!important/);
-  assert.match(css, /\[data-app-action-timeline-scroll\]::-webkit-scrollbar,\s*\.thread-scroll-container::-webkit-scrollbar\s*\{[^}]*width:\s*10px/);
-  assert.match(css, /\[data-app-action-timeline-scroll\]::-webkit-scrollbar-thumb,\s*\.thread-scroll-container::-webkit-scrollbar-thumb\s*\{[^}]*border:\s*2px solid transparent;[^}]*background-clip:\s*content-box/);
+  assert.match(css, /\[data-app-action-timeline-scroll\]::-webkit-scrollbar,\s*\.thread-scroll-container::-webkit-scrollbar,\s*\[data-app-action-review-scroll\]::-webkit-scrollbar\s*\{[^}]*width:\s*10px/);
+  assert.match(css, /\[data-app-action-timeline-scroll\]::-webkit-scrollbar-thumb,\s*\.thread-scroll-container::-webkit-scrollbar-thumb,\s*\[data-app-action-review-scroll\]::-webkit-scrollbar-thumb\s*\{[^}]*border:\s*2px solid transparent;[^}]*background-clip:\s*content-box/);
+  assert.match(css, /\[data-app-shell-frame\]\[data-app-shell-page-sidebar="true"\]\s+\[data-thread-scroll-footer\]\s+\[data-composer-placement="thread"\]/);
+  assert.match(css, /aside\[data-app-shell-focus-area="right-panel"\]\s+\[data-thread-scroll-footer\]\s+\[data-composer-placement="thread"\]/);
+  assert.match(css, /aside\[data-pip-obstacle="thread-summary-panel"\]\s+\[data-radix-scroll-area-viewport\]::-webkit-scrollbar[\s\S]*?display:\s*block\s*!important/);
+  assert.match(css, /html\[data-theme="light"\][\s\S]*?--cd-sb-thumb:\s*rgba\(26,\s*25,\s*24,\s*0\.16\)/);
+  assert.match(js, /syncShadowScrollbars/);
+  assert.match(js, /diffs-container, file-tree-container/);
+  assert.match(js, /adoptedStyleSheets/);
+});
+
+test("bench.mjs scrollbarLane live DOM audit passes clean LTR/RTL states and catches footer, fade, and overlay occlusions", () => {
+  const benchSrc = fs.readFileSync(path.join(root, "tools", "perf", "bench.mjs"), "utf8");
+  assert.match(benchSrc, /SCROLLBAR_AUDIT_EXPR/);
+  assert.match(benchSrc, /scrollbarLane/);
+  assert.match(benchSrc, /collectBenchWarnings/);
+
+  const makeEl = ({ tag = "DIV", cls = "", attrs = {}, rect, style = {}, pseudos = {}, offsetWidth, clientWidth }) => {
+    const el = {
+      tagName: tag,
+      className: cls,
+      attrs,
+      isConnected: true,
+      parentElement: null,
+      children: [],
+      offsetWidth: offsetWidth ?? rect.width,
+      clientWidth: clientWidth ?? rect.width,
+      _style: style,
+      _pseudos: pseudos,
+      _order: 0,
+      hasAttribute: (k) => Object.prototype.hasOwnProperty.call(attrs, k),
+      getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+      getBoundingClientRect: () => ({
+        left: rect.x,
+        top: rect.y,
+        width: rect.width,
+        height: rect.height,
+        right: rect.x + rect.width,
+        bottom: rect.y + rect.height
+      }),
+      contains(target) {
+        if (target === this) return true;
+        return this.children.some((c) => c.contains(target));
+      },
+      compareDocumentPosition(other) {
+        return other._order > this._order ? 4 : 2;
+      },
+      matches(sel) {
+        return sel.split(",").some((part) => {
+          const s = part.trim();
+          if (s === "*") return true;
+          if (s.startsWith(".")) return this.className.split(/\s+/).includes(s.slice(1));
+          const am = s.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/);
+          if (am) {
+            if (!this.hasAttribute(am[1])) return false;
+            return am[2] === undefined || this.getAttribute(am[1]) === am[2];
+          }
+          return false;
+        });
+      },
+      querySelectorAll(sel) {
+        const out = [];
+        const walk = (node) => {
+          for (const c of node.children) {
+            if (c.matches(sel)) out.push(c);
+            walk(c);
+          }
+        };
+        walk(this);
+        return out;
+      }
+    };
+    return el;
+  };
+
+  const attach = (parent, child) => {
+    child.parentElement = parent;
+    parent.children.push(child);
+    return child;
+  };
+
+  const runAuditScenario = ({
+    dir = "ltr",
+    hasTimeline = true,
+    footerStyle = {},
+    footerBeforeStyle = {},
+    footerWrapStyle = {},
+    composerRect = null,
+    topFadeRect = null,
+    extraChild = null
+  } = {}) => {
+    const docEl = makeEl({ tag: "HTML", rect: { x: 0, y: 0, width: 1920, height: 1032 }, style: { direction: dir } });
+    const body = attach(docEl, makeEl({ tag: "BODY", rect: { x: 0, y: 0, width: 1920, height: 1032 }, style: {} }));
+    const activePage = attach(
+      body,
+      makeEl({ attrs: { "data-app-shell-active-page": "true" }, rect: { x: 261, y: 43, width: 1359, height: 989 } })
+    );
+    const group = attach(activePage, makeEl({ cls: "group/thread-scroll-layout", rect: { x: 261, y: 43, width: 1359, height: 989 } }));
+
+    if (hasTimeline) {
+      const backing = attach(
+        group,
+        makeEl({
+          attrs: { "data-app-shell-surface-backing": "true" },
+          rect: { x: 261, y: 43, width: 1359, height: 989 },
+          style: { position: "absolute", backgroundColor: "rgb(25, 25, 25)", backgroundImage: "none", opacity: "1", zIndex: "0" }
+        })
+      );
+      void backing;
+      const sc = attach(
+        group,
+        makeEl({
+          cls: "thread-scroll-container",
+          attrs: { "data-app-action-timeline-scroll": "true" },
+          rect: { x: 261, y: 43, width: 1359, height: 989 },
+          offsetWidth: 1359,
+          clientWidth: 1339,
+          style: { direction: dir, scrollbarGutter: "stable both-edges", position: "static" }
+        })
+      );
+      const wrap = attach(
+        sc,
+        makeEl({
+          cls: "footer-A8ZvKV",
+          rect: { x: 261, y: 940, width: 1359, height: 92 },
+          style: {
+            position: "absolute",
+            backgroundColor: "rgba(0, 0, 0, 0)",
+            backgroundImage: "none",
+            opacity: "1",
+            zIndex: "20",
+            ...footerWrapStyle
+          }
+        })
+      );
+      const footerEl = attach(
+        wrap,
+        makeEl({
+          attrs: { "data-thread-scroll-footer": "true" },
+          rect: { x: 261, y: 940, width: 1359, height: 92 },
+          style: {
+            position: "relative",
+            backgroundColor: "rgba(0, 0, 0, 0)",
+            backgroundImage: "linear-gradient(rgb(25, 25, 25), rgb(25, 25, 25))",
+            backgroundRepeat: "no-repeat",
+            backgroundPosition: dir === "rtl" ? "100% 0px" : "0px 0px",
+            backgroundSize: "calc(100% - 14px) 100%",
+            opacity: "1",
+            ...footerStyle
+          },
+          pseudos: {
+            "::before": {
+              content: '""',
+              display: "block",
+              position: "absolute",
+              left: dir === "rtl" ? "14px" : "0px",
+              right: dir === "rtl" ? "0px" : "14px",
+              width: "1345px",
+              height: "22px",
+              opacity: "1",
+              backgroundColor: "rgba(0, 0, 0, 0)",
+              backgroundImage: "linear-gradient(rgba(25, 25, 25, 0), rgb(25, 25, 25))",
+              ...footerBeforeStyle
+            },
+            "::after": {
+              content: '""',
+              display: "block",
+              position: "static",
+              height: "16px",
+              opacity: "1",
+              backgroundColor: "rgba(0, 0, 0, 0)",
+              backgroundImage: "none"
+            }
+          }
+        })
+      );
+      attach(
+        footerEl,
+        makeEl({
+          attrs: { "data-composer-layout": "true" },
+          rect: composerRect || { x: dir === "rtl" ? 560 : 550, y: 950, width: 765, height: 44 },
+          style: {
+            position: "relative",
+            backgroundColor: "rgb(48, 48, 48)",
+            opacity: "1"
+          }
+        })
+      );
+      if (extraChild) attach(sc, extraChild);
+      attach(
+        group,
+        makeEl({
+          attrs: { "data-app-shell-fade": "true" },
+          rect: topFadeRect || { x: dir === "rtl" ? 275 : 261, y: 43, width: 1345, height: 22 },
+          style: {
+            position: "absolute",
+            backgroundColor: "rgba(0, 0, 0, 0)",
+            backgroundImage: "linear-gradient(rgb(25, 25, 25), rgba(25, 25, 25, 0))",
+            opacity: "1",
+            zIndex: "10"
+          }
+        })
+      );
+    }
+
+    let order = 0;
+    const assignOrder = (n) => {
+      n._order = ++order;
+      for (const c of n.children) assignOrder(c);
+    };
+    assignOrder(docEl);
+
+    const sandbox = {
+      document: {
+        documentElement: docEl,
+        body,
+        querySelectorAll: (sel) => docEl.querySelectorAll(sel)
+      },
+      getComputedStyle: (el, pseudo) => {
+        if (pseudo) return (el._pseudos && el._pseudos[pseudo]) || { content: "none" };
+        return {
+          display: "block",
+          visibility: "visible",
+          opacity: "1",
+          position: "static",
+          zIndex: "auto",
+          backgroundColor: "rgba(0, 0, 0, 0)",
+          backgroundImage: "none",
+          backgroundRepeat: "repeat",
+          backgroundSize: "auto",
+          backgroundPosition: "0px 0px",
+          ...el._style
+        };
+      }
+    };
+    return vm.runInNewContext(SCROLLBAR_AUDIT_EXPR, sandbox);
+  };
+
+  const baseOk = {
+    insertionMs: { body: 0.2, timeline: 1.5 },
+    audit: { hasSelfClean: true, activeBlurs: 0, cdInlineVarsOnBody: 0, cdInlineVarsOnRoot: 0, focusRulesParked: 20, spriteSheetsLoaded: 0 },
+    idle: { largestRecalcElements: 100 }
+  };
+
+  const cleanLtr = runAuditScenario({ dir: "ltr" });
+  assert.equal(cleanLtr.present, true);
+  assert.equal(cleanLtr.trackWidth, 10);
+  assert.equal(cleanLtr.issues.length, 0);
+  assert.equal(cleanLtr.footer.effectiveClearance, 14);
+  assert.equal(cleanLtr.footerBefore.clearance, 14);
+  assert.equal(cleanLtr.topFade.effectiveClearance, 14);
+  assert.deepEqual(collectBenchWarnings({ ...baseOk, scrollbarLane: cleanLtr }), []);
+
+  const cleanRtl = runAuditScenario({ dir: "rtl" });
+  assert.equal(cleanRtl.present, true);
+  assert.equal(cleanRtl.issues.length, 0);
+  assert.deepEqual(collectBenchWarnings({ ...baseOk, scrollbarLane: cleanRtl }), []);
+
+  const v620Regression = runAuditScenario({
+    footerStyle: { backgroundColor: "rgb(25, 25, 25)", backgroundImage: "none", backgroundSize: "auto" },
+    footerBeforeStyle: { right: "0px", width: "1359px" }
+  });
+  assert.equal(v620Regression.issues.length, 2);
+  assert.match(v620Regression.issues[0], /\[data-thread-scroll-footer\].*solid backgroundColor/);
+  assert.match(v620Regression.issues[1], /\[data-thread-scroll-footer\]::before.*intrudes/);
+  assert.equal(collectBenchWarnings({ ...baseOk, scrollbarLane: v620Regression }).length, 2);
+
+  const topFadeRegression = runAuditScenario({
+    topFadeRect: { x: 261, y: 43, width: 1359, height: 22 }
+  });
+  assert.equal(topFadeRegression.issues.length, 1);
+  assert.match(topFadeRegression.issues[0], /\[data-app-shell-fade="true"\]/);
+
+  const rtlAnchorRegression = runAuditScenario({
+    dir: "rtl",
+    footerStyle: { backgroundPosition: "0px 0px" }
+  });
+  assert.equal(rtlAnchorRegression.issues.length, 1);
+  assert.match(rtlAnchorRegression.issues[0], /\[data-thread-scroll-footer\].*backgroundImage intrudes/);
+
+  const unknownOverlay = runAuditScenario({
+    extraChild: makeEl({
+      cls: "futureBottomCurtain",
+      rect: { x: 261, y: 950, width: 1359, height: 82 },
+      style: { position: "absolute", backgroundColor: "rgb(25, 25, 25)", opacity: "1", zIndex: "15" }
+    })
+  });
+  assert.equal(unknownOverlay.issues.length, 1);
+  assert.match(unknownOverlay.issues[0], /futureBottomCurtain/);
+
+  const composerEncroach = runAuditScenario({
+    composerRect: { x: 265, y: 900, width: 1353, height: 96 }
+  });
+  assert.equal(composerEncroach.issues.length, 1);
+  assert.match(composerEncroach.issues[0], /composer\(/);
+
+  const homeSkip = runAuditScenario({ hasTimeline: false });
+  assert.equal(homeSkip.present, false);
+  assert.equal(homeSkip.issues.length, 0);
+  assert.deepEqual(collectBenchWarnings({ ...baseOk, scrollbarLane: homeSkip }), []);
 });

@@ -2,6 +2,18 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.2.2] - 2026-12-19
+
+### Split-Pane Composer Clearance, Unified Diff/Shadow-DOM & Summary Scrollbars, and Live `bench.mjs` Scrollbar Lane Gate
+- **Eliminated Split-Pane (`< 620px`) Stacked Composer Scrollbar Overlap (`src/css/30-composer-and-home.css`)**:
+  - Extended `width: 100%; max-width: 100%; margin-inline: 0;` from trailing Summary panels to `[data-app-shell-frame][data-app-shell-page-sidebar="true"]` and `aside[data-app-shell-focus-area="right-panel"]`, restoring a crisp `16px` right gap between the narrowed left Stacked Composer and the vertical scrollbar thumb (`0px` collision in Dark & Warm Paper Light).
+- **Unified `Diff` (`Changes`), Shadow-DOM Code/File-Tree & `Summary` Floating Scrollbars (`src/css/00-tokens-and-base.css`, `src/css/10-titlebar-and-sidebar.css`, `src/css/60-light-theme.css`, `src/js/10-shell-and-sidebar.js`, `src/js/70-observer-and-cleanup.js`)**:
+  - Upgraded `[data-app-action-review-scroll]` from native `thin` grey chrome to a `10px` track + `2px` transparent inset pill (`6px` visible thumb, `2px` clear of the `Changed files` divider, `0px` sticky header overlap).
+  - Attached one shared `CSSStyleSheet` via `adoptedStyleSheets` (with `:root` `--cd-sb-thumb` / `--cd-sb-thumb-hover` inheritance and full `onClean` teardown) to open `<diffs-container>` and `<file-tree-container>` shadow roots, eliminating `15px` Windows `◀ ▶` horizontal scrollbar arrows across every diff card and file tree.
+  - Restored hover-reveal `10px` / `2px`-inset floating scrollbars on docked `Summary` (`aside[data-pip-obstacle="thread-summary-panel"]`) and floating `Summary` popovers without conflicting with other Radix ScrollAreas.
+- **Automated Live `scrollbarLane` Occlusion Gate in `tools/perf/bench.mjs` & 50/50 Passing Tests (`tools/perf/bench.mjs`, `tests/theme-invariants.test.mjs`)**:
+  - Added `SCROLLBAR_AUDIT_EXPR` and `collectBenchWarnings()` to `tools/perf/bench.mjs`, auditing footer wrapper transparency, clipped `[data-thread-scroll-footer]` fills (LTR & RTL), `::before`/`::after` fade clearance, `[data-composer-layout]` clearance, `[data-app-shell-fade="true"]`, and all foreground positioned overlays on every live bench run; backed by 8 behavioral regression scenarios expanding the `node:test` suite to **50/50 passing tests**.
+
 ## [6.2.1] - 2026-12-19
 
 ### Thread Scrollbar Unoccluded Lane & Inset Breathing Room (Dark & Warm Paper Light)

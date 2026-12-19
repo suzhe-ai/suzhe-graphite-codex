@@ -26,6 +26,8 @@ html[data-theme="light"] {
   --cd-accent-hover: #B25232;
   --cd-accent-active: #9E4629;
   --cd-accent-dot: #C6613F;
+  --cd-sb-thumb: rgba(26, 25, 24, 0.16);
+  --cd-sb-thumb-hover: rgba(26, 25, 24, 0.30);
   --cd-link: #1D5FA7;
   --cd-link-hover: #144A86;
   --cd-good: #2E7D4A;
@@ -204,6 +206,7 @@ html[data-theme="light"] .ModelList-I4a0SH:hover::-webkit-scrollbar-thumb {
 
 html[data-theme="light"] [data-app-action-timeline-scroll]::-webkit-scrollbar-thumb,
 html[data-theme="light"] .thread-scroll-container::-webkit-scrollbar-thumb,
+html[data-theme="light"] [data-app-action-review-scroll]::-webkit-scrollbar-thumb,
 html[data-theme="light"] [data-composer-body]::-webkit-scrollbar-thumb,
 html[data-theme="light"] [role="menu"]::-webkit-scrollbar-thumb,
 html[data-theme="light"] [data-radix-menu-content]::-webkit-scrollbar-thumb,
@@ -227,6 +230,7 @@ html[data-theme="light"] .cd-txt-modal-pre::-webkit-scrollbar-thumb {
 
 html[data-theme="light"] [data-app-action-timeline-scroll]::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .thread-scroll-container::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] [data-app-action-review-scroll]::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] [data-app-action-sidebar-scroll]::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .Navigation-bibgtK::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] [data-sidebar-navigation-root]::-webkit-scrollbar-thumb:hover,
@@ -250,6 +254,23 @@ html[data-theme="light"] .Source-kILllF::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .TableScroller-ZhMTLB::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .settings-dialog-content::-webkit-scrollbar-thumb:hover,
 html[data-theme="light"] .cd-txt-modal-pre::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(26, 25, 24, 0.30) !important;
+}
+
+html[data-theme="light"] aside[data-pip-obstacle="thread-summary-panel"] [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb,
+html[data-theme="light"] [data-pip-obstacle="thread-summary-panel-popover"] [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb {
+  background-color: transparent !important;
+}
+
+html[data-theme="light"] aside[data-pip-obstacle="thread-summary-panel"]:hover [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb,
+html[data-theme="light"] aside[data-pip-obstacle="thread-summary-panel"] [data-radix-scroll-area-viewport]:hover::-webkit-scrollbar-thumb,
+html[data-theme="light"] [data-pip-obstacle="thread-summary-panel-popover"]:hover [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb,
+html[data-theme="light"] [data-pip-obstacle="thread-summary-panel-popover"] [data-radix-scroll-area-viewport]:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(26, 25, 24, 0.16) !important;
+}
+
+html[data-theme="light"] aside[data-pip-obstacle="thread-summary-panel"] [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover,
+html[data-theme="light"] [data-pip-obstacle="thread-summary-panel-popover"] [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb:hover {
   background-color: rgba(26, 25, 24, 0.30) !important;
 }
 

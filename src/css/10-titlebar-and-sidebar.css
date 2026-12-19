@@ -191,6 +191,11 @@ aside[data-pip-obstacle="thread-summary-panel"] {
   font-family: var(--cd-sans) !important;
 }
 
+aside[data-pip-obstacle="thread-summary-panel"] > div {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
 [data-app-shell-titlebar="true"] > div.border-s {
   height: 43px !important;
   border-bottom: 1px solid var(--cd-border-subtle) !important;

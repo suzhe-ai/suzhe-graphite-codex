@@ -61,7 +61,9 @@ html[dir="rtl"] .footer-A8ZvKV > [data-thread-scroll-footer] {
   box-sizing: border-box !important;
 }
 
-[data-app-shell-frame][data-app-shell-trailing-sidebar-visible="true"] [data-thread-scroll-footer] [data-composer-placement="thread"] {
+[data-app-shell-frame][data-app-shell-trailing-sidebar-visible="true"] [data-thread-scroll-footer] [data-composer-placement="thread"],
+[data-app-shell-frame][data-app-shell-page-sidebar="true"] [data-thread-scroll-footer] [data-composer-placement="thread"],
+aside[data-app-shell-focus-area="right-panel"] [data-thread-scroll-footer] [data-composer-placement="thread"] {
   width: 100% !important;
   max-width: 100% !important;
   margin-inline: 0 !important;

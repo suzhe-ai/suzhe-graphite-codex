@@ -532,6 +532,14 @@
               dPop = true;
               queuePopMicro();
             }
+            if (
+              n.tagName === "DIFFS-CONTAINER" ||
+              n.tagName === "FILE-TREE-CONTAINER" ||
+              (n.firstElementChild && n.querySelector && n.querySelector("diffs-container, file-tree-container"))
+            ) {
+              dShell = true;
+              any = true;
+            }
           }
         }
         const z = classifyZone(el);

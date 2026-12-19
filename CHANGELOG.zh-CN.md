@@ -2,6 +2,18 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.2.2] - 2026-12-19
+
+### 修复分屏堆叠输入框压轨、统一 Diff / Shadow DOM / Summary 悬浮滚动条并上线 `bench.mjs` 滚动条零遮挡体检
+- **修复右侧分屏态左栏（`< 620px`）堆叠输入框压住滚动条（`src/css/30-composer-and-home.css`）**：
+  - 将 `[data-thread-scroll-footer] [data-composer-placement="thread"]` 的零负外边距规则同步覆盖至 `[data-app-shell-frame][data-app-shell-page-sidebar="true"]` 与 `aside[data-app-shell-focus-area="right-panel"]`，彻底消除分屏后 `-16px` 溢出切割左栏滑块的问题，深浅双色稳定保留 **`16px`** 右侧净空。
+- **统一 `Diff`（`Changes`）、Shadow DOM 代码/文件树与 `Summary` 悬浮滚动条（`src/css/00-tokens-and-base.css`、`src/css/10-titlebar-and-sidebar.css`、`src/css/60-light-theme.css`、`src/js/10-shell-and-sidebar.js`、`src/js/70-observer-and-cleanup.js`）**：
+  - `[data-app-action-review-scroll]` 由原生 `thin` 灰轨升级为 `10px` 轨道 + `2px` 透明边距悬浮胶囊，与右侧 `Changed files` 分隔线保持 `2px` 呼吸距。
+  - 通过单实例共享 `CSSStyleSheet`（`adoptedStyleSheets` + `:root` `--cd-sb-thumb` / `--cd-sb-thumb-hover` 继承 + `onClean` 无损拆卸）接管 `<diffs-container>` 与 `<file-tree-container>` Shadow DOM，彻底消除 Diff 代码区 `15px` Windows 左右箭头滚动条，全区统一为 `10px` 悬浮胶囊并 `0ms` 跟随深浅切换。
+  - 为固定 `Summary` 侧栏与浮动 `Summary` 弹窗恢复悬停浮现的 `10px` + `2px` 悬浮滚动条，不与其它 Radix ScrollArea 产生双轨冲突。
+- **`tools/perf/bench.mjs` 上线实时 `scrollbarLane` 零遮挡门禁与 50/50 自动化单测（`tools/perf/bench.mjs`、`tests/theme-invariants.test.mjs`）**：
+  - 新增 `SCROLLBAR_AUDIT_EXPR` 与 `collectBenchWarnings()`，每次实机压测自动审计底栏外层、`[data-thread-scroll-footer]` 裁切填充（兼容 LTR/RTL）、`::before`/`::after` 渐隐、分屏输入框净空、顶部渐隐与全部前景定位层；配套 8 组正反例行为测试，自动化 `node:test` 套件扩充至 **50 项全绿**。
+
 ## [6.2.1] - 2026-12-19
 
 ### 修复对话滚动条底端被底栏渐隐截断并优化悬浮呼吸边距（深浅双色）
