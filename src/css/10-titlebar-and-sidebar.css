@@ -548,7 +548,7 @@ html[data-cd-settings-page="1"] [data-app-shell-titlebar="true"] {
   contain: layout style paint !important;
 }
 
-aside.app-shell-left-panel button:not(.LoadingIndicator-w0ICuC):not(.LoadingIndicator-KBHURR):not(.LoadingIndicator-LKr2My):not(.LoadingIndicator-FXNvCq):not(.LoadingIndicator-IjpGh_):not(.LoadingIndicator-x_IkIz):not(.LoadingIndicator-eLPyAx):not(.LoadingIndicator-xL4_Ck):not(.LoadingIndicator-POR5MP):not(.LoadingIndicator-ptsUWg):not(.LoadingIndicator-X5dJcw):not([data-loading-indicator]),
+aside.app-shell-left-panel button:not(:where(.LoadingIndicator-w0ICuC, .LoadingIndicator-KBHURR, .LoadingIndicator-LKr2My, .LoadingIndicator-FXNvCq, .LoadingIndicator-IjpGh_, .LoadingIndicator-x_IkIz, .LoadingIndicator-eLPyAx, .LoadingIndicator-xL4_Ck, .LoadingIndicator-POR5MP, .LoadingIndicator-ptsUWg, .LoadingIndicator-X5dJcw, [data-loading-indicator])),
 aside.app-shell-left-panel a {
   transition: none !important;
 }

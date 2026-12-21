@@ -857,8 +857,9 @@ const connectBrowserSession = async () => {
 
     const handleAutoAttached = async (sid, ti, waiting) => {
       let stillWaiting = Boolean(waiting);
+      const matched = Boolean(ti && ti.type === "page" && isCodexPageUrl(ti.url) && ti.targetId && sid);
       try {
-        if (ti && ti.type === "page" && isCodexPageUrl(ti.url) && ti.targetId && sid) {
+        if (matched) {
           let entry = sessionsByTarget.get(ti.targetId);
           if (!entry) {
             entry = { sessionId: sid, docScriptId: "", pageEnabled: false, rev: "", attaching: false };
@@ -888,6 +889,9 @@ const connectBrowserSession = async () => {
       } finally {
         if (stillWaiting && sid) {
           await rpc.call("Runtime.runIfWaitingForDebugger", {}, sid).catch(() => {});
+        }
+        if (!matched && sid) {
+          await rpc.call("Target.detachFromTarget", { sessionId: sid }).catch(() => {});
         }
       }
     };

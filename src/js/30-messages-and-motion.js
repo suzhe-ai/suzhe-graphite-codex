@@ -1044,6 +1044,7 @@
         }
       };
       const onPointerScroll = (ev) => {
+        if (ev.target !== vp) return;
         const r = vp.getBoundingClientRect();
         if (ev.clientX >= r.right - 22 && ev.clientX <= r.right + 4) {
           cancelSendFollow();

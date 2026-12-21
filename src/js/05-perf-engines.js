@@ -20,7 +20,8 @@
       heightAnimsSkipped: 0,
       viewTransitionsBypassed: 0,
       getAnimsBypassed: 0,
-      platformRulesParked: 0
+      platformRulesParked: 0,
+      presetRulesParked: 0
     });
     window.__cdSelOpt = perfStats;
 
@@ -100,6 +101,7 @@
     const focusRecords = [];
     const globalInvRecords = [];
     const rtlRecords = [];
+    const presetRecords = [];
     const animTlRecords = [];
     const blurRecords = [];
     const blurOrigCss = new WeakMap();
@@ -181,7 +183,8 @@
       if (/^&:has\(:active\)$/.test(sel.trim())) return true;
       if (/\.ViewControls-Qvy4rg:has\(\s*>\s*\.HeaderShortcuts-bZb9rG/.test(sel)) return true;
       if (/\.PendingHomeComposer-IU69SR:not\(:has\(/.test(sel)) return true;
-      if (/data-flight-|Passengers-|adjustmentImage-|markerContainer-|data-d-component|data-d-stream-run|data-d-container=|data-d-dividers|data-d-marker|Content-pbFzlL:has\(|mapboxgl-|popcorn-/.test(sel)) return true;
+      if (/data-flight-|Passengers-|data-d-component|data-d-stream-run|data-d-container=|data-d-dividers|data-d-marker|Content-pbFzlL:has\(|mapboxgl-|data-stripe-checkout-dialog/.test(sel)) return true;
+      if (/\.group-lJOwIE\s+:where\(span,\s*div\)\):has\(/.test(sel)) return true;
       if (/^body:has\(\.business-nudge-card\)/i.test(sel.trim())) return true;
       if (/space-preview-paper:has\(\s*>\s*div\[inert\]\)/i.test(sel)) return true;
       if (/^&:not\(:has\(button:active\)\)$/i.test(sel.trim()) || /SelectControl-HYlymt.*:not\(:has\(button:active\)\)/.test(sel)) return true;
@@ -211,7 +214,7 @@
       if (/\.shell-yWQKe6.*:has\(\.(?:navigation-AqGYXP|viewControls-ty6WO3):empty\)|\.filterTags-NLxoNh:has\(\s*>\s*:empty\)/.test(sel)) return true;
       if (/\.has-\\\[(?:\\>div\\:empty|\\>span\\:empty|\\>\\:first-child\\:empty|\\>\\:nth-child\\\(2\\\)\\:empty|\\\[data-markdown-text-style)/.test(sel)) return true;
       if (
-        /shopping-product|vto-product|bank-verification|contact-setup|email-shortcut|paired-messaging|slack-approval|realtime-voice-thread|shop-overlay|homepage-takeover|sites-project-mention|home-composer-centered|home-composer-thread-row|DockedFooter-|sweptChevron-|outgoing-cTXAGH|hoverActions-JZ2s9O|row-_z4Vo0|divider-nxTXf9|interactive-JJMtbj|editor-jMsqTn|content-mUPWP6|shell-yWQKe6|portal-USoYOs|pane-sTypMG|header-LjJHnp|ProseMirror-selectednode|compactMessageBubble-|feedCard-|previewSpace-|Root-MhaajB\[data-css-animations="true"\]:has|Container-qxn8NG|data-business-pricing|data-orbit-|message-bubble|SingleLineFooter-|ComposerModeSurface-|CompactInput-|data-fit-line|paused-v43S9o|data-d-image-loading|data-d-progressive-settled|LoadingSurface-|Trigger-j_CzXe|eventBody-W4_R3X:has\(|PagePanels-WnO_fz|PageContent-kBHDbu|PageDocument-xcjcX8|PageTemplateThumbnail-vNCuLD|data-composer-surface-variant="inline"|toolbarButton-QocCA7|toolbarContents-ul3XSD:has\(|data-inspector-field-label|sections-k_RIHc\s*>|footer-F4J4X0:has\(|browseApps-HVmN6s\s+:has\(|data-facepile-avatar|spaceMembers-djoYzo:has\(|flatHome-cqAotE\s+\[data-sticky\]|standalone-WBQC54\s+\[data-sticky\]/.test(
+        /shopping-product|vto-product|bank-verification|contact-setup|email-shortcut|paired-messaging|slack-approval|realtime-voice-thread|shop-overlay|homepage-takeover|sites-project-mention|home-composer-centered|home-composer-thread-row|DockedFooter-|sweptChevron-|outgoing-cTXAGH|hoverActions-JZ2s9O|row-_z4Vo0|divider-nxTXf9|interactive-JJMtbj|editor-jMsqTn|content-mUPWP6|shell-yWQKe6|portal-USoYOs|pane-sTypMG|header-LjJHnp|ProseMirror-selectednode|compactMessageBubble-|feedCard-|previewSpace-|Root-MhaajB\[data-css-animations="true"\]:has|Container-qxn8NG|data-business-pricing|data-orbit-|message-bubble|SingleLineFooter-|ComposerModeSurface-|CompactInput-|data-fit-line|paused-v43S9o|data-d-image-loading|data-d-progressive-settled|LoadingSurface-|Trigger-j_CzXe|eventBody-W4_R3X:has\(|PageTemplateThumbnail-vNCuLD|data-composer-surface-variant="inline"|toolbarButton-QocCA7|data-inspector-field-label|sections-k_RIHc\s*>|footer-F4J4X0:has\(|browseApps-HVmN6s\s+:has\(|data-facepile-avatar|spaceMembers-djoYzo:has\(|flatHome-cqAotE\s+\[data-sticky\]|standalone-WBQC54\s+\[data-sticky\]/.test(
           sel
         )
       ) {
@@ -288,12 +291,30 @@
       return false;
     };
 
+    const extractAppearancePresets = (sel) => {
+      if (!sel || !sel.includes("data-appearance-preset=")) return null;
+      const parts = splitTop(sel);
+      if (!parts.length) return null;
+      const all = [];
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        if (!p.includes("data-appearance-preset=") || p.includes(":not([data-appearance-preset")) return null;
+        const ms = p.match(/\[data-appearance-preset=["']?([a-z0-9_-]+)["']?\]/gi);
+        if (!ms || !ms.length) return null;
+        for (let j = 0; j < ms.length; j++) {
+          const val = ms[j].replace(/^\[data-appearance-preset=["']?/i, "").replace(/["']?\]$/, "");
+          if (val && !all.includes(val)) all.push(val);
+        }
+      }
+      return all.length ? all : null;
+    };
+
     const isScrollAnimTimelineRule = (r) => {
       const sel = r.selectorText || "";
       const txt = (r.style && r.style.cssText) || "";
       const raw = r.cssText || "";
       if (!txt.includes("animation-timeline") && !raw.includes("animation-timeline")) return false;
-      return /vertical-scroll-fade-mask|horizontal-scroll-fade-mask|loading-shimmer-mask|FadeListDecoration-|LoadingResultsShimmer-|TableScroller-/.test(sel);
+      return /vertical-scroll-fade-mask|horizontal-scroll-fade-mask|loading-shimmer-mask|FadeListDecoration-|LoadingResultsShimmer-|TableScroller-|clipWindow-kCjn4E|clipContent-MB0qeA|heading-z8hCWE|StickyClipWindow-xQzHFl|StickyClipContent-uKy9dh/.test(sel);
     };
 
     const hasBackdropBlur = (r) => {
@@ -320,6 +341,11 @@
         if (r.selectorText) {
           if (isUnusedDirOrForced(r.selectorText)) {
             rtlRecords.push({ container, original: r.cssText, rule: r, parked: false });
+            continue;
+          }
+          const presets = extractAppearancePresets(r.selectorText);
+          if (presets) {
+            presetRecords.push({ container, original: r.cssText, rule: r, presets, parked: false });
             continue;
           }
           if (isGlobalHasInvalidator(r.selectorText)) {
@@ -726,6 +752,22 @@
       }
     };
 
+    const syncPresetRecords = () => {
+      const curPreset = (_rootEl && _rootEl.getAttribute("data-appearance-preset")) || "";
+      let pParked = 0;
+      for (let i = 0; i < presetRecords.length; i++) {
+        const rec = presetRecords[i];
+        const shouldPark = Boolean(curPreset && !rec.presets.includes(curPreset));
+        if (shouldPark && !rec.parked) {
+          if (swapTo(rec, getPlaceholder(rec.container))) rec.parked = true;
+        } else if (!shouldPark && rec.parked) {
+          if (swapTo(rec, rec.original)) rec.parked = false;
+        }
+        if (rec.parked) pParked++;
+      }
+      perfStats.presetRulesParked = pParked;
+    };
+
     const scanSheets = () => {
       if (window.__cdxPatchGen && _bus.gen && window.__cdxPatchGen !== _bus.gen) return;
       if (typeof _bus.isStyleQuiet === "function" && _bus.isStyleQuiet()) {
@@ -807,6 +849,7 @@
         }
         perfStats.focusRulesParked = parked;
       }
+      syncPresetRecords();
       if (optQueue.length) scheduleOpt();
     };
 
@@ -1295,6 +1338,10 @@
         if (rtlRecords[i].parked) swapTo(rtlRecords[i], rtlRecords[i].original);
       }
       rtlRecords.length = 0;
+      for (let i = presetRecords.length - 1; i >= 0; i--) {
+        if (presetRecords[i].parked) swapTo(presetRecords[i], presetRecords[i].original);
+      }
+      presetRecords.length = 0;
       for (let i = globalInvRecords.length - 1; i >= 0; i--) {
         if (globalInvRecords[i].parked) swapTo(globalInvRecords[i], globalInvRecords[i].original);
       }

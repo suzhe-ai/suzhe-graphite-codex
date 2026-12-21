@@ -321,8 +321,8 @@ test("enter-send critical path stays zero-reflow and lifts thread draft cleanly 
 });
 
 test("native anchor popover hosts stay transform-free and never inherit modal dialog styling", () => {
-  assert.match(css, /\[role="dialog"\]:not\(\[data-state="closed"\]\):not\(\[popover\]\):not\(\.anchorHost-Owt6x_\)/);
-  assert.match(css, /html\[data-theme="light"\]\s+\[role="dialog"\]:not\(\[popover\]\):not\(\.anchorHost-Owt6x_\)/);
+  assert.match(css, /\[role="dialog"\]:not\(:where\(\[data-state="closed"\],\s*\[popover\],\s*\.anchorHost-Owt6x_/);
+  assert.match(css, /html\[data-theme="light"\]\s+\[role="dialog"\]:not\(:where\(\[popover\],\s*\.anchorHost-Owt6x_/);
   assert.match(css, /\.anchorHost-Owt6x_,\s*\[popover\]\[role="dialog"\]\s*\{[^}]*transform:\s*none\s*!important/);
   assert.match(css, /\.anchorHost-Owt6x_\s*>\s*\.surface-tkBoA3/);
 });
@@ -373,7 +373,7 @@ test("code blocks stay single-surface and never inherit inline-code pill styles"
 test("singlebar titlebar preserves dynamic split-pane inset-inline-end and pads end controls cleanly", () => {
   assert.doesNotMatch(css, /\[data-app-shell-main-titlebar="true"\]\s*\{[^}]*inset-inline-end:\s*calc\(144px/);
   assert.match(css, /\[data-app-shell-header-slot="end"\]\s*>\s*\.col-span-full\s*\{[^}]*padding-inline-end:\s*148px\s*!important/);
-  assert.match(css, /\[data-radix-popper-content-wrapper\]\s*>\s*div:not\(\[role="tooltip"\]\):not\(\.Tooltip-sLfqIo\):not\(\.Tooltip-gfb6zR\)/);
+  assert.match(css, /\[data-radix-popper-content-wrapper\]\s*>\s*div:not\(:where\(\[role="tooltip"\],\s*\.Tooltip-sLfqIo,\s*\.Tooltip-gfb6zR/);
   assert.match(css, /\.Tooltip-gfb6zR[\s\S]*?border-radius:\s*8px\s*!important/);
   assert.match(css, /\.Shortcut-_ZbUNT[\s\S]*?margin-inline:\s*0\s*!important/);
   assert.match(css, /\.Tooltip-vqhien\s+\.-me-1\\\.75/);
@@ -577,7 +577,7 @@ test("React 19 ViewTransition zero-snapshot fast-path, nested CSS placeholder, S
   assert.match(js, /data-cd-summary-open/);
   assert.match(js, /--cd-summary-w/);
   assert.match(css, /view-transition-name:\s*none\s*!important/);
-  assert.match(css, /webview\.opacity-0[\s\S]*?content-visibility:\s*hidden\s*!important/);
+  assert.match(css, /webview\[inert\]\[aria-hidden="true"\][\s\S]*?content-visibility:\s*hidden\s*!important/);
   assert.match(css, /html\[data-cd-singlebar="1"\]\[data-cd-summary-open="1"\]\s+\[data-app-shell-titlebar="true"\]\s+\[data-app-shell-main-titlebar="true"\]/);
   assert.match(css, /html\[data-cd-singlebar="1"\]\s+\[data-app-shell-titlebar="true"\]\s*>\s*div\.border-s\s+h2[\s\S]*?padding-inline-end:\s*148px\s*!important/);
   assert.doesNotMatch(css, /html\[data-cd-home-page="1"\]\s+\[data-composer-layout\]/);
@@ -946,4 +946,54 @@ test("bench.mjs scrollbarLane live DOM audit passes clean LTR/RTL states and cat
   assert.equal(homeSkip.present, false);
   assert.equal(homeSkip.issues.length, 0);
   assert.deepEqual(collectBenchWarnings({ ...baseOk, scrollbarLane: homeSkip }), []);
+});
+
+test("Transparent popup overlays (Browser comment / compact-window / root-BW47Jz) and annotation surfaces are never blanked or clobbered", () => {
+  const daemonSrc = fs.readFileSync(path.join(root, "scripts", "daemon.mjs"), "utf8");
+  assert.equal(
+    /(?:^|\n)\s*html\s*,\s*\n\s*body\s*(?:,\s*\[data-app-shell-frame\])?\s*\{[^}]*background-color\s*:[^;}]*!important/i.test(css),
+    false,
+    "Bare html/body must never force opaque background-color !important (blanks cloned-style transparent popups like Browser comment)"
+  );
+  assert.match(css, /html:not\(\.compact-window\),\s*\nhtml:not\(\.compact-window\)\s*>\s*body:not\(\.root-BW47Jz\)\s*\{[^}]*background-color:\s*var\(--cd-surface-0\);/);
+  assert.match(css, /html\.compact-window,\s*\nhtml\.compact-window\s*>\s*body,\s*\nhtml\.compact-window\s+#browser-sidebar-comment-popup-root,\s*\nbody\.root-BW47Jz\s*\{[^}]*background-color:\s*transparent\s*!important/);
+  assert.match(css, /\[data-app-shell-frame\]\s*\{[^}]*background-color:\s*var\(--cd-surface-0\)\s*!important/);
+  assert.match(css, /#browser-sidebar-comment-popup-root\s+\.surface-AyYLmv\s*\{[^}]*box-shadow:/);
+  assert.match(css, /html\[data-theme="light"\]\s+#browser-sidebar-comment-popup-root\s+\.surface-AyYLmv\s*\{[^}]*background-color:\s*#FFFFFF\s*!important/);
+  assert.equal(/webview\.opacity-0/.test(css), false, "Loading webview.opacity-0 must not be forced content-visibility: hidden");
+  assert.match(css, /webview\[inert\]\[aria-hidden="true"\]/);
+  assert.match(css, /\[class\*="annotationTheme-"\]\s+button:not\(:where\(\[data-viewer-toolbar-drag-handle\],\s*\[data-action="send"\]/);
+  assert.equal(
+    /html\[data-theme="light"\]\s+\[class\*="annotationTheme-"\]\s+button:hover\s+svg\s*\{[^}]*background-color:/i.test(css),
+    false,
+    "Light hover on annotationTheme svg must never paint a box background onto the svg"
+  );
+  for (const token of ["markerContainer-", "adjustmentImage-", "popcorn-", "toolbarContents-ul3XSD", "PagePanels-WnO_fz", "PageContent-kBHDbu", "PageDocument-xcjcX8"]) {
+    assert.equal(js.includes(token), false, `05-perf-engines.js must not park active annotation/editor selector "${token}"`);
+  }
+  assert.match(daemonSrc, /Target\.detachFromTarget/);
+});
+
+test("Popovers avoid double-layer nested cards and match Antigravity selector/runtime performance standards", () => {
+  assert.match(
+    css,
+    /\[data-radix-popper-content-wrapper\]\s*>\s*div:not\(:where\([^)]*\[data-cd-summary-pop="1"\][^)]*\[data-cd-nav-preview-pop="1"\][^)]*\)\)/
+  );
+  assert.match(
+    css,
+    /\[role="dialog"\]:not\(:where\([^)]*\[data-slot="popover-content"\][^)]*\[data-cd-summary-pop="1"\][^)]*\)\)/
+  );
+  assert.match(
+    css,
+    /html\[data-theme="light"\]\s+\[role="dialog"\]:not\(:where\([^)]*\[data-slot="popover-content"\][^)]*\[data-cd-summary-pop="1"\][^)]*\)\)/
+  );
+  assert.match(css, /\[data-pip-obstacle="thread-summary-panel-popover"\]\s*>\s*\[data-summary-panel-variant="summary"\][\s\S]*?border-radius:\s*12px\s*!important/);
+  assert.equal(/\[class\*="antialiased"\]/.test(css), false, "Must use O(1) .antialiased class hash instead of full-DOM [class*=antialiased] scan");
+  assert.equal(/\[class\*="animate-spin"\]/.test(css), false, "Must use O(1) .animate-spin class hash instead of full-DOM [class*=animate-spin] scan");
+  assert.match(css, /\.ModelPickerTriggerEffortText-A0zjPh[\s\S]*?filter:\s*none\s*!important/);
+  assert.match(js, /clipWindow-kCjn4E\|clipContent-MB0qeA\|heading-z8hCWE\|StickyClipWindow-xQzHFl\|StickyClipContent-uKy9dh/);
+  assert.match(js, /presetRulesParked/);
+  assert.match(js, /syncPresetRecords/);
+  assert.match(js, /const zoneCache = new WeakMap\(\)/);
+  assert.match(js, /const onPointerScroll = \(ev\) => \{\s*if \(ev\.target !== vp\) return;/);
 });

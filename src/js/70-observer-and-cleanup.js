@@ -80,10 +80,22 @@
 
     let prevTarget = null;
     let prevZone = 0;
+    const zoneCache = new WeakMap();
 
     const classifyZone = (el) => {
       if (!el || el.nodeType !== 1) return Z_SHELL;
       if (el === prevTarget) return prevZone;
+      if (el === document.body || el === _rootEl || el.id === "root") {
+        prevTarget = el;
+        prevZone = Z_SHELL;
+        return Z_SHELL;
+      }
+      const cached = zoneCache.get(el);
+      if (cached !== undefined) {
+        prevTarget = el;
+        prevZone = cached;
+        return cached;
+      }
       let z = Z_SHELL;
       if (
         el.closest(
@@ -100,6 +112,7 @@
       } else if (el.closest("[data-composer-body]")) {
         z = Z_COMPOSER;
       }
+      zoneCache.set(el, z);
       prevTarget = el;
       prevZone = z;
       return z;
@@ -483,7 +496,7 @@
           if (rec.attributeName === "lang") {
             dLang = true;
             any = true;
-          } else if (rec.attributeName === "data-theme") {
+          } else if (rec.attributeName === "data-theme" || rec.attributeName === "data-appearance-preset") {
             dStyle = true;
             any = true;
           }
@@ -515,35 +528,42 @@
             continue;
           }
         }
-        if (rec.addedNodes && rec.addedNodes.length) {
+        const z = classifyZone(el);
+        if (z === Z_SKIP) continue;
+        if (rec.addedNodes && rec.addedNodes.length && (z === Z_SHELL || z === Z_TIMELINE || z === Z_COMPOSER)) {
+          const checkPop = z === Z_SHELL || z === Z_COMPOSER;
+          const checkDiff = z === Z_SHELL || z === Z_TIMELINE;
           for (let k = 0; k < rec.addedNodes.length; k++) {
             const n = rec.addedNodes[k];
             if (n.nodeType !== 1) continue;
-            if (
-              n.hasAttribute("data-radix-popper-content-wrapper") ||
-              n.hasAttribute("data-radix-menu-content") ||
-              n.hasAttribute("data-slot") ||
-              n.hasAttribute("data-thread-user-message-navigation-tooltip-preview") ||
-              n.hasAttribute("data-composer-request-card") ||
-              (n.firstElementChild &&
-                n.querySelector &&
-                n.querySelector('[data-radix-menu-content], [data-thread-user-message-navigation-tooltip-preview], [data-composer-request-card], [data-pip-obstacle="thread-summary-panel-popover"]'))
-            ) {
-              dPop = true;
-              queuePopMicro();
+            if (checkPop && !dPop) {
+              if (
+                n.hasAttribute("data-radix-popper-content-wrapper") ||
+                n.hasAttribute("data-radix-menu-content") ||
+                n.hasAttribute("data-thread-user-message-navigation-tooltip-preview") ||
+                n.hasAttribute("data-composer-request-card") ||
+                (z === Z_SHELL && n.hasAttribute("data-slot")) ||
+                (z === Z_SHELL &&
+                  n.firstElementChild &&
+                  n.querySelector &&
+                  n.querySelector('[data-radix-menu-content], [data-thread-user-message-navigation-tooltip-preview], [data-composer-request-card], [data-pip-obstacle="thread-summary-panel-popover"]'))
+              ) {
+                dPop = true;
+                queuePopMicro();
+              }
             }
-            if (
-              n.tagName === "DIFFS-CONTAINER" ||
-              n.tagName === "FILE-TREE-CONTAINER" ||
-              (n.firstElementChild && n.querySelector && n.querySelector("diffs-container, file-tree-container"))
-            ) {
-              dShell = true;
-              any = true;
+            if (checkDiff && !dShell) {
+              if (
+                n.tagName === "DIFFS-CONTAINER" ||
+                n.tagName === "FILE-TREE-CONTAINER" ||
+                (n.firstElementChild && n.querySelector && n.querySelector("diffs-container, file-tree-container"))
+              ) {
+                dShell = true;
+                any = true;
+              }
             }
           }
         }
-        const z = classifyZone(el);
-        if (z === Z_SKIP) continue;
         if (z === Z_TIMELINE) {
           if (rec.addedNodes && rec.addedNodes.length) {
             for (let k = 0; k < rec.addedNodes.length; k++) {
@@ -555,8 +575,9 @@
                 pendingImgRoots.add(n);
               }
               if (
-                (n.hasAttribute && n.hasAttribute("data-user-message-bubble")) ||
-                (n.firstElementChild && n.querySelector && n.querySelector('[data-user-message-bubble="true"]'))
+                !dMsg &&
+                ((n.hasAttribute && n.hasAttribute("data-user-message-bubble")) ||
+                  (n.firstElementChild && n.querySelector && n.querySelector('[data-user-message-bubble="true"]')))
               ) {
                 dMsg = true;
               }
@@ -587,25 +608,32 @@
         }
         if (z === Z_COMPOSER) {
           dComp = true;
-          if (
-            (rec.type === "attributes" &&
-              (rec.attributeName === "data-composer-expanded" ||
-                rec.attributeName === "data-visible-attachments" ||
-                rec.attributeName === "data-dictation-view")) ||
-            (el.closest &&
-              el.closest('[data-composer-body][data-cd-stopping="1"]') &&
-              ((rec.removedNodes && rec.removedNodes.length) ||
-                (rec.type === "attributes" && rec.attributeName === "aria-label"))) ||
-            (rec.addedNodes &&
-              rec.addedNodes.length &&
-              [...rec.addedNodes].some(
-                (n) =>
+          if (!dCompUrgent) {
+            if (
+              (rec.type === "attributes" &&
+                (rec.attributeName === "data-composer-expanded" ||
+                  rec.attributeName === "data-visible-attachments" ||
+                  rec.attributeName === "data-dictation-view")) ||
+              (el.closest &&
+                el.closest('[data-composer-body][data-cd-stopping="1"]') &&
+                ((rec.removedNodes && rec.removedNodes.length) ||
+                  (rec.type === "attributes" && rec.attributeName === "aria-label")))
+            ) {
+              dCompUrgent = true;
+            } else if (rec.addedNodes && rec.addedNodes.length) {
+              for (let k = 0; k < rec.addedNodes.length; k++) {
+                const n = rec.addedNodes[k];
+                if (
+                  n &&
                   n.nodeType === 1 &&
                   ((n.getAttribute && n.getAttribute("data-composer-navigation-target") === "permissions") ||
                     (n.firstElementChild && n.querySelector && n.querySelector('[data-composer-navigation-target="permissions"]')))
-              ))
-          ) {
-            dCompUrgent = true;
+                ) {
+                  dCompUrgent = true;
+                  break;
+                }
+              }
+            }
           }
           any = true;
           continue;
@@ -651,6 +679,7 @@
           "data-status",
           "data-step-status",
           "data-theme",
+          "data-appearance-preset",
           "lang",
           "data-composer-expanded",
           "data-composer-layout",

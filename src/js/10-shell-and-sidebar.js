@@ -391,10 +391,10 @@
         pressStartX = ev.clientX;
         pressStartY = ev.clientY;
         row.setAttribute("data-cd-pressing", "1");
-        document.addEventListener("pointermove", onRowPressMove, true);
-        document.addEventListener("pointerup", onRowPressUp, true);
-        document.addEventListener("pointercancel", onRowPressCancel, true);
-        window.addEventListener("blur", onRowPressCancel);
+        document.addEventListener("pointermove", onRowPressMove, { capture: true, passive: true });
+        document.addEventListener("pointerup", onRowPressUp, { capture: true, passive: true });
+        document.addEventListener("pointercancel", onRowPressCancel, { capture: true, passive: true });
+        window.addEventListener("blur", onRowPressCancel, { passive: true });
         return;
       }
     };

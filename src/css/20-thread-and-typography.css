@@ -674,9 +674,7 @@ html[data-cd-odd-w="1"] [data-turn-transcript] {
   font-family: var(--cd-sans) !important;
 }
 
-[class*="annotationTheme-"] button {
-  height: 32px !important;
-  min-height: 32px !important;
+[class*="annotationTheme-"] button:not(:where([data-viewer-toolbar-drag-handle], [data-action="send"], [data-action="accept"], .popcorn-annotation-batch-latest-action, .popcorn-annotation-batch-latest-dismiss, [aria-pressed="true"], [data-color="primary"], [class*="bg-accent"], [class*="bg-primary"])) {
   border-radius: 8px !important;
   font-family: var(--cd-sans) !important;
   font-size: 12px !important;
@@ -686,9 +684,19 @@ html[data-cd-odd-w="1"] [data-turn-transcript] {
   transition: background-color 50ms var(--cd-ease), color 50ms var(--cd-ease) !important;
 }
 
-[class*="annotationTheme-"] button:hover {
+[class*="annotationTheme-"] button:not(:where([data-viewer-toolbar-drag-handle], [data-action="send"], [data-action="accept"], .popcorn-annotation-batch-latest-action, .popcorn-annotation-batch-latest-dismiss, [aria-pressed="true"], [data-color="primary"], [class*="bg-accent"], [class*="bg-primary"])):hover {
   background-color: rgba(255, 255, 255, 0.075) !important;
   color: #F5F5F5 !important;
+}
+
+#browser-sidebar-comment-popup-root .surface-AyYLmv {
+  background-color: #252525 !important;
+  border: 1px solid rgba(255, 255, 255, 0.13) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44), 0 2px 6px rgba(0, 0, 0, 0.24) !important;
+}
+
+#browser-sidebar-comment-popup-root .surface-AyYLmv > .mix-blend-multiply {
+  display: none !important;
 }
 
 [data-turn-transcript] :not(pre):not([data-code-block-source]):not(.Source-kILllF) > code:not(.CodeContent-ybJ8Tl):not([data-language]),
@@ -1314,14 +1322,14 @@ aside[data-pip-obstacle="thread-summary-panel"] [data-summary-panel-variant="sum
 }
 
 [data-pip-obstacle="thread-summary-panel-popover"] > [data-summary-panel-variant="summary"] {
-  background-color: #252525 !important;
+  background-color: #242424 !important;
   border: 1px solid rgba(255, 255, 255, 0.095) !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   box-shadow: var(--cd-shadow-popover) !important;
 }
 
 [data-pip-obstacle="thread-summary-panel-popover"] [data-summary-panel-variant="summary"] header {
-  background-color: #252525 !important;
+  background-color: #242424 !important;
   height: 28px !important;
   min-height: 28px !important;
   padding-inline: 16px 10px !important;
@@ -1330,7 +1338,7 @@ aside[data-pip-obstacle="thread-summary-panel"] [data-summary-panel-variant="sum
 }
 
 [data-pip-obstacle="thread-summary-panel-popover"] [data-summary-panel-variant="summary"] header::before {
-  background-color: #252525 !important;
+  background-color: #242424 !important;
 }
 
 [data-summary-panel-variant="summary"] header > button.group\/summary-panel-item,

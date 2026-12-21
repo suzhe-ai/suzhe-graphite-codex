@@ -2,6 +2,20 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.2.4] - 2026-12-21
+
+### 修复写批注时页面消失、消除浮层双层套娃卡并完成反重力级 UI 性能优化
+- **彻底修复浏览器写批注时页面变白/变黑消失（`src/css/00-tokens-and-base.css`、`src/css/20-thread-and-typography.css`、`src/css/60-light-theme.css`、`scripts/daemon.mjs`）**：
+  - 将不透明背景 `!important` 严格收敛至主壳 `[data-app-shell-frame]`，主窗 `html` / `body` 改用非 `!important` 的 `html:not(.compact-window)` / `body:not(.root-BW47Jz)`，并显式锁定 `html.compact-window`、`#browser-sidebar-comment-popup-root` 与 `body.root-BW47Jz` 为 `background-color: transparent !important`，根治 Codex 克隆主窗样式表到 `Browser comment` / `meetingControls` 等透明子窗后覆盖内联透明底导致整页被遮死的问题（深浅双色均实测 Alpha 全 `0` 完全透底）。
+  - 精修网页悬浮批注框 `#browser-sidebar-comment-popup-root .surface-AyYLmv` 深（`#252525`）/ 浅（`#FFFFFF`）独立描边与双层悬浮投影、移除无效 `.mix-blend-multiply` 边框层；精准收口 `[class*="annotationTheme-"] button` 保护发送/确认主按钮、拖拽手柄与浅色图标悬停态；将 `webview.opacity-0` 收紧为 `webview[inert][aria-hidden="true"]` 防加载中 webview 被隐藏；`daemon.mjs` 对非 Codex 主界面自动挂载目标放行后立即 `Target.detachFromTarget`，不再常驻挂载调试会话到用户浏览的网页或批注弹窗。
+- **消除 `Outputs / Sources` 等浮层双层套娃卡，全站统一单层 `12px` 卡片体系（`src/css/00-tokens-and-base.css`、`src/css/20-thread-and-typography.css`、`src/css/60-light-theme.css`）**：
+  - 将通用 popper 规则原先 7 连 `:not(...)` 高权重炸弹 `(0, 8, 1)` 重写为零权重 `:not(:where(...))`，同时从 `[role="dialog"]` 模态框规则中排除 Radix 浮层（`[data-slot="popover-content"]`、`[data-radix-popover-content]`、`[data-cd-summary-pop="1"]`、`[data-cd-nav-preview-pop="1"]`），彻底消除深浅双色下外层 `#303030` 框套内层 `#252525` 卡片的错位双框现象。
+  - 将浮动 `Summary` 面板（`Outputs / Sources`）与右轨悬停预览卡统一校准为单层 `12px` 圆角（深色 `#242424` / `#252525`、暖纸浅色 `#FFFFFF`）、`0px` 外壳边框与内边距、无缝分区标题底色。
+- **对照反重力标准的 5 项 Blink 与运行时性能优化及 53/53 单测全绿（`src/js/05-perf-engines.js`、`src/js/10-shell-and-sidebar.js`、`src/js/30-messages-and-motion.js`、`src/js/70-observer-and-cleanup.js`、`src/css/*`、`tests/theme-invariants.test.mjs`）**：
+  - **流式监听按区零扫描快路径**：`classifyZone()` 新增 `WeakMap` 节点缓存与根节点 O(1) 短路，并将区域分流提前到 `addedNodes` 子树扫描之前，AI 流式输出与打字期间彻底跳过冗余弹窗与 Diff 子树 `querySelector()`，消除输入区临时数组分配。
+  - **零残留滚动时间轴、可逆死预设停放与模糊滤镜清理**：补拦侧栏与工具栏剩余 3 条滚动驱动 `animation-timeline`（`clipWindow-kCjn4E` / `heading-z8hCWE` / `StickyClipWindow-xQzHFl`，实机降至 `0`）；新增可逆 `presetRulesParked` 引擎自动挂起 `82` 条未使用主题预设（切预设即时恢复）；恢复被误挂起的批注图钉、图片调色、幻灯片与 Page 文档编辑规则，同步挂起裸 `div`/`span` 键结账 `:has()` 并清除 4 组 `filter: blur()` 过渡滤镜。
+  - **点击零回流与 O(1) 选择器**：对话区 `onPointerScroll` 先判 `ev.target !== vp` 砍掉文本/按钮点击时的 `getBoundingClientRect()` 同步回流；侧栏按压追踪监听补齐 `passive: true`；清除全文档 `[class*="antialiased"]` 与 `[class*="animate-spin"]` 子串扫描；自动化 `node:test` 套件扩充至 **53 项全绿**（实机 `bench.mjs`：6 区插入 `0–1.1ms`、`activeBlurs: 0`、静息 `0ms` 重排、`scrollbarLane.issues: []`）。
+
 ## [6.2.3] - 2026-12-20
 
 ### 根治重启 Codex 退回默认皮肤：消除自动接管误熔断、轮询兜底接管与无窗守护保活

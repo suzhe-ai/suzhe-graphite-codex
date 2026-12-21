@@ -10,7 +10,7 @@
   <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
   <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
-  <img alt="Version 6.2.3" src="https://img.shields.io/badge/version-6.2.3-6e6e73">
+  <img alt="Version 6.2.4" src="https://img.shields.io/badge/version-6.2.4-6e6e73">
   <img alt="5 语种本地化" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="深浅双色" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="docs/compare.png" alt="OpenAI Codex 桌面端深色石墨与暖纸浅色全组件实机展示" width="100%">
-  <br><sub>OpenAI Codex 桌面端（完整适配 <code>26.1215 / 26.1216</code>）搭载 <code>suzhe-graphite-codex 6.2.3</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、原地变形卡片 A 与纯中性单色提问卡）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页、PR Diff 与弹窗的全量对比度与边框校准）。</sub>
+  <br><sub>OpenAI Codex 桌面端（完整适配 <code>26.1215 / 26.1216</code>）搭载 <code>suzhe-graphite-codex 6.2.4</code> —— 左：深色石墨（<code>#191919</code> 纯净画布、单行 43px 顶栏、765px 悬浮胶囊输入框、紧凑圆点时间轴、原地变形卡片 A 与纯中性单色提问卡）；右：暖纸浅色（<code>#FAF9F6</code> 画布，覆盖对话、Home Work、设置页、PR Diff 与弹窗的全量对比度与边框校准）。</sub>
 </p>
 
 > [!NOTE]
@@ -61,7 +61,7 @@
 
 ## 为什么选择 suzhe-graphite-codex？
 
-| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.2.3` |
+| 场景 / 痛点 | 原版 Codex 桌面端 | `suzhe-graphite-codex 6.2.4` |
 |---|---|---|
 | **长会话上下滑动卡顿掉帧** | 全局 `:has()` 失效链、重复 `.joined-PsQ4vh` 后代选择器与逐帧 `oklch` 滚屏遮罩导致仅 ~86 FPS 且频繁卡顿 | **深度 Blink 性能引擎 + 分区观察器**：精准清洗全局失效分支（含懒加载样式表），加入 CSS Containment，实测提升至 **137 FPS（卡顿 -96.9%）** |
 | **左侧 640px 超长密齿时间轴** | 592 条横杠顶天立地且滚屏时持续触发 transition | **反重力同款紧凑圆点脊柱（`224×20px`）**：`4×4px` 细密圆点、`4×11px` 书签胶囊、暖陶当前点与单层 0ms 悬停预览卡 |
