@@ -744,9 +744,24 @@ process.on("SIGTERM", () => {
 
 let activeRpc = null;
 let connecting = false;
+let adopting = false;
+let polling = false;
 const sessionsByTarget = new Map();
 let currentBundle = readUserBundle(true);
 let currentExpr = buildInjectExpression(currentBundle);
+
+process.on("uncaughtException", (err) => {
+  connecting = false;
+  adopting = false;
+  polling = false;
+  log(`Recovered from uncaughtException: ${err && err.message ? err.message : String(err)}`);
+});
+process.on("unhandledRejection", (reason) => {
+  connecting = false;
+  adopting = false;
+  polling = false;
+  log(`Recovered from unhandledRejection: ${reason && reason.message ? reason.message : String(reason)}`);
+});
 
 const dropActiveRpc = () => {
   const old = activeRpc;
@@ -827,6 +842,8 @@ const connectBrowserSession = async () => {
     const rpc = new CdpRpc(ws);
     activeRpc = rpc;
     sessionsByTarget.clear();
+    circuitBreakerUntil = 0;
+    adoptTimestamps.length = 0;
     log(`Connected to Codex CDP (127.0.0.1:${cdpPort}).`);
 
     ws.addEventListener("close", () => {
@@ -1141,6 +1158,19 @@ const parsePosixEtimeSec = (raw) => {
   return days * 86400 + sec;
 };
 
+const hasCodexProcessWinFast = async () => {
+  try {
+    const { stdout } = await execFileAsync("tasklist.exe", ["/NH", "/FO", "CSV"], {
+      encoding: "utf8",
+      timeout: 2500,
+      windowsHide: true
+    });
+    return /^"(?:ChatGPT|Codex)\.exe",/im.test(String(stdout || ""));
+  } catch {
+    return true;
+  }
+};
+
 const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
   const aliasExe = findCodexAliasWin();
   const launchArgs = buildWinCdpArgs();
@@ -1163,17 +1193,26 @@ const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
     "$skip = @($env:CDX_SKIP -split ',' | Where-Object { $_ -match '^\\d+$' } | ForEach-Object { [int]$_ })",
     "if ($skip -contains $pidVal) { ConvertTo-Json -Compress -InputObject @{ action = 'skipped'; pid = $pidVal }; exit 0 }",
     "$age = 0",
-    "if ($newest.CreationDate) { $age = [int][Math]::Max(0, ((Get-Date) - $newest.CreationDate).TotalSeconds) }",
-    "if ($age -gt [int]$env:CDX_MAX_AGE) { ConvertTo-Json -Compress -InputObject @{ action = 'too-old'; pid = $pidVal; ageSec = $age }; exit 0 }",
+    "$startedAfterDaemon = $false",
+    "if ($newest.CreationDate) {",
+    "  $age = [int][Math]::Max(0, ((Get-Date) - $newest.CreationDate).TotalSeconds)",
+    "  if ($env:CDX_DAEMON_START_EPOCH -match '^\\d+$') {",
+    "    $procEpoch = [int64]([DateTimeOffset]$newest.CreationDate).ToUnixTimeSeconds()",
+    "    if ($procEpoch -ge ([int64]$env:CDX_DAEMON_START_EPOCH - 15)) { $startedAfterDaemon = $true }",
+    "  }",
+    "}",
+    "if ((-not $startedAfterDaemon) -and ($age -gt [int]$env:CDX_MAX_AGE)) { ConvertTo-Json -Compress -InputObject @{ action = 'too-old'; pid = $pidVal; ageSec = $age }; exit 0 }",
     "$exe = [string]$newest.ExecutablePath",
     "$base = [System.IO.Path]::GetFileNameWithoutExtension($exe)",
     "$wasVisible = $false",
     "foreach ($gp in @(Get-Process -Name $base)) { if ($gp.MainWindowHandle -ne [IntPtr]::Zero) { $wasVisible = $true } }",
     "foreach ($p in @($procs | Where-Object { $_.ExecutablePath -eq $exe })) { Stop-Process -Id $p.ProcessId -Force }",
-    "for ($i = 0; $i -lt 30; $i++) {",
+    "for ($i = 0; $i -lt 80; $i++) {",
     "  Start-Sleep -Milliseconds 50",
-    "  if (@(Get-Process -Name $base).Count -eq 0) { break }",
+    "  $rem = @(Get-Process -Name $base | Where-Object { -not $_.Path -or $_.Path -eq $exe })",
+    "  if ($rem.Count -eq 0) { break }",
     "}",
+    "Start-Sleep -Milliseconds 120",
     "if ($env:CDX_ALIAS) {",
     "  try {",
     "    Start-Process -FilePath $env:CDX_ALIAS -ArgumentList $env:CDX_ARGS",
@@ -1196,9 +1235,10 @@ const adoptBareCodexWinAtomic = async (maxAgeSec, skipPids) => {
         CDX_ALIAS: aliasExe,
         CDX_ARGS: launchArgs,
         CDX_MAX_AGE: String(maxAgeSec),
+        CDX_DAEMON_START_EPOCH: String(Math.floor(daemonStartedAt / 1000)),
         CDX_SKIP: skipList
       },
-      timeout: 9000,
+      timeout: 15000,
       windowsHide: true
     });
     const parsed = JSON.parse(String(stdout || "").trim() || '{"action":"none"}');
@@ -1274,11 +1314,11 @@ const stopAndRelaunchWithCdp = async (exePath) => {
 
 const AUTO_ADOPT_MAX_AGE_SEC = 90;
 const AUTO_ADOPT_CHECK_GAP_MS = 1000;
+const AUTO_ADOPT_POLL_GAP_MS = 3000;
 const AUTO_ADOPT_WINDOW_MS = 60000;
 const AUTO_ADOPT_MAX_ATTEMPTS = 3;
 const AUTO_ADOPT_COOLDOWN_MS = 5 * 60 * 1000;
 
-let adopting = false;
 let lastBareCheckAt = 0;
 let adoptTimer = null;
 let circuitBreakerUntil = 0;
@@ -1297,12 +1337,12 @@ const listCodexWatchDirs = () => {
         for (const name of fs.readdirSync(pkgsDir)) {
           if (!/^OpenAI\.Codex_/i.test(name)) continue;
           const base = path.join(pkgsDir, name, "LocalCache", "Roaming", "Codex", "web", "Codex");
-          dirs.push(base, path.join(base, "Default"), path.join(base, "codex-browser-app"));
+          dirs.push(base, path.join(base, "Default"), path.join(base, "Default", "Network"), path.join(base, "sentry"), path.join(base, "codex-browser-app"));
         }
       }
     } catch {}
     const directWeb = path.join(roaming, "Codex", "web", "Codex");
-    dirs.push(directWeb, path.join(directWeb, "Default"));
+    dirs.push(directWeb, path.join(directWeb, "Default"), path.join(directWeb, "Default", "Network"));
   } else if (process.platform === "darwin") {
     const base = path.join(home, "Library", "Application Support", "Codex");
     dirs.push(base, path.join(base, "web", "Codex"));
@@ -1322,22 +1362,26 @@ const closeCodexWatchers = () => {
   codexWatchers.clear();
 };
 
-let fastAttachLoopActive = false;
-const startFastAttachLoop = async (maxMs = 10000) => {
-  if (fastAttachLoopActive) return;
-  fastAttachLoopActive = true;
-  const deadline = Date.now() + maxMs;
-  try {
-    while (Date.now() < deadline) {
-      if (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN) return true;
-      await connectBrowserSession();
-      if (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN) return true;
-      await sleep(30);
+let fastAttachPromise = null;
+let fastAttachDeadline = 0;
+const startFastAttachLoop = (maxMs = 10000) => {
+  fastAttachDeadline = Math.max(fastAttachDeadline, Date.now() + maxMs);
+  if (fastAttachPromise) return fastAttachPromise;
+  fastAttachPromise = (async () => {
+    try {
+      while (Date.now() < fastAttachDeadline) {
+        if (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN) return true;
+        await connectBrowserSession();
+        if (activeRpc && activeRpc.ws.readyState === WebSocket.OPEN) return true;
+        await sleep(30);
+      }
+      return Boolean(activeRpc && activeRpc.ws.readyState === WebSocket.OPEN);
+    } finally {
+      fastAttachPromise = null;
+      fastAttachDeadline = 0;
     }
-    return false;
-  } finally {
-    fastAttachLoopActive = false;
-  }
+  })();
+  return fastAttachPromise;
 };
 
 const scheduleAdoptCheck = (trigger, delayMs = 30) => {
@@ -1402,9 +1446,14 @@ const maybeAdoptBareCodex = async (trigger) => {
   }
 
   if (process.platform === "win32") {
+    if (trigger === "poll") {
+      const anyCodex = await hasCodexProcessWinFast();
+      if (!anyCodex) return;
+    }
     adopting = true;
     try {
       const res = await adoptBareCodexWinAtomic(AUTO_ADOPT_MAX_AGE_SEC, skippedBarePids);
+      if (skippedBarePids.size > 64) skippedBarePids.clear();
       if (res.action === "has-cdp") {
         fastPollUntil = Math.max(fastPollUntil, Date.now() + 15000);
         void startFastAttachLoop(12000);
@@ -1422,7 +1471,7 @@ const maybeAdoptBareCodex = async (trigger) => {
       );
       fastPollUntil = Date.now() + 15000;
       const attached = await startFastAttachLoop(12000);
-      if (!attached) {
+      if (!attached && !(activeRpc && activeRpc.ws.readyState === WebSocket.OPEN)) {
         circuitBreakerUntil = Date.now() + AUTO_ADOPT_COOLDOWN_MS;
         log(`Auto-adopt relaunch did not expose CDP port ${cdpPort}; backing off for 5m.`);
       }
@@ -1464,7 +1513,6 @@ const maybeAdoptBareCodex = async (trigger) => {
   }
 };
 
-let polling = false;
 let rpcFailures = 0;
 let lastHealthCheckAt = 0;
 const HEALTH_CHECK_INTERVAL_MS = 30000;
@@ -1480,6 +1528,15 @@ const pollTick = async () => {
       await connectBrowserSession();
       rpcFailures = 0;
       lastHealthCheckAt = Date.now();
+      if (
+        (!activeRpc || activeRpc.ws.readyState !== WebSocket.OPEN) &&
+        isAutoAdoptActive() &&
+        !adopting &&
+        Date.now() >= circuitBreakerUntil &&
+        Date.now() - lastBareCheckAt >= AUTO_ADOPT_POLL_GAP_MS
+      ) {
+        await maybeAdoptBareCodex("poll");
+      }
     } else if (sessionsByTarget.size === 0) {
       try {
         const { targetInfos = [] } = await activeRpc.call("Target.getTargets", {}, undefined, 3000);
@@ -1528,7 +1585,9 @@ const pollTick = async () => {
 const nextPollDelayMs = () => (!activeRpc && Date.now() < fastPollUntil ? 80 : 3000);
 const schedulePoll = () => {
   setTimeout(async () => {
-    await pollTick();
+    try {
+      await pollTick();
+    } catch {}
     schedulePoll();
   }, nextPollDelayMs());
 };

@@ -66,6 +66,7 @@ const explicitHome = homeOpt.present;
 const home = path.resolve(homeOpt.value || os.homedir());
 const runtimeDir = path.join(home, ".codex", "suzhe-graphite");
 const daemonPath = path.join(runtimeDir, "daemon.mjs");
+const daemonSilentVbs = path.join(runtimeDir, "daemon-silent.vbs");
 const daemonVbs = path.join(
   process.env.APPDATA || path.join(home, "AppData", "Roaming"),
   "Microsoft",
@@ -317,8 +318,9 @@ const ensureDaemonRunning = () => {
   if (!fs.existsSync(daemonPath)) return;
   if (process.platform === "win32") {
     try {
-      const cmd = fs.existsSync(daemonVbs)
-        ? `wscript.exe "${daemonVbs}"`
+      const vbs = fs.existsSync(daemonSilentVbs) ? daemonSilentVbs : fs.existsSync(daemonVbs) ? daemonVbs : "";
+      const cmd = vbs
+        ? `wscript.exe "${vbs}"`
         : `"${process.execPath}" "${daemonPath}" --keep-alive --quiet --port ${cdpPort}`;
       execFileSync(
         "powershell.exe",

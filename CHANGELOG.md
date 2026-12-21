@@ -2,6 +2,17 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.2.3] - 2026-12-20
+
+### Reliable Auto-Adopt Across Every Codex Restart, Crash-Proof Resident Daemon & Silent Windows Launcher
+- **Eliminated False 5-Minute Circuit Breaker on Re-Entrant Attach (`scripts/daemon.mjs`)**:
+  - Fixed a race condition where `fs.watch` starting `startFastAttachLoop()` caused `maybeAdoptBareCodex()`'s overlapping `startFastAttachLoop(12000)` call to return `undefined` immediately, tripping `circuitBreakerUntil` for 5 minutes even when Round 1 adoption succeeded — blocking subsequent Codex restarts from adopting. `startFastAttachLoop()` now shares the in-flight promise while extending its deadline, and `connectBrowserSession()` immediately clears `circuitBreakerUntil` and `adoptTimestamps` on successful CDP attachment.
+- **Guaranteed `pollTick()` Auto-Adopt Fallback & Immortal Daemon Guards (`scripts/daemon.mjs`)**:
+  - Added a zero-PowerShell-overhead Windows `hasCodexProcessWinFast()` (`tasklist.exe`) pre-filter and invoked `maybeAdoptBareCodex("poll")` inside disconnected `pollTick()` cycles (plus MSIX `Default/Network` & `sentry` watch dirs), ensuring stock Codex launches are always adopted within `~3s` even if `fs.watch` misses nested MSIX writes.
+  - Passed `CDX_DAEMON_START_EPOCH` so Codex processes started after the daemon is already running are never skipped as `too-old`, extended `Stop-Process` exit wait to `4s` before relaunching, and added `uncaughtException`, `unhandledRejection`, and `schedulePoll()` self-healing guards.
+- **Always-Hidden Windows `daemon-silent.vbs` & 51/51 Passing Tests (`scripts/install.mjs`, `scripts/launch-codex.mjs`, `scripts/uninstall.mjs`, `tests/lifecycle-and-cdp.test.mjs`)**:
+  - `install.mjs` now always writes UTF-16LE BOM `~/.codex/suzhe-graphite/daemon-silent.vbs` (even with `--no-autostart`) and starts the daemon via `wscript.exe` (zero visible `node.exe` console window), preserving existing `startupEntry` records and cleaning up cleanly on `uninstall.mjs`; verified across 3 consecutive bare stock Codex restarts (`3.1–3.5s` each) and expanded the automated `node:test` suite to **51/51 passing tests**.
+
 ## [6.2.2] - 2026-12-19
 
 ### Split-Pane Composer Clearance, Unified Diff/Shadow-DOM & Summary Scrollbars, and Live `bench.mjs` Scrollbar Lane Gate

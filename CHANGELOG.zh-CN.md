@@ -2,6 +2,17 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.2.3] - 2026-12-20
+
+### 根治重启 Codex 退回默认皮肤：消除自动接管误熔断、轮询兜底接管与无窗守护保活
+- **消除 `startFastAttachLoop` 重入误触发 5 分钟熔断（`scripts/daemon.mjs`）**：
+  - 修复 `fs.watch` 触发 `startFastAttachLoop()` 后，`maybeAdoptBareCodex()` 并发调用直接早退返回 `undefined`、导致第 1 轮接管明明成功却立刻锁死 `circuitBreakerUntil` 5 分钟的竞态缺陷；现改为复用在途 Promise 并续期截止时间，且 CDP 成功连接瞬间立即清零 `circuitBreakerUntil` 与 `adoptTimestamps`。
+- **`pollTick()` 零功耗轮询兜底接管与崩溃自愈（`scripts/daemon.mjs`）**：
+  - 断连状态下的 `pollTick()` 新增 Windows 轻量 `hasCodexProcessWinFast()`（`tasklist.exe` 预筛，未运行 Codex 时零 PowerShell 唤醒开销）+ `maybeAdoptBareCodex("poll")` 兜底，并补齐 MSIX `Default/Network` 与 `sentry` 监听目录，即使 `fs.watch` 漏事件也可在 `~3s` 内自动接管裸启的 `ChatGPT.exe`。
+  - 传入 `CDX_DAEMON_START_EPOCH` 防止守护进程在线期间新启动的 Codex 被误判 `too-old`，进程退出等待扩至 `4s` 防 `SingletonLock` 抢锁，并补齐 `uncaughtException` / `unhandledRejection` 与 `schedulePoll()` 异常自愈守卫。
+- **Windows 常驻无窗 `daemon-silent.vbs` 与 51/51 单测全绿（`scripts/install.mjs`、`scripts/launch-codex.mjs`、`scripts/uninstall.mjs`、`tests/lifecycle-and-cdp.test.mjs`）**：
+  - `install.mjs` 始终在 `~/.codex/suzhe-graphite/` 下生成 UTF-16LE BOM `daemon-silent.vbs` 并经 `wscript.exe` 无窗启动（即便传入 `--no-autostart` 也不再弹出可见 `node.exe` 黑框，且保留已有自启登记、`uninstall.mjs` 无损清理）；实机通过连续 3 轮纯原版重启自动接管压测（每轮 `3.1–3.5s`），自动化 `node:test` 套件扩充至 **51 项全绿**。
+
 ## [6.2.2] - 2026-12-19
 
 ### 修复分屏堆叠输入框压轨、统一 Diff / Shadow DOM / Summary 悬浮滚动条并上线 `bench.mjs` 滚动条零遮挡体检

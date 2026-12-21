@@ -149,6 +149,7 @@ const launcherSrc = path.join(repoRoot, "scripts", "launch-codex.mjs");
 const daemonTarget = path.join(runtimeDir, "daemon.mjs");
 const launcherTarget = path.join(runtimeDir, "launch-codex.mjs");
 const launchVbsTarget = path.join(runtimeDir, "launch-codex-silent.vbs");
+const daemonVbsTarget = path.join(runtimeDir, "daemon-silent.vbs");
 const iconTarget = path.join(runtimeDir, "codex.ico");
 const cssSrc = path.join(repoRoot, "theme", "custom.css");
 const jsSrc = path.join(repoRoot, "theme", "custom.js");
@@ -246,6 +247,12 @@ if (process.platform === "win32") {
     ""
   ].join("\r\n");
   writeUtf16LeBom(launchVbsTarget, launchVbsBody);
+  const daemonVbsBody = [
+    'Set sh = CreateObject("WScript.Shell")',
+    `sh.Run """${process.execPath}"" ""${daemonTarget}"" --keep-alive --quiet --port ${cdpPort}", 0, False`,
+    ""
+  ].join("\r\n");
+  writeUtf16LeBom(daemonVbsTarget, daemonVbsBody);
 }
 
 if (!explicitHome) {
@@ -281,6 +288,8 @@ if (!explicitHome) {
       } catch {
         startupEntry = "";
       }
+    } else if (prevMarker && prevMarker.startupEntry && fs.existsSync(prevMarker.startupEntry)) {
+      startupEntry = prevMarker.startupEntry;
     }
 
     if (!noShortcuts) {
@@ -343,8 +352,9 @@ if (!explicitHome) {
     }
 
     try {
-      const startCmd = startupEntry
-        ? `wscript.exe "${startupEntry}"`
+      const vbsToRun = startupEntry && fs.existsSync(startupEntry) ? startupEntry : daemonVbsTarget;
+      const startCmd = fs.existsSync(vbsToRun)
+        ? `wscript.exe "${vbsToRun}"`
         : `"${process.execPath}" "${daemonTarget}" --keep-alive --quiet --port ${cdpPort}`;
       execFileSync(
         "powershell.exe",

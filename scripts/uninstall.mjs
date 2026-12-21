@@ -298,7 +298,7 @@ if (wasPromptInstalled) {
   }
 }
 
-for (const leftover of ["daemon.mjs", "launch-codex.mjs", "launch-codex-silent.vbs", "codex.ico"]) {
+for (const leftover of ["daemon.mjs", "daemon-silent.vbs", "launch-codex.mjs", "launch-codex-silent.vbs", "codex.ico"]) {
   fs.rmSync(path.join(runtimeDir, leftover), { force: true });
 }
 

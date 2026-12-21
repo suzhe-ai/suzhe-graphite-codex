@@ -982,3 +982,44 @@ test("update.mjs forwards --with-prompt --prompt-lang en and verifies prompts/ S
     fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });
+
+test("daemon stays crash-guarded, polls bare Codex fallback, and install writes hidden daemon-silent.vbs", () => {
+  const daemonSrc = fs.readFileSync(path.join(root, "scripts", "daemon.mjs"), "utf8");
+  const installSrc = fs.readFileSync(path.join(root, "scripts", "install.mjs"), "utf8");
+  const uninstallSrc = fs.readFileSync(path.join(root, "scripts", "uninstall.mjs"), "utf8");
+  const launchSrc = fs.readFileSync(path.join(root, "scripts", "launch-codex.mjs"), "utf8");
+
+  assert.match(daemonSrc, /process\.on\("uncaughtException"/);
+  assert.match(daemonSrc, /process\.on\("unhandledRejection"/);
+  assert.match(daemonSrc, /hasCodexProcessWinFast/);
+  assert.match(daemonSrc, /await maybeAdoptBareCodex\("poll"\)/);
+  assert.match(daemonSrc, /CDX_DAEMON_START_EPOCH/);
+  assert.match(daemonSrc, /if \(fastAttachPromise\) return fastAttachPromise;/);
+  assert.match(daemonSrc, /circuitBreakerUntil = 0;/);
+  assert.match(installSrc, /daemon-silent\.vbs/);
+  assert.match(uninstallSrc, /daemon-silent\.vbs/);
+  assert.match(launchSrc, /daemon-silent\.vbs/);
+
+  if (process.platform === "win32") {
+    const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "cdx-silent-vbs-"));
+    try {
+      execFileSync(
+        process.execPath,
+        [path.join(root, "scripts", "install.mjs"), "--home", tmpHome, "--no-shortcuts", "--no-autostart", "--port", "9449"],
+        { stdio: "pipe" }
+      );
+      const silentVbsPath = path.join(tmpHome, ".codex", "suzhe-graphite", "daemon-silent.vbs");
+      assert.equal(fs.existsSync(silentVbsPath), true, "daemon-silent.vbs must be created even with --no-autostart");
+      const raw = fs.readFileSync(silentVbsPath);
+      assert.equal(raw[0], 0xff);
+      assert.equal(raw[1], 0xfe);
+      const decoded = raw.subarray(2).toString("utf16le");
+      assert.match(decoded, /daemon\.mjs"" --keep-alive --quiet --port 9449", 0, False/);
+
+      execFileSync(process.execPath, [path.join(root, "scripts", "uninstall.mjs"), "--home", tmpHome], { stdio: "pipe" });
+      assert.equal(fs.existsSync(silentVbsPath), false, "uninstall must remove daemon-silent.vbs");
+    } finally {
+      fs.rmSync(tmpHome, { recursive: true, force: true });
+    }
+  }
+});
