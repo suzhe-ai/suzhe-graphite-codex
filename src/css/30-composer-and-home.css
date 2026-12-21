@@ -1708,14 +1708,164 @@ button.group\/scroll-to-bottom:active,
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
 }
 
-[data-thread-composer-backdrop] aside[role="status"],
-.thread-composer-column aside[role="status"] {
+[data-codex-composer-root] aside[role="status"].catalog-Qac5fp,
+[data-codex-composer-root] aside[role="status"].bg-surface-elevated,
+[data-codex-composer-root] aside[role="status"].banner-cPVvz7,
+[data-codex-composer-root] aside[role="status"].surface-NbxhOL,
+[data-thread-composer-backdrop] aside[role="status"].catalog-Qac5fp,
+[data-thread-composer-backdrop] aside[role="status"].bg-surface-elevated,
+[data-thread-composer-backdrop] aside[role="status"].banner-cPVvz7,
+[data-thread-composer-backdrop] aside[role="status"].surface-NbxhOL,
+.thread-composer-column aside[role="status"].catalog-Qac5fp,
+.thread-composer-column aside[role="status"].bg-surface-elevated,
+.thread-composer-column aside[role="status"].banner-cPVvz7,
+.thread-composer-column aside[role="status"].surface-NbxhOL {
+  margin: 0 0 8px 0 !important;
+  padding: 12px 14px !important;
+  background-color: #202020 !important;
+  background-image: none !important;
+  outline: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.085) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  align-items: center !important;
+  color: #ECECEC !important;
+  font-family: var(--cd-sans) !important;
+}
+
+aside[role="status"].catalog-Qac5fp > span.rounded-full,
+aside[role="status"].bg-surface-elevated > span.rounded-full {
+  background-color: rgba(255, 255, 255, 0.065) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  color: #C8C8C8 !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
+}
+
+aside[role="status"].catalog-Qac5fp > div,
+aside[role="status"].bg-surface-elevated > div,
+aside[role="status"].banner-cPVvz7 > div,
+aside[role="status"].surface-NbxhOL > div {
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  font-family: var(--cd-sans) !important;
+}
+
+aside[role="status"].catalog-Qac5fp > div > :first-child,
+aside[role="status"].bg-surface-elevated > div > :first-child {
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  letter-spacing: 0 !important;
+}
+
+aside[role="status"].catalog-Qac5fp h3,
+aside[role="status"].bg-surface-elevated h3 {
+  margin: 0 !important;
+  font-family: var(--cd-sans) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em !important;
+  color: #F0F0F0 !important;
+}
+
+aside[role="status"].catalog-Qac5fp .text-secondary,
+aside[role="status"].catalog-Qac5fp .text-secondary span,
+aside[role="status"].bg-surface-elevated .text-secondary,
+aside[role="status"].bg-surface-elevated .text-secondary span {
+  font-family: var(--cd-sans) !important;
+  font-size: 12px !important;
+  line-height: 17px !important;
+  font-weight: 400 !important;
+  color: #9A9A9A !important;
+}
+
+aside[role="status"].catalog-Qac5fp button:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]),
+aside[role="status"].bg-surface-elevated button:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  gap: 6px !important;
+  font-family: var(--cd-sans) !important;
+  font-size: 13px !important;
+  line-height: 18px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-shadow: none !important;
+  transition: background-color 50ms var(--cd-ease), border-color 50ms var(--cd-ease), color 50ms var(--cd-ease) !important;
+}
+
+aside[role="status"].catalog-Qac5fp button:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) span,
+aside[role="status"].bg-surface-elevated button:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) span {
+  display: inline !important;
+  width: auto !important;
+  white-space: nowrap !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  font-weight: inherit !important;
+  color: inherit !important;
+}
+
+aside[role="status"].catalog-Qac5fp button:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) svg,
+aside[role="status"].bg-surface-elevated button:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) svg {
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+  color: inherit !important;
+}
+
+aside[role="status"].catalog-Qac5fp button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]),
+aside[role="status"].bg-surface-elevated button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.11) !important;
+  color: #E8E8E8 !important;
+}
+
+aside[role="status"].catalog-Qac5fp button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover,
+aside[role="status"].bg-surface-elevated button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #FFFFFF !important;
+}
+
+aside[role="status"].catalog-Qac5fp button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]),
+aside[role="status"].bg-surface-elevated button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) {
+  background-color: #EFEFEF !important;
+  border: 1px solid transparent !important;
+  color: #191919 !important;
+}
+
+aside[role="status"].catalog-Qac5fp button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover,
+aside[role="status"].bg-surface-elevated button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover {
+  background-color: #FFFFFF !important;
+  border-color: transparent !important;
+  color: #141414 !important;
+}
+
+[data-thread-composer-backdrop] aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL),
+.thread-composer-column aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) {
   margin: 0 0 8px 0 !important;
   padding: 0 !important;
 }
 
-[data-thread-composer-backdrop] aside[role="status"] > div,
-.thread-composer-column aside[role="status"] > div {
+[data-thread-composer-backdrop] aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div,
+.thread-composer-column aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div {
   width: 100% !important;
   background-color: #202020 !important;
   background-image: none !important;
@@ -1729,8 +1879,8 @@ button.group\/scroll-to-bottom:active,
   font-family: var(--cd-sans) !important;
 }
 
-[data-thread-composer-backdrop] aside[role="status"] > div > :first-child,
-.thread-composer-column aside[role="status"] > div > :first-child {
+[data-thread-composer-backdrop] aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > :first-child,
+.thread-composer-column aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > :first-child {
   background-color: rgba(255, 255, 255, 0.08) !important;
   color: #CFCFCF !important;
   border: 0 !important;
@@ -1742,8 +1892,8 @@ button.group\/scroll-to-bottom:active,
   letter-spacing: 0.02em !important;
 }
 
-[data-thread-composer-backdrop] aside[role="status"] span,
-.thread-composer-column aside[role="status"] span {
+[data-thread-composer-backdrop] aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > span,
+.thread-composer-column aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > span {
   font-size: 13px !important;
   line-height: 18px !important;
   color: #A8A8A8 !important;
@@ -1769,20 +1919,35 @@ button.group\/scroll-to-bottom:active,
   color: #FFFFFF !important;
 }
 
+[data-codex-composer-root] aside[role="status"] button[aria-label*="Dismiss" i],
+[data-codex-composer-root] aside[role="status"] button[aria-label*="Close" i],
+[data-codex-composer-root] aside[role="status"] button[aria-label*="关闭"],
 [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Dismiss" i],
+[data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Close" i],
+[data-thread-composer-backdrop] aside[role="status"] button[aria-label*="关闭"],
 .thread-composer-column aside[role="status"] button[aria-label*="Dismiss" i],
-[data-thread-composer-backdrop] aside[role="status"] button:last-child:not(.underline),
-.thread-composer-column aside[role="status"] button:last-child:not(.underline) {
+.thread-composer-column aside[role="status"] button[aria-label*="Close" i],
+.thread-composer-column aside[role="status"] button[aria-label*="关闭"] {
   width: 24px !important;
   height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  padding: 0 !important;
+  border: 0 !important;
   border-radius: 6px !important;
+  background-color: transparent !important;
   color: #888888 !important;
 }
 
+[data-codex-composer-root] aside[role="status"] button[aria-label*="Dismiss" i]:hover,
+[data-codex-composer-root] aside[role="status"] button[aria-label*="Close" i]:hover,
+[data-codex-composer-root] aside[role="status"] button[aria-label*="关闭"]:hover,
 [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Dismiss" i]:hover,
+[data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Close" i]:hover,
+[data-thread-composer-backdrop] aside[role="status"] button[aria-label*="关闭"]:hover,
 .thread-composer-column aside[role="status"] button[aria-label*="Dismiss" i]:hover,
-[data-thread-composer-backdrop] aside[role="status"] button:last-child:not(.underline):hover,
-.thread-composer-column aside[role="status"] button:last-child:not(.underline):hover {
+.thread-composer-column aside[role="status"] button[aria-label*="Close" i]:hover,
+.thread-composer-column aside[role="status"] button[aria-label*="关闭"]:hover {
   background-color: rgba(255, 255, 255, 0.08) !important;
   color: #F3F3F3 !important;
 }

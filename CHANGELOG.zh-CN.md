@@ -2,6 +2,16 @@
 
 本文件记录 `suzhe-graphite-codex` 的全部重要版本变更。
 
+## [6.2.5] - 2026-12-21
+
+### 修复额度耗尽与目录提示条三层套娃及 `Upgrade` 按钮竖排溢出
+- **彻底移除位置型 `button:last-child` 窄宽规则并重做单层额度提示条（`src/css/30-composer-and-home.css`、`src/css/60-light-theme.css`）**：
+  - 删除 `aside[role="status"] button:last-child:not(.underline)` 的 `24×24px` 位置锁死规则（并复扫全库 `src/css/` 清零同类选择器），将 `24×24px` 方形尺寸严格限定为显式关闭按钮（`aria-label` 含 `Dismiss` / `Close` / `关闭`），彻底解决 Codex `26.1215` 额度耗尽提示条 `aside[role="status"].catalog-Qac5fp` 中 `✦ Upgrade` 按钮被压窄至 `34px`、文字逐字竖排 `126px` 溢出的严重缺陷。
+  - 将输入框上方的卡片式提示条（`catalog-Qac5fp`、`bg-surface-elevated`、`banner-cPVvz7`、`surface-NbxhOL`）统一重做为单层 `14px` 圆角卡片（深色石墨 `#202020` / 暖纸浅色 `#F4F3EE`），清零内层包装与文案列的多余灰底和嵌套边框，消除三层套娃并保留原生 `@container` 窄屏响应式折行。
+  - 全部提示条操作按钮统一校准为 `width: auto`、`30px` 高、`8px` 圆角、`white-space: nowrap` 单行不折行，明确区分次按钮（`New chat`）与纯中性单色主按钮（`✦ Upgrade`：深色 `#EFEFEF`/`#191919`、浅色 `#191919`/`#FAF9F6`），同时将旧版单行状态条规则严格隔离至 `:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL)`。
+- **自动化防回归门禁（`tests/theme-invariants.test.mjs`）**：
+  - 自动化 `node:test` 套件扩充至 **54 项全绿**，新增不变量断言永久禁止 `aside[role="status"] button:last-child` 窄宽规则，并锁死深浅双色单层卡片与单行操作按钮样式。
+
 ## [6.2.4] - 2026-12-21
 
 ### 修复写批注时页面消失、消除浮层双层套娃卡并完成反重力级 UI 性能优化

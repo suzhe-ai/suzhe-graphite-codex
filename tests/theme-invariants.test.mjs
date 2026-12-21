@@ -997,3 +997,17 @@ test("Popovers avoid double-layer nested cards and match Antigravity selector/ru
   assert.match(js, /const zoneCache = new WeakMap\(\)/);
   assert.match(js, /const onPointerScroll = \(ev\) => \{\s*if \(ev\.target !== vp\) return;/);
 });
+
+test("Usage-limit and catalog status banners stay single-layer with full-width nowrap action buttons in dark and light themes", () => {
+  assert.equal(
+    /aside\[role="status"\]\s+button:last-child/.test(css),
+    false,
+    "Status banners must never crush positional button:last-child to fixed 24px icon width"
+  );
+  assert.match(css, /aside\[role="status"\]\.catalog-Qac5fp[\s\S]*?background-color:\s*#202020\s*!important[\s\S]*?border-radius:\s*14px\s*!important/);
+  assert.match(css, /aside\[role="status"\]\.catalog-Qac5fp\s*>\s*div[\s\S]*?background-color:\s*transparent\s*!important[\s\S]*?border:\s*0\s*!important[\s\S]*?padding:\s*0\s*!important/);
+  assert.match(css, /aside\[role="status"\]\.catalog-Qac5fp\s+button:not\(\[aria-label\*="Dismiss"\s+i\]\)[\s\S]*?width:\s*auto\s*!important[\s\S]*?white-space:\s*nowrap\s*!important/);
+  assert.match(css, /aside\[role="status"\]\.catalog-Qac5fp\s+button\.border-transparent[\s\S]*?background-color:\s*#EFEFEF\s*!important[\s\S]*?color:\s*#191919\s*!important/);
+  assert.match(css, /html\[data-theme="light"\][\s\S]*?aside\[role="status"\]\.catalog-Qac5fp[\s\S]*?background-color:\s*#F4F3EE\s*!important/);
+  assert.match(css, /html\[data-theme="light"\]\s+aside\[role="status"\]\.catalog-Qac5fp\s+button\.border-transparent[\s\S]*?background-color:\s*#191919\s*!important[\s\S]*?color:\s*#FAF9F6\s*!important/);
+});

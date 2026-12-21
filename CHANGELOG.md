@@ -2,6 +2,16 @@
 
 All notable changes to `suzhe-graphite-codex` are documented in this file.
 
+## [6.2.5] - 2026-12-21
+
+### Usage-Limit & Catalog Status Banner Redesign (Single-Layer Card + Full-Width Monochrome Actions)
+- **Fixed Crushed `Upgrade` Button Vertical Overflow & Triple-Layer Status Banner Nesting (`src/css/30-composer-and-home.css`, `src/css/60-light-theme.css`)**:
+  - Removed the positional `aside[role="status"] button:last-child:not(.underline)` `24×24px` override (and audited all `src/css/*.css` modules to confirm zero remaining positional narrow-width button rules), restricting `24×24px` icon sizing strictly to explicit dismiss/close buttons (`aria-label` containing `Dismiss` / `Close` / `关闭`). Prevents Codex `26.1215` `aside[role="status"].catalog-Qac5fp` usage-limit banners from crushing `✦ Upgrade` down to `34px` wide with `126px` letter-by-letter vertical overflow.
+  - Redesigned composer-top card banners (`aside[role="status"].catalog-Qac5fp`, `.bg-surface-elevated`, `.banner-cPVvz7`, `.surface-NbxhOL`) as clean single-layer `14px`-radius cards in both Dark Graphite (`#202020`, `1px rgba(255,255,255,0.085)`) and Warm Paper Light (`#F4F3EE`, `1px rgba(26,25,24,0.09)`), stripping inner nested box borders/backgrounds while preserving native `@container` responsive wrapping.
+  - Calibrated all banner action buttons to `width: auto`, `30px` height, `8px` radius, and `white-space: nowrap` (`overflow-wrap: normal`) with crisp secondary (`New chat`) and neutral monochrome primary (`✦ Upgrade`: `#EFEFEF`/`#191919` Dark, `#191919`/`#FAF9F6` Light) contrast, while isolating legacy compact status-bar rules via `:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL)`.
+- **Automated Regression Gate (`tests/theme-invariants.test.mjs`)**:
+  - Expanded the `node:test` suite to **54/54 passing tests**, enforcing zero positional `aside[role="status"] button:last-child` overrides and verifying single-layer Dark & Warm Paper Light status card and `nowrap` action button invariants.
+
 ## [6.2.4] - 2026-12-21
 
 ### Transparent Annotation Overlay Fix, Single-Layer Popover Card Unification & Antigravity-Grade UI Performance Engine

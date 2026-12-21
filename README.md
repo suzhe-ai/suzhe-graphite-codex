@@ -10,7 +10,7 @@
   <a href="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/suzhe-ai/suzhe-graphite-codex/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-0071e3"></a>
   <img alt="OpenAI Codex Desktop" src="https://img.shields.io/badge/Codex%20Desktop-Win%20%C2%B7%20macOS%20%C2%B7%20Linux-1d1d1f">
-  <img alt="Version 6.2.4" src="https://img.shields.io/badge/version-6.2.4-6e6e73">
+  <img alt="Version 6.2.5" src="https://img.shields.io/badge/version-6.2.5-6e6e73">
   <img alt="5 Locales" src="https://img.shields.io/badge/i18n-EN%20%C2%B7%20%E7%AE%80%20%C2%B7%20%E7%B9%81%20%C2%B7%20JA%20%C2%B7%20KO-4c8bf5">
   <img alt="Node.js 22+" src="https://img.shields.io/badge/node-%3E%3D22-3c873a">
   <img alt="Dark & Light" src="https://img.shields.io/badge/theme-Dark%20%26%20Light-303030">
@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="docs/compare.png" alt="Dark Graphite and Warm Paper Light parity in OpenAI Codex Desktop" width="100%">
-  <br><sub>OpenAI Codex Desktop (<code>26.1215 / 26.1216</code> ready) with <code>suzhe-graphite-codex 6.2.4</code> — Left: Dark Graphite (<code>#191919</code> canvas, single-row 43px titlebar, 765px floating pill composer, compact dot timeline rail, in-place Card A step plan &amp; monochrome request cards). Right: Warm Paper Light (<code>#FAF9F6</code> canvas, full contrast &amp; border calibration across Chat, Home Work, Settings, PR Diffs, and modals).</sub>
+  <br><sub>OpenAI Codex Desktop (<code>26.1215 / 26.1216</code> ready) with <code>suzhe-graphite-codex 6.2.5</code> — Left: Dark Graphite (<code>#191919</code> canvas, single-row 43px titlebar, 765px floating pill composer, compact dot timeline rail, in-place Card A step plan &amp; monochrome request cards). Right: Warm Paper Light (<code>#FAF9F6</code> canvas, full contrast &amp; border calibration across Chat, Home Work, Settings, PR Diffs, and modals).</sub>
 </p>
 
 > [!NOTE]
@@ -57,11 +57,11 @@ Benchmarked on Windows 11 (`1920×1080`, 1× scale, 240Hz display) on a real 592
 | **Hard static CSS gates** | **`0` `:has()` · `0` `blur()` · `0` `.5px` font-size** | `7` modules in `src/css/` (`theme/custom.css`), zero `font-weight: 450`, zero comments, balanced braces, native Codex status machine intact |
 | **Runtime scheduling footprint** | **`1` Observer + `1` Timer** | `8` modules in `src/js/` (`theme/custom.js`, `241 KB`) on one shared `_bus` dispatcher; pauses when hidden; `0` background SQLite/disk reads |
 | **Dual-theme & multi-locale parity** | **Dark &amp; Light · 5 locales (`en` / `zh-CN` / `zh-TW` / `ja` / `ko`)** | Structural DOM selectors (`data-*`, `role`) protect non-English sidebar actions, timeline rail, `.cd-ask-rec-pill`, voice guard, and RTL (`:dir(rtl)`) |
-| **Automated verification** | **51 `node:test` cases · 3-OS CI** | `build:check`, `lint` (privacy, zero-comment, L10n placeholder parity), `26.1215` hash &amp; zero-blur invariants, sandbox install/uninstall, opt-in `AGENTS.md` byte-exact rollback, proxy env inheritance, mock CDP daemon, and SHA-256 ZIP updater tests on `ubuntu-latest`, `macos-15-intel`, and `windows-latest` |
+| **Automated verification** | **54 `node:test` cases · 3-OS CI** | `build:check`, `lint` (privacy, zero-comment, L10n placeholder parity), `26.1215` hash &amp; zero-blur invariants, sandbox install/uninstall, opt-in `AGENTS.md` byte-exact rollback, proxy env inheritance, mock CDP daemon, and SHA-256 ZIP updater tests on `ubuntu-latest`, `macos-15-intel`, and `windows-latest` |
 
 ## Why suzhe-graphite-codex?
 
-| Pain Point | Stock Codex Desktop | `suzhe-graphite-codex 6.2.4` |
+| Pain Point | Stock Codex Desktop | `suzhe-graphite-codex 6.2.5` |
 |---|---|---|
 | **Scroll stutter on long threads** | Global `:has()` rules, duplicate `.joined-PsQ4vh` invalidators, and scroll-driven `oklch` fade masks drop FPS to ~86 with 30+ hitches | **Blink perf engine + zoned observer**: strips global invalidators (including lazy-loaded Settings/Plugins sheets), adds CSS containment, lifts scroll to **137 FPS (`-96.9%` stutters)** |
 | **Towering 640px timeline comb** | 592 wide horizontal bars span the full thread height and trigger per-marker transitions | **Antigravity compact dot rail (`224×20px`)**: crisp `4×4px` circular dots, `4×11px` bookmarked capsules, warm terracotta active dot, single-layer hover preview |

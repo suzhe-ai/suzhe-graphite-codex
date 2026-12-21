@@ -2880,20 +2880,84 @@ html[data-theme="light"] [data-composer-rail][data-composer-rail-placement="abov
   border-color: rgba(26, 25, 24, 0.12) !important;
 }
 
-html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] > div,
-html[data-theme="light"] .thread-composer-column aside[role="status"] > div {
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"].catalog-Qac5fp,
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"].bg-surface-elevated,
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"].banner-cPVvz7,
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"].surface-NbxhOL,
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"].catalog-Qac5fp,
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"].bg-surface-elevated,
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"].banner-cPVvz7,
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"].surface-NbxhOL,
+html[data-theme="light"] .thread-composer-column aside[role="status"].catalog-Qac5fp,
+html[data-theme="light"] .thread-composer-column aside[role="status"].bg-surface-elevated,
+html[data-theme="light"] .thread-composer-column aside[role="status"].banner-cPVvz7,
+html[data-theme="light"] .thread-composer-column aside[role="status"].surface-NbxhOL {
+  background-color: #F4F3EE !important;
+  border-color: rgba(26, 25, 24, 0.09) !important;
+  color: #1A1918 !important;
+}
+
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp > span.rounded-full,
+html[data-theme="light"] aside[role="status"].bg-surface-elevated > span.rounded-full {
+  background-color: rgba(26, 25, 24, 0.055) !important;
+  border-color: rgba(26, 25, 24, 0.07) !important;
+  color: #4A4740 !important;
+}
+
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp h3,
+html[data-theme="light"] aside[role="status"].bg-surface-elevated h3 {
+  color: #141413 !important;
+}
+
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp .text-secondary,
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp .text-secondary span,
+html[data-theme="light"] aside[role="status"].bg-surface-elevated .text-secondary,
+html[data-theme="light"] aside[role="status"].bg-surface-elevated .text-secondary span {
+  color: #6B6760 !important;
+}
+
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]),
+html[data-theme="light"] aside[role="status"].bg-surface-elevated button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) {
+  background-color: #FFFFFF !important;
+  border-color: rgba(26, 25, 24, 0.13) !important;
+  color: #1A1918 !important;
+}
+
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover,
+html[data-theme="light"] aside[role="status"].bg-surface-elevated button.border-default:not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover {
+  background-color: #F0EDE6 !important;
+  border-color: rgba(26, 25, 24, 0.20) !important;
+  color: #141413 !important;
+}
+
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]),
+html[data-theme="light"] aside[role="status"].bg-surface-elevated button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]) {
+  background-color: #191919 !important;
+  border-color: transparent !important;
+  color: #FAF9F6 !important;
+}
+
+html[data-theme="light"] aside[role="status"].catalog-Qac5fp button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover,
+html[data-theme="light"] aside[role="status"].bg-surface-elevated button.border-transparent:not(.underline):not([aria-label*="Dismiss" i]):not([aria-label*="Close" i]):not([aria-label*="关闭"]):hover {
+  background-color: #2E2D2B !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div,
+html[data-theme="light"] .thread-composer-column aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div {
   background-color: #FAF9F6 !important;
   border-color: #E2DDD3 !important;
 }
 
-html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] > div > :first-child,
-html[data-theme="light"] .thread-composer-column aside[role="status"] > div > :first-child {
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > :first-child,
+html[data-theme="light"] .thread-composer-column aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > :first-child {
   background-color: rgba(26, 25, 24, 0.07) !important;
   color: #4A4740 !important;
 }
 
-html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] span,
-html[data-theme="light"] .thread-composer-column aside[role="status"] span {
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > span,
+html[data-theme="light"] .thread-composer-column aside[role="status"]:not(.catalog-Qac5fp):not(.bg-surface-elevated):not(.banner-cPVvz7):not(.surface-NbxhOL) > div > span {
   color: #6B6760 !important;
 }
 
@@ -2909,17 +2973,27 @@ html[data-theme="light"] .thread-composer-column aside[role="status"] button.und
   color: #141413 !important;
 }
 
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"] button[aria-label*="Dismiss" i],
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"] button[aria-label*="Close" i],
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"] button[aria-label*="关闭"],
 html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Dismiss" i],
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Close" i],
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="关闭"],
 html[data-theme="light"] .thread-composer-column aside[role="status"] button[aria-label*="Dismiss" i],
-html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button:last-child:not(.underline),
-html[data-theme="light"] .thread-composer-column aside[role="status"] button:last-child:not(.underline) {
+html[data-theme="light"] .thread-composer-column aside[role="status"] button[aria-label*="Close" i],
+html[data-theme="light"] .thread-composer-column aside[role="status"] button[aria-label*="关闭"] {
   color: #7D7970 !important;
 }
 
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"] button[aria-label*="Dismiss" i]:hover,
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"] button[aria-label*="Close" i]:hover,
+html[data-theme="light"] [data-codex-composer-root] aside[role="status"] button[aria-label*="关闭"]:hover,
 html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Dismiss" i]:hover,
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="Close" i]:hover,
+html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button[aria-label*="关闭"]:hover,
 html[data-theme="light"] .thread-composer-column aside[role="status"] button[aria-label*="Dismiss" i]:hover,
-html[data-theme="light"] [data-thread-composer-backdrop] aside[role="status"] button:last-child:not(.underline):hover,
-html[data-theme="light"] .thread-composer-column aside[role="status"] button:last-child:not(.underline):hover {
+html[data-theme="light"] .thread-composer-column aside[role="status"] button[aria-label*="Close" i]:hover,
+html[data-theme="light"] .thread-composer-column aside[role="status"] button[aria-label*="关闭"]:hover {
   background-color: rgba(26, 25, 24, 0.06) !important;
   color: #141413 !important;
 }
